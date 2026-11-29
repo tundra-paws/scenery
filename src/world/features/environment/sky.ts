@@ -3,8 +3,9 @@ import * as THREE from 'three'
 import { cameraProjectionMatrix, cameraViewMatrix, clamp, dot, max, mix, positionLocal, pow, smoothstep, varying, vec4 } from 'three/tsl'
 import { NodeMaterial } from 'three/webgpu'
 
-import { cirrusColour, cirrusCover } from '../../shared/cirrus.ts'
+import { cirrusColour, highCloud } from '../../shared/cirrus.ts'
 import type { DaylightNodes } from '../../shared/daylight.ts'
+import { haloLight } from '../../shared/halo.ts'
 import { printed } from '../../shared/output.ts'
 import type { WindNodes } from '../../shared/wind.ts'
 
@@ -14,6 +15,9 @@ export const NIGHT_THINS = 0.75
 
 /** Half the moon's width, in degrees. Three times the real one, as a low moon looks. */
 const MOON = 1.4
+
+/** How bright the ring round the moon is beside the sun's, each as a share of its own disc: the night sky is dark behind it. */
+const MOON_RING = 0.4
 
 /**
  * A gradient sky with the sun's disc and glow and the moon's, and the high
@@ -39,7 +43,8 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMat
   // The high cloud lies over the dome's colours, and the sun and the moon
   // shine through it, a little dimmed where it is thickest. At night it
   // has only the moon to catch, and is fainter.
-  const veil   = cirrusCover(direction, wind.aloft).mul(day.night.mul(-NIGHT_THINS).add(1))
+  const high   = highCloud(direction, wind.aloft)
+  const veil   = high.cover.mul(day.night.mul(-NIGHT_THINS).add(1))
   const veiled = mix(dome, cirrusColour(direction, day.cloudLit, day.cloudShade, day.bodyDirection), veil)
   const dimmed = veil.mul(-0.5).add(1)
   const sunlit = day.sunDisc.mul(pow(sun, 420).mul(1.6)
@@ -52,6 +57,14 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMat
   const moonlit = day.moonDisc.mul(disc.mul(0.9).add(pow(moon, 90).mul(0.07))).mul(risen)
     .mul(dimmed)
 
+  // What the ice up there makes of them: a ring round the sun while it is
+  // up, and round the moon once the night is its own, with all that goes
+  // with a ring. The two are never in the sky together.
+  const sunUp  = smoothstep(-0.06, 0.01, day.sunDirection.y)
+  const ringed = day.sunDisc.mul(haloLight(direction, day.sunDirection, high.ice)).mul(sunUp)
+    .add(day.moonDisc.mul(haloLight(direction, day.sunDirection.negate(), high.ice)).mul(day.night)
+      .mul(MOON_RING))
+
   material.name = 'sky'
 
   // Turned with the view and never moved by it: the dome is drawn around the
@@ -63,10 +76,11 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMat
   // mapping, in the exact colour it was given, so the dome has to arrive at
   // the horizon in that same colour or the land fades into a band that is
   // not the sky.
-  material.fragmentNode = vec4(printed(veiled.add(sunlit).add(moonlit)), 1)
-  material.side         = THREE.BackSide
-  material.depthWrite   = false
-  material.fog          = false
+  material.fragmentNode = vec4(printed(veiled.add(sunlit).add(moonlit)
+    .add(ringed)), 1)
+  material.side       = THREE.BackSide
+  material.depthWrite = false
+  material.fog        = false
 
   return material
 }

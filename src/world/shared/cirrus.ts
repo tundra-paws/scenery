@@ -19,6 +19,23 @@ const STREAK = 1100
 const COVER   = 0.06
 const OPACITY = 0.75
 
+/** The bands' values between which the ice too thin to see comes in. */
+const ICE = [ 0.2, 0.52 ] as const
+
+/** What the high cloud is toward a direction. */
+export interface HighCloud {
+
+  /** How much of the sky it veils there, from 0 to `OPACITY`. */
+  cover: Node<'float'>
+
+  /**
+   * The ice it is made of, 0 to 1: the same bands, far wider than the cloud
+   * the eye can see in them and with no ripple, since a veil of ice too thin
+   * to see still turns the light that comes through it (`shared/halo.ts`).
+   */
+  ice: Node<'float'>
+}
+
 /** A number from 0 to 1 for a cell of the layer, the same every time. */
 function hashAt (at: Node<'vec2'>): Node<'float'> {
   const p = fract(vec3(at.x, at.y, at.x).mul(0.1031))
@@ -41,15 +58,14 @@ function noiseAt (at: Node<'vec2'>): Node<'float'> {
 }
 
 /**
- * The high cloud: a thin layer combed into streaks by the wind aloft, and
- * rippled across them, a mackerel sky. How much of the sky toward
- * `direction` it veils, from 0 to `OPACITY`; `aloft` is how far the air up
- * there has moved (`world.wind.nodes.aloft`).
+ * The high cloud toward `direction`: a thin layer combed into streaks by the
+ * wind aloft, and rippled across them, a mackerel sky. `aloft` is how far
+ * the air up there has moved (`world.wind.nodes.aloft`).
  *
  * It lies on the dome, so it costs no draw call and no triangle: the sky and
  * the stars both ask it, the sky to draw it and the stars to be dimmed by it.
  */
-export function cirrusCover (direction: Node<'vec3'>, aloft: Node<'vec2'>): Node<'float'> {
+export function highCloud (direction: Node<'vec3'>, aloft: Node<'vec2'>): HighCloud {
   // Where this way meets the layer, carried by the wind aloft, and turned
   // into its frame: along the streaks, and across them. Under the horizon
   // there is none, and the thinning below takes it there before this could.
@@ -67,9 +83,17 @@ export function cirrusCover (direction: Node<'vec3'>, aloft: Node<'vec2'>): Node
   const scales = smoothstep(0.25, 0.85, ripple).mul(smoothstep(0.2, 0.7, lumps))
   const cover  = smoothstep(0.5 - COVER, 0.78 - COVER, bands).mul(mix(0.3, 1, scales))
 
-  // Thinned toward the horizon, where its ripples would crowd into noise,
-  // and the haze would take it anyway.
-  return cover.mul(smoothstep(0.03, 0.22, direction.y)).mul(OPACITY)
+  return {
+    // Thinned toward the horizon, where its ripples would crowd into noise,
+    // and the haze would take it anyway.
+    cover: cover.mul(smoothstep(0.03, 0.22, direction.y)).mul(OPACITY),
+    ice:   smoothstep(ICE[0], ICE[1], bands).mul(smoothstep(0, 0.1, direction.y)),
+  }
+}
+
+/** How much of the sky toward `direction` the high cloud veils: `highCloud`'s `cover`, for what wants only that. */
+export function cirrusCover (direction: Node<'vec3'>, aloft: Node<'vec2'>): Node<'float'> {
+  return highCloud(direction, aloft).cover
 }
 
 /**
