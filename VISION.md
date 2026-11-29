@@ -37,8 +37,8 @@ birch, bent by the wind, its leaves mostly gold and coming down; the trees neare
 are stumps, and their logs are stacked under the eave. Below the house is the ground they
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
-running down into the sea. Its sheep are out on the hill, the brae and the inbye flecked with them, white, a few
-brown or black, some with a lamb at foot; four are penned in the fold. The starlings come in
+running down into the sea. Its sheep are out on the hill, the brae and the inbye flecked with them, some with a
+lamb at foot; four are penned in the fold. The starlings come in
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
 Higher, skeins of wild geese go over, bound south. Off
 the east shore is a skerry the tide never covers: someone stacked a small mark on it, and seals
@@ -62,7 +62,7 @@ white (`foam`), where the sea runs out on the land, as first snow on the far top
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the shelter's lamp, the
 light at the pier's head and the boat's riding light, and the roads they lay on the water.
-One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, only where the tide covers. Clouds have no colour of their own: the sun's cream where they are
+One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, only where the tide covers. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own: the sun's cream where they are
 lit, the sky's blues where they are not. Smoke and rain are the same. Weathered wood (`timber`) for what
 came by sea and did not grow here: the boat, its oars, its mast; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
@@ -88,8 +88,7 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   gap.
 - *Wind.* One shared signal that grass, water, clouds, smoke, a boat at its anchor, every
   birch and the barley all read; on the barley it is ripples of paler ears running up the
-  field. Steady and gentle; what shows it is that everything answers to it together. The
-  trees show it standing still: each grew leaning the way it blows.
+  field. Steady and gentle; what shows it is that everything answers to it together.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail slack on its yard, blankets
   and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun behind it comes through, warmer than it fell.
@@ -98,10 +97,12 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   trunk and a few faceted lumps of leaves, never a model of a tree.
 - *The high air.* Over the low clouds a thin mackerel sky, combed into streaks by a wind
   aloft that turns from the one below; it thins at night so the stars show between.
+  Its ice rings a low sun, and the moon, with a mock sun at either hand.
 - *Showers.* A few heavier clouds trail rain. One is in the sound as the visit opens;
   another has just gone over. What they leave is one signal (`world.weather`): stone and
   turf dark and shining with the sky, puddles on the path, threads in the furrows, white
-  run-off down the steep faces, the burn in spate, the sea pocked under them.
+  run-off down the steep faces, the burn in spate, the sea pocked under them. Opposite a
+  low sun a bow stands in their rain, whole or a piece of one.
 - *The moor.* Above the worked ground the hill is heather, in patches with grass between,
   thickest on the tops: low faceted bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
@@ -114,12 +115,11 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
 - *The sea gives back.* The water is a mirror, shaken by its ripples and by a low swell: the
   island, the cairn, the boat and the sky lie upside down in it, and the lamp at night. It
   breaks white round whatever stands in it, rides the boat on its swell, and wets the sand
-  it runs back off. A gust breaks the picture up.
+  it runs back off.
 - *Distance.* What is far is seen through air: fainter, bluer, fading into the sky's
-  colour on that side. Layers (stacks, headland, range) say how far.
+  colour on that side.
 - *The flock.* Sheep, never people: grazing head down, looking round, walking a few
-  strides to the next bite, round their heft; lying down as the sun goes, up at first
-  light. A sheep is a faceted woolsack, a dark head and four sticks. Their trods are worn
+  strides to the next bite, round their heft; lying down as the sun goes. A sheep is a faceted woolsack, a dark head and four sticks. Their trods are worn
   into the turf, fainter than the path.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. In after noon, into the walls at sunset, away at first light.
@@ -146,7 +146,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** Each is one day's major update. The journal holds the ones done;
-the last was the tide. Next: the other insides.
+the last was the sky's own lights. Next: the other insides.
 
 ## Where it starts
 

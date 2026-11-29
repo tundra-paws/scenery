@@ -6,40 +6,47 @@ this short: a plan nobody can read in a minute is not a plan.
 ## Next
 
 Each item is one day: a whole chapter, built complete (both tiers, a postcard, the tour).
-Neither shows in `hero` at second ten by itself: pair it with something that does.
+The first does not show in `hero` by itself: pair it with something that does.
 
 1. **The other insides.** The mill and the light's tower are still shells: the stones, the
    hopper and a sack in the mill, its door open; a stair in the tower; and a rig that knows
    a wall from a door. `Interior` in `shared/hearth.ts` is how: unlit, its light its own.
-2. **A bow.** A rainbow opposite a low sun wherever a shower stands there (the showers
-   are `world.weather`). Never in `hero` (the sun is in it): wants a view looking east
-   at second ten with rain in it. With it: the last rig cut, a sack at the mill's door.
+2. **The peats.** Banks cut in the moor on `hero`'s hill, peats set up to dry, a stack
+   at the gable, the house's reek gone blue: fuel, as the mill is meal. Shows in `hero`.
 
 Leftovers, for a day that has room. The night's: the window's light on the grass, a
-meteor, the aurora's light on the far snow. The ebb's: waders at the edge, a broad strand
-(the land reshaped under the sea), the small boat aground on it.
+meteor, the aurora's light on the far snow. The sky's: a pillar over a setting sun
+(tried: it did not read behind the far land), a view of the bow's own, a moonbow. The
+ebb's: waders at the edge, a broad strand (the land reshaped under the sea), the small
+boat aground on it.
 
 ## Known problems
 
+- **The ring is the sky's** (`shared/halo.ts`, asked by `sky.ts`): one function of the
+  angle from the sun, or the moon at night, laid where the high cloud's ice is
+  (`highCloud().ice`, wider than the cloud). Tuned on `hero` at second ten: a test holds
+  the ring in that frame, going up over the cairn. It lights nothing.
+- **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`): two strips,
+  each corner put at the near edge of the rain its line of sight meets; a fragment's
+  light is how much rain it looks through (`VEIL`: three times the streaks' ground). Its
+  colours are the palette's. It knows no cloud's shadow. Two showers are typed in for it
+  (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in `seaward` and `ridge` at
+  second ten, and the whole of it over the cairn from `east` and `skerry` on the first
+  morning (`bun run shot --views east --t 239`); tests hold both. After the first day it
+  is wherever the weather has it. `MOST_SHOWERS` is 8, all used.
+
 - **The tide is one level for the whole sea** (`shared/tide.ts`): `RANGE` 1.2 under high
-  water at second ten (`LOW_AT`), twice in `DAY`: lengthen the day and the tide follows.
-  Everything was placed against high water (`ground.waterLevel`); the sea only falls from
-  it. `RANGE` is what the boat's berth allows (a test: twice her draught under her at
-  low water); the small boat never grounds. The beach is steep, one in two and a half,
-  so the strand is three units wide.
-- **The foreshore is three rules from the same numbers** (`shared/shore.ts`): weed on
-  every `stone()` below high water, by its height in the world, wherever it is; on the
-  land's rock, in clumps on its sand, and a line cast up 0.42 over high water
-  (`terrain/land.ts`); tangle under low water, in the land's colour and the sea's, dulling
-  the mirror where it is awash (`water/shader.ts`). The strand's wet (`strand` in
-  `terrain/wet.ts`) is laid over the rain's: at second ten the rain has wet everything, so
-  the strand reads by its stain and its sheets of sky.
-- What stands in the sea tells it twice, for high water and for low (`wash.stand`): the
-  map has a channel for each. The pier is laid to low water (`TIDAL`); the landing's
-  outer stones are covered at the flood. The tender's ropes are a mesh of their own, out
-  of the mirror. The views' heights and the tour's are still over high water: at second
-  ten every camera on the sea is 1.2 higher over it. A visitor's floor is the tide's
-  (`RigEnv.sea`). The far lands' shores, the seals, the gulls and the nets keep no tide.
+  water at second ten (`LOW_AT`), twice in `DAY`. Everything was placed against high
+  water; the sea only falls from it. `RANGE` is what the boat's berth allows (a test);
+  the small boat never grounds. The beach is steep: the strand is three units wide.
+- **The foreshore is three rules** (`shared/shore.ts`): weed on every `stone()` below high
+  water; on the land's rock, in clumps on its sand, and a line cast up (`terrain/land.ts`);
+  tangle under low water (`water/shader.ts`). The strand's wet (`terrain/wet.ts`) is laid
+  over the rain's.
+- What stands in the sea tells it for high water and for low (`wash.stand`). The pier is
+  laid to low water (`TIDAL`). The views' heights and the tour's are still over high
+  water. A visitor's floor is the tide's (`RigEnv.sea`). The far lands' shores, the
+  seals, the gulls and the nets keep no tide.
 
 - **The wood is typed in to fit `hero`** (`HEART`, `REACH` in `shared/wood.ts`): right of the
   house, clear of the cairn's hill. Which trees stand is a rule. Reshape the land or move the
@@ -55,8 +62,8 @@ meteor, the aurora's light on the far snow. The ebb's: waders at the edge, a bro
   bright under the moon, and throw no dappled shade.
 
 - The land's slope is read from `world.grid`, coarser on the smaller tiers.
-- `bun run diff`, the gate's policy check and setup's reference build trust the local
-  `origin/main`, which a fresh checkout may hold days stale: `git fetch origin main` first.
+- `diff`, the gate's policy and setup's reference build trust the local `origin/main`,
+  which a fresh checkout may hold days stale: `git fetch origin main` first.
 - The tour's flown legs keep five units over the ground but do not know what stands on it:
   a new view near a tall thing needs a look at the legs into and out of it. A leg between
   views that face opposite ways fails a test (35 degrees a second): give it time.
@@ -65,30 +72,27 @@ meteor, the aurora's light on the far snow. The ebb's: waders at the edge, a bro
 - The shelter's site (`shared/shelter.ts`) and its postcard are typed in; how it sits is read
   from the land. The lamp casts no shadow.
 - **The room is the house's** (`features/hearth`; `ROOM_*` in `shared/shelter.ts`): one
-  unlit mesh with the kiln's fire, its light worked out a corner (`Interior`). Nothing
-  inside throws a shadow; the fire lights nothing past the door. The land is left out
-  under the floor (`openTheFloor`). Rain and leaves fall through the roof; a visitor walks
-  through the walls. `hearth` is typed in at the door (a test holds the fire in the
-  doorway); its legs are slow.
+  unlit mesh with the kiln's fire, its light worked out a corner (`Interior`). No shadow
+  inside; the fire lights nothing past the door. The land is left out under the floor
+  (`openTheFloor`). Rain and leaves fall through the roof; a visitor walks through the
+  walls. `hearth` is typed in at the door (a test); its legs are slow.
 - **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`): the first
-  comes at the camera at second ten (a test). They never land, keep no hours, fly through
-  cloud, 1.3 times life (`DRAWN`), 8 over the tour's highest point.
+  comes at the camera at second ten (a test). They never land, keep no hours, and fly
+  through cloud.
 - The boat's place is a rule (`boat/mooring.ts`). Move `HEADING` in `shared/wind.ts` or the
   landing and look at `hero`, `boat`, `landing` and `pier` again. No wake.
-- **The sail is up, always** (`boat/sail.ts`): a flag in the boat's frame from the gust
-  and her sheer. No shadow on the sea. The camera never asks where it is: `infield` moved
-  inshore of it, and the leg in from `boat` turns 34 degrees a second of 35.
+- **The sail is up, always** (`boat/sail.ts`): a flag in the boat's frame. No shadow on
+  the sea. `infield` moved inshore of it; the leg in from `boat` turns 34 degrees a
+  second of 35.
 - **Cloth lets light through** (`letThrough` in `shared/lit.ts`): the sail and the washing,
   not the pennant or the nets. Tuned on `boat` at second ten.
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`), on the
   contour between the house and the field. The flock is told (`clutter`); a visitor is not.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
-  `shared/pier.ts`): between the landing's east row and the field's corner, short of the
-  boat's swing. The boat moved for it (`ASIDE`), as near the skerry as that test lets it.
-  Tests hold it off the tour and every camera. Its stones are not land: a visitor walks
-  through it. The sea breaks round a row of discs: no shadow, no lee.
-- The nets are opaque folds, moved on the CPU. The gulls go round over water only, clear
-  of every camera (a test); the stream `'gulls:b'` was picked for `hero`.
+  `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`). Tests
+  hold it off the tour and every camera. A visitor walks through it.
+- The nets are opaque folds, moved on the CPU. The gulls go round over water, clear of
+  every camera (a test); the stream `'gulls:b'` was picked for `hero`.
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
   no boulder, pennant, smoke or waymark.
 - **The light's tower is the pier's** (`pier/tower.ts`, `pier/plan.ts`): its stones are in
@@ -97,7 +101,7 @@ meteor, the aurora's light on the far snow. The ebb's: waders at the edge, a bro
   (`roadOn`) is a column with dashes, not a reflection. The door is a dark gap. The
   lamps' hours are `shared/lamps.ts`.
 - **The aurora is drawn round the camera like the stars** (`features/aurora`): a curtain
-  north of the holm, bright on the darkest of the night (`DARK`). It lights nothing.
+  in the north, on the darkest of the night (`DARK`). It lights nothing.
 - The clouds' shadow and the sun's shadow map do not know each other. The clouds' is laid
   as if the light never stood under 24 degrees (`REACH`).
 - `HEAD_START` in `shared/wind.ts` was picked by looking at second ten of this layout of
@@ -157,7 +161,7 @@ meteor, the aurora's light on the far snow. The ebb's: waders at the edge, a bro
 - **Every surface has a texture** (`shared/surface.ts`): noise worked out a fragment, no
   image. `finish(surface)` on a lit material gives it colour and relief. Still things read
   `inWorld`, moving ones `inItself`. The land decides sand, turf, heather and rock a fragment
-  from `aLand` (`terrain/land.ts`). Each kind of finish is a program (33 of 40): make a new
+  from `aLand` (`terrain/land.ts`). Each kind of finish is a program (34 of 40): make a new
   material like an old one and it costs none. A grain fades
   out once a pixel spans half a cycle (`kept`).
 - **Displacement is only the crags**: the land's vertices are pushed where it is rock
@@ -196,11 +200,12 @@ meteor, the aurora's light on the far snow. The ebb's: waders at the edge, a bro
 - **The run-off faces `hero`** (`TOWARD` in `shared/runoff.ts`): rills rise on steep high
   faces looking at its camera, in the burn's material, out of the mirror, and lie on the
   land through walls, tufts and sheep. A phone has 16, the desktop 22 (all that fit).
-- **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five, from a stream of
-  their own. The first is typed to stand off the headland in `hero` at second ten, left of
-  the sun (`OPENING`): a test holds it. They come round every 285 s on another line.
-  Rain is opaque streaks a pixel wide, and falls through roofs.
-- Triangles: desktop 77%, mobile 82.4% (the tide gave a little back: less sea floor is built); a phone's draws 80 of 100. Its clouds are 27k, twice (the mirror): the next room is there. What is
+- **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
+  their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
+  a test), and three more typed. Rain is opaque streaks, and falls through roofs.
+- Triangles: desktop 77.8%, mobile 76.6%; a phone's draws 81 of 100. A phone's sea gives
+  the clouds back from a 20-facet copy (`showOnlyInMirror`): the desktop's still draws all
+  30k twice, the next room there. What is
   only lit at night (the aurora, the lamps' panes, the stars) is not drawn by day. Crowns
   are 36 facets on desktop (20 on a phone), drawn three times; walls' stones 20 on every
   tier. On a phone no building's stones throw a shadow (the dark block inside does), nor
@@ -212,6 +217,6 @@ Parts for a chapter, never a day by themselves.
 
 - A second colour of dawn: morning and evening are the same sky, by the sun's height alone.
 - Whitecaps far out under a gust. Terns over the stacks. Fronds of tangle that sway.
-- A peat stack at the gable, a scythe on the dyke, a kailyard. Geese down on the stubble.
+- The last rig cut, a sack at the mill's door, a scythe on the dyke, a kailyard.
 - Parallax in the land's relief; ripples where a seal dives.
 - A wake when a boat moves. The sail lowered at dusk; its shadow on the sea.
