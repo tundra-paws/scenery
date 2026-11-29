@@ -10,7 +10,7 @@ import type { Wind } from './wind.ts'
 
 
 /** The most showers the sky holds: one uniform each, so a shader's loop over them is unrolled. */
-export const MOST_SHOWERS = 6
+export const MOST_SHOWERS = 8
 
 /** How far out from the island's middle its land goes, give or take: the ground a shower must cross to wet it. */
 const ISLAND = 100

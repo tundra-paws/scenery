@@ -6,13 +6,13 @@ import { createNoise3D } from 'threejs-scenes/primitives'
 import { createCloudShadowTexture } from '../../shared/cloud-shadow.ts'
 import type { Blot } from '../../shared/cloud-shadow.ts'
 import { disposeInstances } from '../../shared/instances.ts'
-import { keepOutOfMirror } from '../../shared/mirror.ts'
+import { keepOutOfMirror, showOnlyInMirror } from '../../shared/mirror.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { PUFF_FLOOR, layOutClouds } from './layout.ts'
 import { createCloudMaterial } from './material.ts'
 import { createRainGeometry, createRainMaterial } from './rain.ts'
-import { layOutPassing, layOutShowers } from './showers.ts'
+import { ASTERN, MORNING, layOutPassing, layOutShowers, layOutStanding } from './showers.ts'
 
 
 /**
@@ -44,8 +44,8 @@ const dummy = new THREE.Object3D()
  * from the same facets a boulder reads as hard from, and the flat cut is what
  * makes a heap of them a cumulus and not a rock in the sky.
  */
-function createPuffGeometry (seed: number): THREE.BufferGeometry {
-  const geometry = new THREE.IcosahedronGeometry(1, 1)
+function createPuffGeometry (seed: number, detail: number = 1): THREE.BufferGeometry {
+  const geometry = new THREE.IcosahedronGeometry(1, detail)
   const noise    = createNoise3D(seed)
   const position = geometry.getAttribute('position')
 
@@ -63,6 +63,20 @@ function createPuffGeometry (seed: number): THREE.BufferGeometry {
   return geometry
 }
 
+/** The same puffs in the same places from a coarser puff, with the clouds' own material: what a phone's sea gives back. */
+function createCoarseCopy (clouds: THREE.InstancedMesh, puff: THREE.BufferGeometry): THREE.InstancedMesh {
+  const copy = new THREE.InstancedMesh(puff, clouds.material, clouds.count)
+
+  copy.name          = 'clouds, in the sea'
+  copy.frustumCulled = false
+
+  copy.instanceMatrix.copyArray(clouds.instanceMatrix.array)
+  puff.setAttribute('aCloud', clouds.geometry.getAttribute('aCloud').clone())
+  copy.instanceMatrix.needsUpdate = true
+
+  return copy
+}
+
 /**
  * The clouds: flat-bottomed heaps of puffs that ride the wind across the sky,
  * the shadow they lay on the land and the sea, and the rain that a few of
@@ -77,6 +91,7 @@ function createPuffGeometry (seed: number): THREE.BufferGeometry {
  */
 export function createClouds (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
+  let far: THREE.InstancedMesh | null  = null
   let rain: THREE.Mesh | null          = null
   let shadow: THREE.DataTexture | null = null
 
@@ -86,11 +101,21 @@ export function createClouds (world: World): Feature {
     build ({ scene, rng }) {
       const { wind } = world
       const drift    = wind.driftAt(POSTCARD)
-      const showers  = [ ...layOutShowers({ rng: rng.fork('clouds:showers'), count: SHOWERS, along: wind.direction, drift }), layOutPassing({ rng: rng.fork('clouds:showers'), along: wind.direction, drift }) ]
-      const clouds   = [ ...layOutClouds({ rng: rng.fork('clouds:layout'), count: COUNT, along: wind.direction }), ...showers ]
-      const puffs    = clouds.reduce((sum, cloud) => sum + cloud.puffs.length, 0)
+      const stream   = rng.fork('clouds:showers')
+      const showers  = [
+        ...layOutShowers({ rng: stream, count: SHOWERS, along: wind.direction, drift }),
+        layOutPassing({ rng: stream, along: wind.direction, drift }),
 
-      const geometry = createPuffGeometry(rng.fork('clouds:puff').int(1, 1_000_000))
+        // The two a bow stands in (`features/bow`): after the others, so
+        // every streak of theirs falls where it did.
+        layOutStanding({ rng: stream, along: wind.direction, drift }, 'astern', ASTERN),
+        layOutStanding({ rng: stream, along: wind.direction, drift: wind.driftAt(MORNING.at) }, 'morning', MORNING),
+      ]
+      const clouds = [ ...layOutClouds({ rng: rng.fork('clouds:layout'), count: COUNT, along: wind.direction }), ...showers ]
+      const puffs  = clouds.reduce((sum, cloud) => sum + cloud.puffs.length, 0)
+
+      const seed     = rng.fork('clouds:puff').int(1, 1_000_000)
+      const geometry = createPuffGeometry(seed)
       const homes    = new Float32Array(puffs * 3)
 
       // The lit face is the light's own colour and the far side the sky's,
@@ -139,12 +164,20 @@ export function createClouds (world: World): Feature {
       rain.name          = 'rain'
       rain.frustumCulled = false
 
+      scene.add(mesh, rain)
+
       // A phone's sea gives back the cloud and not its rain: the streaks
       // are a pixel wide, and its mirror is a third of the picture's size.
-      if (world.quality.tier === 'mobile')
-        keepOutOfMirror(rain)
+      // The cloud it gives back is a coarser copy, a quarter of the facets
+      // on the same places: the ripples take the rest.
+      if (world.quality.tier === 'mobile') {
+        far = createCoarseCopy(mesh, createPuffGeometry(seed, 0))
 
-      scene.add(mesh, rain)
+        keepOutOfMirror(rain)
+        keepOutOfMirror(mesh)
+        showOnlyInMirror(far)
+        scene.add(far)
+      }
     },
 
     update (_state, frame) {
@@ -153,6 +186,10 @@ export function createClouds (world: World): Feature {
 
     dispose () {
       world.weather.fall([])
+      // The copy in the sea shares the clouds' material: only its facets are its own.
+      far?.geometry.dispose()
+      far?.removeFromParent()
+      far?.dispose()
       disposeInstances(mesh)
       rain?.geometry.dispose()
 
@@ -165,6 +202,7 @@ export function createClouds (world: World): Feature {
       world.clouds.cover(null)
 
       mesh   = null
+      far    = null
       rain   = null
       shadow = null
     },
@@ -172,6 +210,7 @@ export function createClouds (world: World): Feature {
 }
 
 // perf: cheap — two draw calls and no shadow pass (the shadow is a texture).
-// About 200 puffs of 80 triangles, 16k on every tier, and 4k of rain
-// (`rain.ts`): the sky is one thing, like the cairn. Placed once; the drift
-// is a uniform the environment writes.
+// Some 370 puffs of 80 triangles, 30k on every tier, and 6k of rain
+// (`rain.ts`): the sky is one thing, like the cairn. The sea draws them
+// again: all 30k on a desktop, 7k on a phone (the coarser copy). Placed
+// once; the drift is a uniform the environment writes.

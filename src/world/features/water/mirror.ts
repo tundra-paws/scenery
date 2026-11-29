@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { WebGPURenderer } from 'three/webgpu'
 
-import { isKeptOutOfMirror } from '../../shared/mirror.ts'
+import { isKeptOutOfMirror, isOnlyInMirror } from '../../shared/mirror.ts'
 import type { Held } from '../../shared/nodes.ts'
 import { drawMirror } from '../../shared/output.ts'
 
@@ -66,6 +66,7 @@ export function createMirror ({ level: tide, scale }: MirrorOptions): Mirror {
   const camera                    = new THREE.PerspectiveCamera()
   const matrix                    = new THREE.Matrix4()
   const hidden: THREE.Object3D[]  = []
+  const shown: THREE.Object3D[]   = []
   const held: THREE.LightShadow[] = []
 
   target.texture.name = 'mirror'
@@ -74,6 +75,12 @@ export function createMirror ({ level: tide, scale }: MirrorOptions): Mirror {
     if (object.visible && isKeptOutOfMirror(object)) {
       object.visible = false
       hidden.push(object)
+    }
+
+    // What stands in for it here, and is drawn nowhere else.
+    if (isOnlyInMirror(object)) {
+      object.visible = true
+      shown.push(object)
     }
 
     // A light's shadow map is already drawn for this frame: the mirror
@@ -164,10 +171,14 @@ export function createMirror ({ level: tide, scale }: MirrorOptions): Mirror {
       for (const object of hidden)
         object.visible = true
 
+      for (const object of shown)
+        object.visible = false
+
       for (const shadow of held)
         shadow.autoUpdate = true
 
       hidden.length = 0
+      shown.length  = 0
       held.length   = 0
     },
 

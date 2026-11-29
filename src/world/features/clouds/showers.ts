@@ -23,6 +23,25 @@ export const OPENING = { x: -334, z: 82 } as const
  */
 export const PASSED = { x: -17, z: -178 } as const
 
+/**
+ * Where a third shower stands at second ten: out over the open sea to the
+ * south-east, behind `hero` and every view that looks at the island, and
+ * on the line `seaward`, `ridge` and `cove` look down. The low sun is
+ * opposite it, so the foot of a bow stands in its rain (`features/bow`).
+ * It never comes over the island. Typed in, like `OPENING`.
+ */
+export const ASTERN = { x: 176, z: 218 } as const
+
+/**
+ * Where a fourth stands on the first morning, and at which second: over the
+ * island as the tour comes round to `east` and `skerry`,
+ * with the sun low in the east behind the camera, so the bow stands over
+ * the cairn. It comes up the west side and is gone to the north in half a
+ * minute, and what it crossed is wet till the afternoon. Typed in, like `OPENING`; on a later
+ * day the weather is wherever the wind has it.
+ */
+export const MORNING = { x: -22, z: 43, at: 242 } as const
+
 /** World height of a shower's flat underside: lower and heavier than the fair-weather clouds over it. */
 export const SHOWER_BASE = 78
 
@@ -45,6 +64,12 @@ export interface Shower extends Cloud {
 
   /** Half the length and half the width of the ground its rain falls on. */
   reach: readonly [number, number]
+}
+
+/** A place on the sea or the land. */
+interface Place {
+  x: number
+  z: number
 }
 
 interface ShowerOptions {
@@ -117,6 +142,15 @@ function grow (shape: SeededRng, along: readonly [number, number], x: number, z:
  */
 export function layOutPassing ({ rng, along, drift }: Omit<ShowerOptions, 'count'>): Shower {
   return grow(rng.fork('passed'), along, wrapped(PASSED.x - drift[0]), wrapped(PASSED.z - drift[1]))
+}
+
+/**
+ * A shower that stands at a typed place at a typed moment: `drift` is how
+ * far the air has moved by then, and `name` the stream it is grown from, so
+ * the others are the ones they were.
+ */
+export function layOutStanding ({ rng, along, drift }: Omit<ShowerOptions, 'count'>, name: string, place: Place): Shower {
+  return grow(rng.fork(name), along, wrapped(place.x - drift[0]), wrapped(place.z - drift[1]))
 }
 
 /**

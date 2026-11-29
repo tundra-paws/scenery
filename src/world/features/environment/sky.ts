@@ -59,11 +59,10 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMat
 
   // What the ice up there makes of them: a ring round the sun while it is
   // up, and round the moon once the night is its own, with all that goes
-  // with a ring. The two are never in the sky together.
+  // with a ring. The two are never in the sky together, and the light is
+  // out as they change places (`bodyDirection`), so it is worked out once.
   const sunUp  = smoothstep(-0.06, 0.01, day.sunDirection.y)
-  const ringed = day.sunDisc.mul(haloLight(direction, day.sunDirection, high.ice)).mul(sunUp)
-    .add(day.moonDisc.mul(haloLight(direction, day.sunDirection.negate(), high.ice)).mul(day.night)
-      .mul(MOON_RING))
+  const ringed = haloLight(direction, day.bodyDirection, high.ice).mul(day.sunDisc.mul(sunUp).add(day.moonDisc.mul(day.night).mul(MOON_RING)))
 
   material.name = 'sky'
 

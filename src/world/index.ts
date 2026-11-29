@@ -2,6 +2,7 @@
 import { createAurora } from './features/aurora/index.ts'
 import { createBeyond } from './features/beyond/index.ts'
 import { createBoat } from './features/boat/index.ts'
+import { createBowFeature } from './features/bow/index.ts'
 import { createBurnFeature } from './features/burn/index.ts'
 import { createCairn } from './features/cairn/index.ts'
 import { createClouds } from './features/clouds/index.ts'
@@ -45,6 +46,7 @@ export function createFeatures (world: World): Feature[] {
   return [
     createEnvironment(world),
     createClouds(world),
+    createBowFeature(world),
     createAurora(world),
     createBeyond(world),
     createTerrain(world),
