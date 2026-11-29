@@ -131,5 +131,5 @@ export function createBodyGeometry (peats: Peats, surface: (x: number, z: number
   return body
 }
 
-// perf: cheap — the cuttings' 2k triangles, the stack's heart 12, the spade
+// perf: cheap — the cuttings' 2k triangles, the stacks' hearts 24, the spade
 // and the creel under a hundred. Built once.

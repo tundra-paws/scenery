@@ -18,7 +18,8 @@ import { createPeatGeometry, layPeats } from './lay.ts'
  * where they were thrown to dry; below its floor, last week's stand in
  * rickles for the wind to go through. The spade is left stood in the first
  * bank, and a creel full at the road's end. At the house, the year's stack
- * stands against the wall where the birch logs are not. Still nobody.
+ * stands against the wall where the birch logs are not, and the kiln has a
+ * smaller one beside its fire. Still nobody.
  * Nothing here moves.
  */
 export function createPeatsFeature (world: World): Feature {
@@ -75,5 +76,5 @@ export function createPeatsFeature (world: World): Feature {
 }
 
 // perf: cheap — two draw calls and two shadow passes (one on a phone): the
-// cuttings, the stack's heart and the gear in 2k triangles, and some 600
+// cuttings, the stacks' hearts and the gear in 2k triangles, and some 720
 // peats of 12 (under 400 on a phone). Built once; nothing per frame.

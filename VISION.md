@@ -25,25 +25,28 @@ The curator works within these and does not rewrite this section.
 seen on it, only what they left: stones stacked on the summit, later a path, a shelter, a light.
 A stranger should know it as "the island with the cairn", and now there is a house under it
 with its door open on the fire, a boat at anchor, washing on a line, and still nobody.
-Beside the landing a pier of the house's stone runs out to deep water, a round tower of the
-same stone on its head with a lantern that somebody lights at sunset: a small boat in its
-lee, creels, nets drying on poles along the beach, split fish on a rack, gulls over it. A
+Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
+head with a lantern somebody lights at sunset: a small boat in its lee, creels, nets drying
+on poles along the beach, fish on a rack, gulls over it. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
 fold it goes under a mill no bigger than a byre, and turns the wheel under its floor. The
 barley is mostly cut: its stacks stand roped before the house's door, one still building, and
-a kiln smokes on the shelf by the fold. Beside the house is the only wood on the island,
+a kiln smokes on the shelf by the fold. Up on the moss on the shoulder the peat is cut in
+banks: the day's peats drying on top, last week's in rickles below, the spade left standing,
+a road down the brae to the stack at the house's wall; the kiln has a stack of its own.
+Beside the house is the only wood on the island,
 birch, bent by the wind, its leaves mostly gold and coming down; the trees nearest the door
 are stumps, and their logs are stacked under the eave. Below the house is the ground they
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
-running down into the sea. Its sheep are out on the hill, the brae and the inbye flecked with them, some with a
-lamb at foot; four are penned in the fold. The starlings come in
+running down into the sea. Its sheep are out on the hill, some with a lamb at foot; four are
+penned in the fold. The starlings come in
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
 Higher, skeins of wild geese go over, bound south. Off
-the east shore is a skerry the tide never covers: someone stacked a small mark on it, and seals
-haul out on its slabs, nobody's, and never nearer than that. It lies off a mountain coast: a high fell and a long range in the
-haze to the north-west, which nobody goes to, and which the sun goes down behind.
+the east shore a skerry the tide never covers has a small mark on it, and seals on its slabs,
+never nearer than that. It lies off a mountain coast in the haze to the north-west, which
+the sun goes down behind.
 
 **Mood and light.** One day at the summer's end in the north, turning once in the time the tour takes, so
 every stop has its hour. The visit opens on the last of a clear, cool afternoon: a low sun over
@@ -63,7 +66,8 @@ only where feet have worn the grass away. Two warm notes, both reserved for ligh
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the shelter's lamp, the
 light at the pier's head and the boat's riding light, and the roads they lay on the water.
 One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, only where the tide covers. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own: the sun's cream where they are
-lit, the sky's blues where they are not. Smoke and rain are the same. Weathered wood (`timber`) for what
+lit, the sky's blues where they are not. Rain is the same; smoke is a little sky, the peat's reek blue.
+One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
 came by sea and did not grow here: the boat, its oars, its mast; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
 wool, undyed, greyed by salt in the sail; linen is the same cream gone toward stone. One pale thing that grows: birch `bark`, near white, scarred with the
@@ -112,26 +116,23 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   the day, and is out as the visit opens. It bares a wet strand that holds the sky, weed
   on every stone below the mark, a line of it cast up, tangle in the shallows.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
-- *The sea gives back.* The water is a mirror, shaken by its ripples and by a low swell: the
-  island, the cairn, the boat and the sky lie upside down in it, and the lamp at night. It
-  breaks white round whatever stands in it, rides the boat on its swell, and wets the sand
-  it runs back off.
-- *Distance.* What is far is seen through air: fainter, bluer, fading into the sky's
-  colour on that side.
-- *The flock.* Sheep, never people: grazing head down, looking round, walking a few
-  strides to the next bite, round their heft; lying down as the sun goes. A sheep is a faceted woolsack, a dark head and four sticks. Their trods are worn
-  into the turf, fainter than the path.
+- *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
+  island and the sky lie upside down in it, and the lamp at night. It breaks white round
+  whatever stands in it, and wets the sand it runs back off.
+- *Distance.* What is far is seen through air: fainter, bluer, into the sky on that side.
+- *The flock.* Sheep, never people: grazing, looking round, walking a few strides round
+  their heft; lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
+  Their trods are worn into the turf, fainter than the path.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. In after noon, into the walls at sunset, away at first light.
 - *The geese.* Overhead: a ragged chevron behind one bird, out of the north and gone.
-- *The seals.* The flock's opposite number on the sea: pale lumps on dark rock; one looks
-  round, one shows its head in the water and is gone.
+- *The seals.* The flock's opposite number on the sea: pale lumps on dark rock; one shows
+  its head in the water and is gone.
 - *The fishing.* Gear left to dry, never anyone at it: a pier laid like a house wall, a
-  light on its head, nets that stir, creels, fish on a rack, a boat to row out in. Gulls
-  ride the wind over the bay.
+  light on its head, nets that stir, a boat to row out in. Gulls over the bay.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
-  the fold, spread over the sand at its mouth.
-- *Work left running.* The mill turns, the kiln smokes, the gate stands open, a stack is
+  the fold.
+- *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
   half built with the sledge beside it: somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire and by the day at its door, never by the sun:
   amber at the hearth, cooler by the door. What is in it is what somebody uses.
@@ -146,7 +147,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** Each is one day's major update. The journal holds the ones done;
-the last was the sky's own lights. Next: the other insides.
+the last was the peats. Next: the other insides.
 
 ## Where it starts
 

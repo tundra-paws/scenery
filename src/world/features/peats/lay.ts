@@ -14,7 +14,7 @@ const THICK = 0.13
 const WIDE  = 0.17
 
 /** Room in the mesh, on the largest tier. Half as many again as this moss lays. */
-const ROOM = 1300
+const ROOM = 1100
 
 /** How far apart the spread peats lie: across the bank's top, and along it. A phone has every other row. */
 const ROW  = 0.46
@@ -234,5 +234,5 @@ export function layPeats (geometry: THREE.BufferGeometry, material: THREE.Materi
   return hand.mesh
 }
 
-// perf: cheap — one draw call (two with its shadow pass). Some 600 peats of
-// 12 triangles on desktop (7k), under 400 on a phone. Laid once.
+// perf: cheap — one draw call (two with its shadow pass). Some 720 peats of
+// 12 triangles on desktop (8.7k), under 400 on a phone. Laid once.
