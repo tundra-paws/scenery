@@ -1,0 +1,48 @@
+{
+  "id": 30,
+  "dir": "i/0030/",
+  "date": "2026-11-29",
+  "sha": "f37130af0fd6c0313f7648f8be1aae29793bbe96",
+  "title": "A ring round the sun, and a bow in the rain",
+  "summary": "The high cloud's ice rings the low sun, and the moon at night, with mock suns beside it. Opposite the sun a rainbow stands in the showers, in the island's own colours, and in the sea under it.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-11-29-the-skys-own-lights.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 115,
+      "triangles": 622405,
+      "live": {
+        "buffers": 585,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 131
+      }
+    },
+    "mobile": {
+      "draws": 81,
+      "triangles": 229675,
+      "live": {
+        "buffers": 398,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 80
+      }
+    }
+  },
+  "bytes": {
+    "new": 384412,
+    "site": 8265263
+  },
+  "three": "0.184.0",
+  "distHash": "ce80f49e09210e54a9172487c742a0967abaa6fb28c37a29d5f34931607d4603",
+  "withdrawn": false
+}
