@@ -1,0 +1,48 @@
+{
+  "id": 31,
+  "dir": "i/0031/",
+  "date": "2026-11-29",
+  "sha": "e8fc67a14f797509be64941f8bc31131b9d73a78",
+  "title": "The peats",
+  "summary": "Peat banks are cut in the moss on the shoulder behind the house, the peats drying above and below them; a road comes down the brae to a stack at the house's wall, and the reek is blue.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-11-29-the-peats.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 119,
+      "triangles": 638879,
+      "live": {
+        "buffers": 604,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 136
+      }
+    },
+    "mobile": {
+      "draws": 84,
+      "triangles": 234740,
+      "live": {
+        "buffers": 411,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 83
+      }
+    }
+  },
+  "bytes": {
+    "new": 395939,
+    "site": 8661224
+  },
+  "three": "0.184.0",
+  "distHash": "004afb1b7b76fc5c25c55b9bfc182130fd103f05f2304920aadbb05aeeb79e78",
+  "withdrawn": false
+}
