@@ -34,6 +34,7 @@ export const PALETTE = {
   waterShallow: '#8fc2cc',
   foam:         '#eef2f5',
   wrack:        '#806a24',
+  peat:         '#45342a',
   aurora:       '#8fe6b0',
 } as const
 

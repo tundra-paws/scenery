@@ -7,6 +7,7 @@ import { smoothstep } from 'threejs-scenes/primitives'
 import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
+import { BANK } from '../../shared/peats.ts'
 import { createRunoff } from '../../shared/runoff.ts'
 import { createStoneGeometry } from '../../shared/stone.ts'
 import { inWorld, stone } from '../../shared/surface.ts'
@@ -95,7 +96,7 @@ export function createBurnFeature (world: World): Feature {
 
       // After rain the hill runs with threads of white water that come down
       // its steep faces into the burn and the sea, and dry from their heads.
-      const rills  = createRunoff({ ground, burn, built: [ world.shelter, world.mill, world.yard.kiln ], rng: rng.fork('burn:runoff'), tier: quality.tier })
+      const rills  = createRunoff({ ground, burn, built: [ world.shelter, world.mill, world.yard.kiln, ...world.peats.banks.flatMap(bank => [ -1, 0, 1 ].map(side => world.peats.place(bank, BANK.floor / 2, side * bank.half))) ], rng: rng.fork('burn:runoff'), tier: quality.tier })
       const shown  = (said: Node<'vec4'>): Node<'float'> => stepNode(DRYING[0], DRYING[1], wet.add(said.w.mul(HOLDS)))
       const merged = rills.map(rill => createStreamGeometry(rill, grid, undefined, 0))
 

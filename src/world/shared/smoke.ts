@@ -1,9 +1,11 @@
 // src/world/shared/smoke.ts
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
+import { vec3 } from 'three/tsl'
 import { createNoise3D, hash2, smoothstep } from 'threejs-scenes/primitives'
 
 import { createLitMaterial } from './lit.ts'
+import { heldColour } from './nodes.ts'
 import { PALETTE } from './palette.ts'
 import type { Wind } from './wind.ts'
 
@@ -34,6 +36,16 @@ const STRAY = 0.9
 
 /** How much of its own colour a puff gives off unlit: smoke is thin, and the light goes through it. */
 const THIN = 0.42
+
+/**
+ * The reek of a peat fire: the horizon's pale gone toward the sky's blue.
+ * Smoke has no colour of its own, but what peat sends up is fine enough to
+ * turn the light blue, as the far hills are: so it is a little sky.
+ */
+const REEK = new THREE.Color(PALETTE.skyFill).lerp(new THREE.Color(PALETTE.zenith), 0.3)
+
+/** What the reek does to the haze that shows through it: takes the warmth out, and keeps the blue. */
+const COOLS = [ 0.62, 0.8, 1.08 ] as const
 
 /** Module-scope scratch, so moving a puff allocates nothing. */
 const dummy = new THREE.Object3D()
@@ -89,16 +101,18 @@ function createPuffGeometry (seed: number): THREE.BufferGeometry {
 }
 
 /**
- * What smoke is drawn with. No colour of its own, like the clouds: the
- * horizon's pale, which the light's colour lights on one side and the sky's
+ * What smoke is drawn with. No colour of its own, like the clouds: a little
+ * sky (`REEK`), which the light's colour lights on one side and the sky's
  * fills on the other. What shows through it is the haze of the hour (`haze`,
- * the same colour object whoever turns the day keeps, not a copy), so smoke
- * at night is not lit from within by the day's sky.
+ * the same colour object whoever turns the day keeps, not a copy), cooled,
+ * so smoke at night is not lit from within by the day's sky, and peat smoke
+ * at sunset is still blue.
  */
 export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color): THREE.Material {
-  const material = createLitMaterial(air, { name: 'smoke', color: PALETTE.horizon, emissiveIntensity: THIN })
+  const material = createLitMaterial(air, { name: 'smoke', color: REEK })
 
-  material.emissive = haze
+  material.emissiveNode = heldColour({ value: haze }).mul(vec3(...COOLS))
+    .mul(THIN)
 
   // Smoke is not rained on: it is in the air.
   material.wets(null)

@@ -44,7 +44,8 @@ export function createRocks (world: World): Feature {
     name: 'rocks',
 
     build ({ scene, rng }) {
-      const { ground, summit, path, shelter, wood, infield, burn, mill, yard, pier } = world
+      const { ground, summit, path, wood, infield, burn } = world
+      const built                                         = [ world.shelter, world.mill, world.yard, world.pier, world.peats ]
 
       const place = rng.fork('rocks:place')
       const shape = rng.fork('rocks:shape')
@@ -97,10 +98,7 @@ export function createRocks (world: World): Feature {
           infield.distanceTo(spot.x, spot.z) < size + OFF_DYKE ||
           burn.distanceTo(spot.x, spot.z) < size + OFF_BURN ||
           Math.hypot(spot.x - summit.x, spot.z - summit.z) < size + OFF_SUMMIT ||
-          Math.min(shelter.distanceTo(spot.x, spot.z), shelter.distanceToSpur(spot.x, spot.z)) < size + OFF_SHELTER ||
-          Math.min(mill.distanceTo(spot.x, spot.z), mill.distanceToSpur(spot.x, spot.z)) < size + OFF_SHELTER ||
-          Math.min(yard.distanceTo(spot.x, spot.z), yard.distanceToSpur(spot.x, spot.z)) < size + OFF_SHELTER ||
-          Math.min(pier.distanceTo(spot.x, spot.z), pier.distanceToSpur(spot.x, spot.z)) < size + OFF_SHELTER ||
+          built.some(place => Math.min(place.distanceTo(spot.x, spot.z), place.distanceToSpur(spot.x, spot.z)) < size + OFF_SHELTER) ||
           wood.distanceTo(spot.x, spot.z) < size + OFF_TREE
 
         if (taken)

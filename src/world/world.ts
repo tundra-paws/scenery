@@ -26,6 +26,8 @@ import { createMoor } from './shared/moor.ts'
 import type { Moor } from './shared/moor.ts'
 import { createPath, findSummit } from './shared/path.ts'
 import type { Path, Waypoint } from './shared/path.ts'
+import { createPeats } from './shared/peats.ts'
+import type { Peats } from './shared/peats.ts'
 import { createPier } from './shared/pier.ts'
 import type { Pier } from './shared/pier.ts'
 import { createShelter } from './shared/shelter.ts'
@@ -93,6 +95,7 @@ export type Feature = AppModule<WorldState>
  * landing, the nets on their poles and the fish on the rack. And for what
  * is hung out in the wind ashore: the washing line under the house. And for
  * the sea's own clock: the tide, which everything at the water's edge keeps.
+ * And for what the house burns: the peat banks on the moss and the stack.
  */
 export interface World {
   seed:    number
@@ -127,6 +130,9 @@ export interface World {
 
   /** The kiln on the shelf by the fold and the stacks before the house's door, and the ways to them. */
   yard: Yard
+
+  /** The banks cut in the moss on the shoulder, the peats drying by them, the stack at the house and the road between. */
+  peats: Peats
 
   /** The pier beside the landing, the small boat in its lee, the net poles along the beach and the fish rack. */
   pier: Pier
@@ -169,6 +175,8 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const wind    = createWind()
   const burn    = createBurn(ground, path, [ infield.fold ])
   const moor    = createMoor(ground, seed)
+  const yard    = createYard(ground, path, shelter)
+  const wood    = createWood({ ground, summit, path, shelter }, seed)
 
   return {
     seed,
@@ -186,11 +194,12 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     shelter,
     burn,
     mill:    createMill(ground, path, burn, infield),
-    yard:    createYard(ground, path, shelter),
+    yard,
+    peats:   createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
     pier:    createPier(ground, path, wind),
     infield,
     washing: createWashing(ground),
-    wood:    createWood({ ground, summit, path, shelter }, seed),
+    wood,
     moor,
     bracken: createBracken(ground, seed, { moor, path, infield, burn }),
     skerry:  createSkerry(ground, seed, quality.tier),

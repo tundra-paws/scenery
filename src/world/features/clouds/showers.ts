@@ -40,7 +40,7 @@ export const ASTERN = { x: 176, z: 218 } as const
  * minute, and what it crossed is wet till the afternoon. Typed in, like `OPENING`; on a later
  * day the weather is wherever the wind has it.
  */
-export const MORNING = { x: -22, z: 43, at: 242 } as const
+export const MORNING = { x: -22, z: 43, at: 258.25 } as const
 
 /** World height of a shower's flat underside: lower and heavier than the fair-weather clouds over it. */
 export const SHOWER_BASE = 78

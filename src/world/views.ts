@@ -14,8 +14,9 @@ import type { Ground } from './shared/ground.ts'
  * the path on foot, past the shelter, to the cairn; round to look back over
  * the way up and out to sea; over the summit, and out over the water until
  * the whole island is in the frame; then round it: the western beach, the
- * northern cove, the ridge, in under the gold birches at the back of the
- * wood where the leaves come down, across the heather to the cairn on its hill,
+ * northern cove, the ridge, down onto the moss on the shoulder where the
+ * peat is cut, along a bank to the sea, in under the gold birches at the
+ * back of the wood where the leaves come down, across the heather to the cairn on its hill,
  * the eastern shore, down onto the water off the skerry, looking over the
  * seals on it to the house, in to the edge of the wood where the stumps and the
  * stacked logs are, close under the shelter with
@@ -76,6 +77,11 @@ import type { Ground } from './shared/ground.ts'
  * own leg out, to turn in. `hearth` stands between `infield` and `yard` on
  * time of its own, fifteen and a half seconds: its stop, and two slow legs,
  * since the camera comes down to a door and turns to look in at it.
+ * `peats` stands between `ridge` and `fall` on time of its own, sixteen and
+ * a quarter seconds: its stop, and a slow leg out over the shoulder, where
+ * the camera passes over the way it looks. `hearth`'s leg took half a second
+ * more, the night turns a little further (`TURNED`) so `ridge` is still half
+ * a degree after sunrise, and the first morning's shower kept to `east`.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -88,6 +94,7 @@ export const VIEWS: readonly View[] = [
   { name: 'shore', at: [ -86, 40 ], height: 2.6, look: [ -184, 14 ], lookHeight: 9 },
   { name: 'cove', at: [ -38, -104 ], height: 4.5, look: [ 4, -12 ], lookHeight: 9, travel: 22 },
   { name: 'ridge', at: [ 8, -34 ], height: 13, look: [ 58, 62 ], lookHeight: 3, travel: 7 },
+  { name: 'peats', at: [ 33, 38.6 ], height: 2.8, look: [ 52, 47 ], lookHeight: -3, travel: 11.25 },
   { name: 'fall', at: [ 76, 10 ], height: 2.4, look: [ 64, 36 ], lookHeight: 3.5, travel: 5 },
   { name: 'moor', at: [ 66, 0 ], height: 3, look: [ 30, 58 ], lookHeight: 8, travel: 5 },
   { name: 'east', at: [ 112, 52 ], height: 9, look: [ 18, 50 ], lookHeight: 8, travel: 4 },
@@ -96,7 +103,7 @@ export const VIEWS: readonly View[] = [
   { name: 'shelter', at: [ 64, 73 ], height: 7, look: [ 50, 58 ], lookHeight: 4, travel: 5 },
   { name: 'boat', at: [ 75, 92 ], height: 2.4, look: [ 48, 86.5 ], lookHeight: 6, travel: 4.4 },
   { name: 'infield', at: [ 65.5, 81.5 ], height: 4, look: [ 54.5, 68.5 ], lookHeight: 4, travel: 7.6 },
-  { name: 'hearth', at: [ 54.2, 65.5 ], height: 1.6, look: [ 56.5, 56.1 ], lookHeight: 1.2, travel: 6 },
+  { name: 'hearth', at: [ 54.2, 65.5 ], height: 1.6, look: [ 56.5, 56.1 ], lookHeight: 1.2, travel: 6.5 },
   { name: 'yard', at: [ 55, 77 ], height: 5, look: [ 46.4, 64.7 ], lookHeight: 1.6, travel: 3.5 },
   { name: 'mill', at: [ 43.5, 74.5 ], height: 7.5, look: [ 29, 68 ], lookHeight: 4.5, travel: 4.5 },
   { name: 'flock', at: [ 27, 99 ], height: 3, look: [ 17, 72 ], lookHeight: 3.5, travel: 3 },

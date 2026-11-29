@@ -104,7 +104,7 @@ export function createFrondGeometry (fronds: number): THREE.BufferGeometry {
 
 /** Whether a clump may stand here: off the buildings, the yard and the ways to their doors, and clear of the cairn. */
 function clear (world: World, x: number, z: number): boolean {
-  const { shelter, summit, mill, yard } = world
+  const { shelter, summit, mill, yard, peats } = world
 
   return shelter.distanceTo(x, z) > OFF_HOUSE &&
     shelter.distanceToSpur(x, z) > OFF_HOUSE &&
@@ -112,6 +112,8 @@ function clear (world: World, x: number, z: number): boolean {
     mill.distanceToSpur(x, z) > OFF_HOUSE &&
     yard.distanceTo(x, z) > OFF_HOUSE &&
     yard.distanceToSpur(x, z) > OFF_HOUSE &&
+    peats.distanceTo(x, z) > OFF_HOUSE &&
+    peats.distanceToSpur(x, z) > OFF_HOUSE &&
     Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN
 }
 

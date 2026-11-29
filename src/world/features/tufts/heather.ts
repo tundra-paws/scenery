@@ -101,9 +101,9 @@ export function createBushGeometry (): THREE.BufferGeometry {
   return geometry
 }
 
-/** Whether a bush may stand here: off every way and wall, and clear of the cairn. */
+/** Whether a bush may stand here: off every way and wall and the peat banks, and clear of the cairn. */
 function clear (world: World, x: number, z: number): boolean {
-  const { path, shelter, infield, summit, burn, mill, yard } = world
+  const { path, shelter, infield, summit, burn, mill, yard, peats } = world
 
   return path.distanceTo(x, z) > OFF_PATH &&
     shelter.distanceTo(x, z) > OFF_HOUSE &&
@@ -112,6 +112,8 @@ function clear (world: World, x: number, z: number): boolean {
     mill.distanceToSpur(x, z) > OFF_HOUSE &&
     yard.distanceTo(x, z) > OFF_HOUSE &&
     yard.distanceToSpur(x, z) > OFF_HOUSE &&
+    peats.distanceTo(x, z) > OFF_HOUSE &&
+    peats.distanceToSpur(x, z) > OFF_HOUSE &&
     infield.distanceTo(x, z) > OFF_DYKE &&
     burn.distanceTo(x, z) > burn.pool.half + OFF_BURN &&
     !infield.inField(x, z) &&

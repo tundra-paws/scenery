@@ -113,6 +113,9 @@ interface Survey {
 
   /** Height below which a corner is no place to walk. */
   dry: number
+
+  /** How many times dearer a step is on ground as steep as `STEEP` says a walker would not go. */
+  cliff: number
 }
 
 /** A binary heap of search states, cheapest first. */
@@ -205,8 +208,12 @@ function descendTo (ground: Ground, from: Waypoint, [ dx, dz ]: readonly [number
   return { x: from.x + dx * reach, z: from.z + dz * reach }
 }
 
-/** Sample the land on a grid that has `foot` on one of its corners and reaches `MARGIN` past both ends. */
-function survey (ground: Ground, foot: Waypoint, top: Waypoint): Survey {
+/**
+ * Sample the land on a grid that has `foot` on one of its corners and
+ * reaches `MARGIN` past both ends. A corner `kept` says is taken (a house, a
+ * stack) is surveyed as under water, where no walker goes.
+ */
+function survey (ground: Ground, foot: Waypoint, top: Waypoint, kept: (x: number, z: number) => boolean = () => false, cliff = CLIFF): Survey {
   const before  = (from: number, to: number): number => Math.ceil((from - Math.min(from, to) + MARGIN) / CELL)
   const after   = (from: number, to: number): number => Math.ceil((Math.max(from, to) - from + MARGIN) / CELL)
   const columns = before(foot.x, top.x) + after(foot.x, top.x) + 1
@@ -227,7 +234,12 @@ function survey (ground: Ground, foot: Waypoint, top: Waypoint): Survey {
       steep[at] = Math.hypot(height[at + 1]! - height[at - 1]!, height[at + columns]! - height[at - columns]!) / (CELL * 2)
     }
 
-  return { columns, rows, x, z, height, steep, dry: ground.waterLevel + DRY }
+  for (let row = 0; row < rows; row += 1)
+    for (let column = 0; column < columns; column += 1)
+      if (kept(x + column * CELL, z + row * CELL))
+        height[row * columns + column] = -Infinity
+
+  return { columns, rows, x, z, height, steep, dry: ground.waterLevel + DRY, cliff }
 }
 
 /** The grid corner nearest a place. */
@@ -254,7 +266,7 @@ function stride (land: Survey, from: number, to: number, heading: number): numbe
   const grade = Math.abs(land.height[to]! - land.height[from]!) / run
   const cliff = smoothstep(STEEP[0], STEEP[1], land.steep[to]!)
 
-  return run * (1 + (grade / GRADE) ** 2) * (1 + CLIFF * cliff)
+  return run * (1 + (grade / GRADE) ** 2) * (1 + land.cliff * cliff)
 }
 
 /**
@@ -380,6 +392,30 @@ function respace (line: readonly Waypoint[]): Waypoint[] {
   even.push(line.at(-1)!)
 
   return even
+}
+
+/**
+ * The way a walker wears between two places, found as the path was: straight
+ * over gentle ground, in slanting legs up anything steep, round whatever
+ * `kept` says is taken (but never its own two ends). `cliff` is how much
+ * dearer the steepest ground is than the grade alone makes it: the path's
+ * own walker goes round a brae a carrier with a load zigzags up. As points
+ * an even distance apart, from `from` to `to`.
+ */
+export function findWay (ground: Ground, from: Waypoint, to: Waypoint, kept: (x: number, z: number) => boolean = () => false, cliff = CLIFF): Waypoint[] {
+  const ends    = (x: number, z: number): boolean => Math.hypot(x - from.x, z - from.z) < CELL * 1.5 || Math.hypot(x - to.x, z - to.z) < CELL * 1.5
+  const land    = survey(ground, from, to, (x, z) => !ends(x, z) && kept(x, z), cliff)
+  const corners = search(land, cornerAt(land, from), cornerAt(land, to)).map(corner => ({
+    x: land.x + corner % land.columns * CELL,
+    z: land.z + Math.floor(corner / land.columns) * CELL,
+  }))
+
+  let line: Waypoint[] = [ from, ...corners.slice(1, -1), to ]
+
+  for (let pass = 0; pass < SOFTEN; pass += 1)
+    line = soften(line)
+
+  return respace(line)
 }
 
 /** Distance from a place to the stretch of line between two points. */
