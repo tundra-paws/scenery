@@ -74,7 +74,7 @@ export function createPierFeature (world: World): Feature {
       gear.receiveShadow = true
 
       nets   = createNets(world, ground, rng.fork('pier:nets'), BARKED)
-      tender = createTender(pier, world.wind, world.tide, sawn)
+      tender = createTender(pier, world.ground, world.wind, world.tide, sawn)
 
       keepOutOfMirror(tender.ropes)
 

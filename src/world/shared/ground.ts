@@ -1,6 +1,8 @@
 // src/world/shared/ground.ts
 import { createNoise3D, smoothstep } from 'threejs-scenes/primitives'
 
+import { shelve } from './strand.ts'
+
 /** World height of the sea at high water: the level everything on the island was placed against. */
 export const HIGH_WATER = 0
 
@@ -56,6 +58,9 @@ export function createGround ({ seed, size = 260, relief = 40, waterLevel = HIGH
   const noise = createNoise3D(seed)
   const half  = size / 2
 
+  /** The bars on the strand: the land's own noise, read far from where the land reads it. */
+  const bars = (x: number, z: number): number => noise.fbm(x, 9.3, z, 2)
+
   function heightAt (x: number, z: number): number {
     // An island: full height inland, sinking under the water toward the rim, so
     // the land never ends in a visible edge.
@@ -66,7 +71,8 @@ export function createGround ({ seed, size = 260, relief = 40, waterLevel = HIGH
     const ridge = noise.ridged(x * 0.0055, 3.7, z * 0.0055, 3)
     const land  = 0.2 + 0.42 * hills + 0.78 * ridge * ridge
 
-    return waterLevel + land * relief * island - SHELF * (1 - island)
+    // Under the sea, where a bay has a strand, the bottom shelves (`strand.ts`).
+    return shelve(x, z, waterLevel + land * relief * island - SHELF * (1 - island), waterLevel, bars)
   }
 
   function slopeAt (x: number, z: number): number {

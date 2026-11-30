@@ -5,6 +5,7 @@ import { DRAFT, LENGTH } from '../features/boat/hull.ts'
 import { berthAt, findMooring } from '../features/boat/mooring.ts'
 import type { Berth } from '../features/boat/mooring.ts'
 import { TENDER_SIZE } from '../features/pier/plan.ts'
+import { takeTheGround } from '../features/pier/tender.ts'
 import { WORLD_SEED } from '../world.ts'
 import { createBurn } from './burn.ts'
 import { DAY } from './daylight.ts'
@@ -68,10 +69,22 @@ describe('the tide', () => {
     }
   })
 
-  test('leaves the small boat afloat in the pier\'s lee, and the pier\'s head standing in the sea', () => {
+  test('leaves the small boat on the sand in the pier\'s lee at low water and floats it again, and the pier\'s head standing in the sea', () => {
     const { tender, jetty } = createPier(ground, path, wind)
+    const bed               = ground.heightAt(tender.x, tender.z)
+    const lying             = { level: 0, aground: 0 }
 
-    expect(tide.low - ground.heightAt(tender.x, tender.z)).toBeGreaterThan(DRAFT * TENDER_SIZE * 2)
+    // The strand shelves under it (`strand.ts`): at the bottom of the ebb
+    // the sea is under the sand it lies on, and its keel is on that sand.
+    expect(bed).toBeGreaterThan(tide.low + 0.1)
+    expect(takeTheGround(tide.low, bed, lying).aground).toBe(1)
+    expect(lying.level).toBeGreaterThan(bed + DRAFT * TENDER_SIZE)
+
+    // And the flood lifts it: afloat at high water with twice its draught under it.
+    expect(takeTheGround(tide.high, bed, lying).aground).toBe(0)
+    expect(lying.level).toBe(tide.high)
+    expect(tide.high - bed).toBeGreaterThan(DRAFT * TENDER_SIZE * 2)
+
     expect(ground.heightAt(jetty.head.x, jetty.head.z)).toBeLessThan(tide.low - 1)
     expect(ground.heightAt(jetty.root.x, jetty.root.z)).toBeGreaterThan(tide.high)
   })

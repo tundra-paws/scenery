@@ -7,7 +7,6 @@ import type { LitMaterial } from '../../shared/lit.ts'
 import { heldFloat, vec4Attribute } from '../../shared/nodes.ts'
 import type { Held } from '../../shared/nodes.ts'
 import { swellNode } from '../../shared/swell.ts'
-import { RANGE } from '../../shared/tide.ts'
 import type { Tide } from '../../shared/tide.ts'
 import type { Weather } from '../../shared/weather.ts'
 import type { Wind } from '../../shared/wind.ts'
@@ -32,6 +31,13 @@ const DRAINED = 0.55
 const STAINED = 0.78
 
 /**
+ * How high over the sea the strand has drained as far as it will. A flat
+ * the sea has left stands a hand over it for a long way: by this height the
+ * bars are damp sand, and only their runnels still hold water.
+ */
+const DRAINS = [ 0.04, 0.5 ] as const
+
+/**
  * Water left standing on the strand, in the hollows of the same noise the
  * puddles lie in: how much of it the foot of the strand holds and how much
  * its top, and the slope (as `aLand.y`) from which it thins and past which
@@ -40,6 +46,16 @@ const STAINED = 0.78
  */
 const SHEET  = [ 0.56, 0.92 ] as const
 const SLOPED = [ 0.07, 0.16 ] as const
+
+/**
+ * The runnels: below the tide's mark the hollows are not round but long,
+ * lying along the shore as the ebb left them between the bars. The way the
+ * bay's shore runs, the pitch of the noise along it and across it, and how
+ * much of the strand's top they take against a round puddle's share.
+ */
+const ALONG   = [ 0.88, -0.47 ] as const
+const RUNNEL  = [ 0.085, 0.4 ] as const
+const RUNNELS = 0.82
 
 /**
  * Puddles: the pitch of the noise they lie in (a few paces across), the
@@ -86,7 +102,7 @@ export function wetTheShore (material: LitMaterial, wind: Wind, tide: Tide): Wet
   const swash   = swellNode(wind.direction, positionWorld.xz, heldFloat(time)).x.mul(SWASH).add(WET)
   const wash    = smoothstep(swash.sub(0.1), swash, above).oneMinus()
   const tidal   = smoothstep(MARK[0], MARK[1], positionWorld.y.sub(tide.high)).oneMinus()
-  const drained = tidal.mul(mix(1, DRAINED, smoothstep(0, RANGE, above)))
+  const drained = tidal.mul(mix(1, DRAINED, smoothstep(DRAINS[0], DRAINS[1], above)))
 
   material.dye(colour => colour.mul(mix(1, STAINED, tidal)).mul(mix(1, DARK, wash)))
   material.roughnessNode = mix(materialRoughness as unknown as Node<'float'>, GLOSS, wash)
@@ -109,17 +125,21 @@ export function poolTheRain (material: LitMaterial, weather: Weather, day: Dayli
   const wet    = weather.nodes.wet
   const slope  = vec4Attribute('aLand').y
   const level  = smoothstep(LEVEL[1], LEVEL[0], slope)
-  const hollow = mx_noise_float(vec3(positionWorld.x, 0, positionWorld.z).mul(PUDDLE)).mul(0.5)
+  const tidal  = smoothstep(0.3, 0.5, strand)
+  const along  = positionWorld.x.mul(ALONG[0]).add(positionWorld.z.mul(ALONG[1]))
+  const across = positionWorld.z.mul(ALONG[0]).sub(positionWorld.x.mul(ALONG[1]))
+  const hollow = mx_noise_float(mix(vec3(positionWorld.x, 0, positionWorld.z).mul(PUDDLE), vec3(along.mul(RUNNEL[0]), 0, across.mul(RUNNEL[1])), tidal)).mul(0.5)
     .add(0.5)
   const brim   = mix(COVER[0], COVER[1], wet).add(slope.mul(SHED))
   const edge   = max(fwidth(hollow), 0.012)
   const pooled = smoothstep(brim, brim.add(edge), hollow).mul(level)
     .mul(onPath)
   const shore = mix(SHEET[1], SHEET[0], strand)
-  const sheet = smoothstep(shore, shore.add(edge), hollow.add(strand.mul(0.3))).mul(smoothstep(SLOPED[1], SLOPED[0], slope))
-    .mul(smoothstep(0.3, 0.5, strand))
+  const sheet = smoothstep(shore, shore.add(edge), hollow.add(strand.mul(0.3)).mul(RUNNELS)).mul(smoothstep(SLOPED[1], SLOPED[0], slope))
+    .mul(tidal)
 
-  material.wets(max(wet, strand), day, max(pooled, sheet), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), strand))
+  // Sand the sea has drained from is damp, not shining: the film is the wash's and the runnels'.
+  material.wets(max(wet, strand), day, max(pooled, sheet), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand)))
 }
 
 // perf: cheap — two sines a fragment of land for the wash, and one noise
