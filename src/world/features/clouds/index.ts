@@ -63,7 +63,7 @@ function createPuffGeometry (seed: number, detail: number = 1): THREE.BufferGeom
   return geometry
 }
 
-/** The same puffs in the same places from a coarser puff, with the clouds' own material: what a phone's sea gives back. */
+/** The same puffs in the same places from a coarser puff, with the clouds' own material: what the sea gives back on all but the largest tier. */
 function createCoarseCopy (clouds: THREE.InstancedMesh, puff: THREE.BufferGeometry): THREE.InstancedMesh {
   const copy = new THREE.InstancedMesh(puff, clouds.material, clouds.count)
 
@@ -166,18 +166,21 @@ export function createClouds (world: World): Feature {
 
       scene.add(mesh, rain)
 
-      // A phone's sea gives back the cloud and not its rain: the streaks
-      // are a pixel wide, and its mirror is a third of the picture's size.
-      // The cloud it gives back is a coarser copy, a quarter of the facets
-      // on the same places: the ripples take the rest.
-      if (world.quality.tier === 'mobile') {
+      // The sea gives back a coarser copy of the cloud, a quarter of the
+      // facets on the same places: its mirror is half the picture's size
+      // (a third on a phone) and the ripples take the rest. Only the
+      // largest tier's sea is given every facet. A phone's gives back no
+      // rain either: the streaks are a pixel wide.
+      if (world.quality.tier !== 'highEnd') {
         far = createCoarseCopy(mesh, createPuffGeometry(seed, 0))
 
-        keepOutOfMirror(rain)
         keepOutOfMirror(mesh)
         showOnlyInMirror(far)
         scene.add(far)
       }
+
+      if (world.quality.tier === 'mobile')
+        keepOutOfMirror(rain)
     },
 
     update (_state, frame) {
@@ -212,5 +215,5 @@ export function createClouds (world: World): Feature {
 // perf: cheap — two draw calls and no shadow pass (the shadow is a texture).
 // Some 370 puffs of 80 triangles, 30k on every tier, and 6k of rain
 // (`rain.ts`): the sky is one thing, like the cairn. The sea draws them
-// again: all 30k on a desktop, 7k on a phone (the coarser copy). Placed
+// again: 7k of them (the coarser copy), all 30k on the largest tier. Placed
 // once; the drift is a uniform the environment writes.

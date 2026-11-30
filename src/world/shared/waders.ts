@@ -64,15 +64,14 @@ const WADE = 0.07
  */
 const ROOST = [ 0.5, 0.2 ] as const
 
-/** A line down the strand: its top, the way it runs, and the land's height along it. */
+/** A line down the strand: its top, the way it runs, and how the land falls along it. */
 interface Line {
   readonly x:  number
   readonly z:  number
   readonly dx: number
   readonly dz: number
 
-  /** The land's height every `STRIDE` along it, and the same made to fall all the way: where the sea's edge is asked of. */
-  readonly land:  Float32Array
+  /** The land's height every `STRIDE` along it, made to fall all the way: where the sea's edge is asked of. */
   readonly falls: Float32Array
 }
 
@@ -122,14 +121,6 @@ export interface Waders {
 
   /** How `bird` stands at `time` seconds, the sea standing at `level`. Written into `out`. */
   at (bird: Wader, time: number, level: number, out: Stance): Stance
-}
-
-/** A height along a line, `far` from its top, from heights `STRIDE` apart. */
-function read (heights: Float32Array, far: number): number {
-  const at    = Math.min(heights.length - 1.001, Math.max(0, far / STRIDE))
-  const index = Math.floor(at)
-
-  return heights[index]! + (heights[index + 1]! - heights[index]!) * (at - index)
 }
 
 /**
@@ -209,13 +200,17 @@ function findLines (ground: Ground, { landing }: Path, pier: Pier): Line[] {
       clear = Math.min(clear, pier.distanceTo(x + dx * along, z + dz * along))
 
     if (far >= BARED && clear > OFF)
-      lines.push({ x, z, dx, dz, land, falls: fallAlong(land) })
+      lines.push({ x, z, dx, dz, falls: fallAlong(land) })
   }
 
   return lines
 }
 
-export function createWaders (ground: Ground, path: Path, pier: Pier, wind: readonly [number, number], seed: number, tier: QualityTier): Waders {
+/**
+ * `land` is the height of what a bird's feet are on, where the land is drawn
+ * coarser than it is (`world.grid`): the land's own function, if not said.
+ */
+export function createWaders (ground: Ground, path: Path, pier: Pier, wind: readonly [number, number], seed: number, tier: QualityTier, land: (x: number, z: number) => number = ground.heightAt): Waders {
   const rng   = createSeededRng(seed).fork('waders')
   const lines = findLines(ground, path, pier)
   const high  = ground.waterLevel
@@ -259,7 +254,7 @@ export function createWaders (ground: Ground, path: Path, pier: Pier, wind: read
 
       out.x = line.x + line.dx * far - line.dz * stray
       out.z = line.z + line.dz * far + line.dx * stray
-      out.y = Math.max(read(line.land, far), level - WADE)
+      out.y = Math.max(land(out.x, out.z), level - WADE)
 
       // Along the shore one way or the other, looking about; head to wind at roost.
       const feeding = along + (bird.way > 0 ? 0 : Math.PI) + 1.1 * Math.sin(time * 0.13 + phase * 3.1) + 0.5 * Math.sin(time * 0.41 + phase)
@@ -273,4 +268,5 @@ export function createWaders (ground: Ground, path: Path, pier: Pier, wind: read
 }
 
 // perf: trivial — at build some sixty lines of fifty heights each. A step
-// is, for each bird, one walk down its line's fifty numbers and ten sines.
+// is, for each bird, one walk down its line's fifty numbers, ten sines and
+// one question to the land.

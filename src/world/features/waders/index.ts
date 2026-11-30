@@ -116,7 +116,8 @@ export function createWadersFeature (world: World): Feature {
 
       feathers.sheds()
 
-      waders = createWaders(ground, path, pier, wind.direction, world.seed, quality.tier)
+      // On the land as it is drawn, so on a phone's coarse grid their feet are on its facets.
+      waders = createWaders(ground, path, pier, wind.direction, world.seed, quality.tier, (x, z) => world.grid.heightAt(x, z))
       mesh   = new THREE.InstancedMesh(createLumpGeometry(), feathers, Math.max(1, waders.birds.length * LUMPS))
 
       mesh.name          = 'waders'
