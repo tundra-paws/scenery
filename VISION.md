@@ -23,27 +23,27 @@ The curator works within these and does not rewrite this section.
 
 **What this place is.** A small northern island that someone walked before you. Nobody is ever
 seen on it, only what they left: stones stacked on the summit, later a path, a shelter, a light.
-A stranger should know it as "the island with the cairn", and now there is a house under it
-with its door open on the fire, a boat at anchor, washing on a line, and still nobody.
+A stranger should know it as "the island with the cairn"; under it now is a house, its
+door open on the fire, a boat at anchor, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
-head with a lantern somebody lights at sunset: a small boat in its lee, creels, nets drying
-on poles along the beach, fish on a rack, gulls over it. A
+head with a lantern somebody lights at sunset: a small boat in its lee, aground when the
+tide is out, creels, nets drying on poles, fish on a rack, gulls over it. The bay shelves:
+the ebb bares a broad strand either side of the pier, and waders work its edge. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
 fold it goes under a mill no bigger than a byre, and turns the wheel under its floor. The
-barley is mostly cut: its stacks stand roped before the house's door, one still building, and
-a kiln smokes on the shelf by the fold. Up on the moss on the shoulder the peat is cut in
-banks: the day's peats drying on top, last week's in rickles below, the spade left standing,
-a road down the brae to the stack at the house's wall; the kiln has a stack of its own.
+barley is mostly cut: its stacks stand roped before the door, one still building, and
+a kiln smokes on the shelf by the fold. On the moss on the shoulder the peat is cut in
+banks: the day's peats drying on top, last week's in rickles, the spade left standing,
+a road down the brae to the stack at the house's wall.
 Beside the house is the only wood on the island,
 birch, bent by the wind, its leaves mostly gold and coming down; the trees nearest the door
 are stumps, and their logs are stacked under the eave. Below the house is the ground they
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
-running down into the sea. Its sheep are out on the hill, some with a lamb at foot; four are
-penned in the fold. The starlings come in
+running down into the sea. Its sheep are on the hill; four are penned in the fold. The starlings come in
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
-Higher, skeins of wild geese go over, bound south. Off
+Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a small mark on it, and seals on its slabs,
 never nearer than that. It lies off a mountain coast in the haze to the north-west, which
 the sun goes down behind.
@@ -88,16 +88,15 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
 **Motifs.**
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
   wall is laid in level courses with its corners locked; a roof is the hill's own turf. A field
-  dyke rides the land, three courses and a cope set on edge, a long stone stood up at every
-  gap.
+  dyke rides the land, three courses and a cope set on edge.
 - *Wind.* One shared signal that grass, water, clouds, smoke, a boat at its anchor, every
-  birch and the barley all read; on the barley it is ripples of paler ears running up the
-  field. Steady and gentle; what shows it is that everything answers to it together.
+  birch and the barley all read. Steady and gentle; what shows it is that everything
+  answers to it together.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail slack on its yard, blankets
   and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
-  thrash, and it is thin: a low sun behind it comes through, warmer than it fell.
+  thrash, and it is thin: a low sun comes through it, warmer.
 - *What grows.* Grass, and birch. One wood, where the ground is low and gentle, thinning to
-  scrub at its edge; a few trees alone beyond it; none on the cairn's hill. A tree is a pale
+  scrub at its edge; none on the cairn's hill. A tree is a pale
   trunk and a few faceted lumps of leaves, never a model of a tree.
 - *The high air.* Over the low clouds a thin mackerel sky, combed into streaks by a wind
   aloft that turns from the one below; it thins at night so the stars show between.
@@ -107,14 +106,16 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   turf dark and shining with the sky, puddles on the path, threads in the furrows, white
   run-off down the steep faces, the burn in spate, the sea pocked under them. Opposite a
   low sun a bow stands in their rain, whole or a piece of one.
-- *The moor.* Above the worked ground the hill is heather, in patches with grass between,
-  thickest on the tops: low faceted bushes on a mauve ground.
+- *The moor.* Above the worked ground the hill is heather, in patches, thickest on the
+  tops: low faceted bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
   sky, the one light and its shadows, the haze, the sea's colours and the clouds'. Sun and
   moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
-  the day, and is out as the visit opens. It bares a wet strand that holds the sky, weed
-  on every stone below the mark, a line of it cast up, tangle in the shallows.
+  the day, and is out as the visit opens. It bares the strand: damp bars, runnels that hold
+  the sky, the burn fanned out over it, weed on every stone below the mark, tangle beyond.
+- *The waders.* Small grey birds, long in leg and bill, in parties at the tide's edge:
+  down the sand after it, back up before it, at roost when the sea has their ground.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
   island and the sky lie upside down in it, and the lamp at night. It breaks white round
@@ -126,8 +127,8 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. In after noon, into the walls at sunset, away at first light.
 - *The geese.* Overhead: a ragged chevron behind one bird, out of the north and gone.
-- *The seals.* The flock's opposite number on the sea: pale lumps on dark rock; one shows
-  its head in the water and is gone.
+- *The seals.* The flock's opposite number: pale lumps on dark rock; one shows its head
+  in the water and is gone.
 - *The fishing.* Gear left to dry, never anyone at it: a pier laid like a house wall, a
   light on its head, nets that stir, a boat to row out in. Gulls over the bay.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
@@ -147,7 +148,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** Each is one day's major update. The journal holds the ones done;
-the last was the peats. Next: the other insides.
+the last was the strand. Next: the other insides.
 
 ## Where it starts
 

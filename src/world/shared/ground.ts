@@ -45,6 +45,14 @@ export interface Ground {
 
   /** 0 on flat ground, approaching 1 on a cliff. */
   slopeAt (x: number, z: number): number
+
+  /**
+   * The same land without the strand's sand on it (`strand.ts`): the rock
+   * the bay's bottom was before it shelved. The same everywhere that is dry
+   * at high water. What was placed by the old bottom, and must stay where it
+   * was, still asks this (the boulders: `features/rocks`).
+   */
+  readonly bare: Ground
 }
 
 interface GroundOptions {
@@ -61,7 +69,7 @@ export function createGround ({ seed, size = 260, relief = 40, waterLevel = HIGH
   /** The bars on the strand: the land's own noise, read far from where the land reads it. */
   const bars = (x: number, z: number): number => noise.fbm(x, 9.3, z, 2)
 
-  function heightAt (x: number, z: number): number {
+  function rockAt (x: number, z: number): number {
     // An island: full height inland, sinking under the water toward the rim, so
     // the land never ends in a visible edge.
     const rim    = Math.hypot(x, z) / half
@@ -71,11 +79,11 @@ export function createGround ({ seed, size = 260, relief = 40, waterLevel = HIGH
     const ridge = noise.ridged(x * 0.0055, 3.7, z * 0.0055, 3)
     const land  = 0.2 + 0.42 * hills + 0.78 * ridge * ridge
 
-    // Under the sea, where a bay has a strand, the bottom shelves (`strand.ts`).
-    return shelve(x, z, waterLevel + land * relief * island - SHELF * (1 - island), waterLevel, bars)
+    return waterLevel + land * relief * island - SHELF * (1 - island)
   }
 
-  function slopeAt (x: number, z: number): number {
+  /** The slope of a land, from its heights. */
+  const slopeOf = (heightAt: Ground['heightAt']) => (x: number, z: number): number => {
     const dx = heightAt(x + EPSILON, z) - heightAt(x - EPSILON, z)
     const dz = heightAt(x, z + EPSILON) - heightAt(x, z - EPSILON)
 
@@ -83,5 +91,20 @@ export function createGround ({ seed, size = 260, relief = 40, waterLevel = HIGH
     return 1 - 2 * EPSILON / Math.hypot(dx, 2 * EPSILON, dz)
   }
 
-  return { size, relief, waterLevel, heightAt, slopeAt }
+  // Under the sea, where a bay has a strand, the bottom shelves (`strand.ts`).
+  const heightAt = (x: number, z: number): number => shelve(x, z, rockAt(x, z), waterLevel, bars)
+
+  const bare: Ground = {
+    size,
+    relief,
+    waterLevel,
+    heightAt: rockAt,
+    slopeAt:  slopeOf(rockAt),
+
+    get bare () {
+      return bare
+    },
+  }
+
+  return { size, relief, waterLevel, heightAt, slopeAt: slopeOf(heightAt), bare }
 }

@@ -50,8 +50,12 @@ export function createRocks (world: World): Feature {
       const place = rng.fork('rocks:place')
       const shape = rng.fork('rocks:shape')
 
+      // On the land as it was before the bay shelved (`ground.bare`): which
+      // spots a boulder may have is asked candidate by candidate, so a
+      // bottom that takes more of them would move every boulder after. Those
+      // at the water's edge stand a little deeper in the strand's sand.
       const spots = scatterOnGround({
-        ground,
+        ground: ground.bare,
         rng:    place,
         count:  COUNT[world.quality.tier],
         accept: spot => spot.height > ground.waterLevel - 0.4 && spot.slope < 0.5,

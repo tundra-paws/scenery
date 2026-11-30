@@ -78,6 +78,28 @@ describe('the strand', () => {
     expect(far - wet).toBeGreaterThan(9)
   })
 
+  test('lies over the bottom there was, which the ground still knows, and is the land wherever that is dry', () => {
+    let lifted = 0
+
+    for (let x = -120; x <= 120; x += 3)
+      for (let z = -120; z <= 120; z += 3) {
+        const rock = ground.bare.heightAt(x, z)
+        const sand = ground.heightAt(x, z)
+
+        expect(sand).toBeGreaterThanOrEqual(rock)
+
+        if (rock >= level || breadthAt(x, z) === 0) {
+          expect(sand).toBe(rock)
+          expect(ground.slopeAt(x, z) === ground.bare.slopeAt(x, z) || breadthAt(x, z) > 0 || Math.abs(rock - level) < 1).toBe(true)
+        }
+
+        lifted += sand > rock ? 1 : 0
+      }
+
+    expect(lifted).toBeGreaterThan(40)
+    expect(ground.bare.bare).toBe(ground.bare)
+  })
+
   test('leaves the skerry in the water it stood in', () => {
     const skerry = createSkerry(ground, WORLD_SEED, 'desktop')
 

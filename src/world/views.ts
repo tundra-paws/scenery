@@ -32,7 +32,9 @@ import type { Ground } from './shared/ground.ts'
  * the head-dyke to the brae and the cairn, across to the foot of the burn,
  * looking up its water past the birch and the dyke to the spring under the
  * cairn, out onto the water under the brae, looking up at the starlings
- * wheeling over it, and last low off the pier's head, on the way back out:
+ * wheeling over it, in over the lip of the strand, low, looking along the
+ * tide's edge into the sun: the waders at it, the burn fanned out over the
+ * sand, and last low off the pier's head, on the way back out:
  * the pier, the small boat in its lee, the nets along the beach and the
  * cairn over them all, until `hero` again.
  *
@@ -82,6 +84,12 @@ import type { Ground } from './shared/ground.ts'
  * the camera passes over the way it looks. `hearth`'s leg took half a second
  * more, the night turns a little further (`TURNED`) so `ridge` is still half
  * a degree after sunrise, and the first morning's shower kept to `east`.
+ * `strand` stands between `starlings` and `pier` on time of its own,
+ * thirteen seconds: its stop, a slow leg out (a camera that low is lifted a
+ * long way to clear the land, and turns as it goes), and a second more on
+ * the leg in. It is typed off the burn's mouth and south of the gulls'
+ * rounds. `burn` moved three and a half units west, off the burn's new way
+ * over the strand.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
