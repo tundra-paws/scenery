@@ -28,7 +28,7 @@ const GLOSS = 0.32
  */
 const MARK    = [ 0.18, 0.4 ] as const
 const DRAINED = 0.55
-const STAINED = 0.78
+const STAINED = 0.66
 
 /**
  * How high over the sea the strand has drained as far as it will. A flat
@@ -68,6 +68,9 @@ const PUDDLE = 0.32
 const LEVEL  = [ 0.1, 0.3 ] as const
 const SHED   = 0.9
 const COVER  = [ 1.02, 0.58 ] as const
+
+/** How much of that sheen wet sand has where no water stands on it: it is the runnels that shine. */
+const SAND_FILM = 0.25
 
 /** How much of a wet stone's sheen the land has where it is grown over: the turf and the heather break the film up. */
 const TURF_FILM = 0.16
@@ -138,8 +141,8 @@ export function poolTheRain (material: LitMaterial, weather: Weather, day: Dayli
   const sheet = smoothstep(shore, shore.add(edge), hollow.add(strand.mul(0.3)).mul(RUNNELS)).mul(smoothstep(SLOPED[1], SLOPED[0], slope))
     .mul(tidal)
 
-  // Sand the sea has drained from is damp, not shining: the film is the wash's and the runnels'.
-  material.wets(max(wet, strand), day, max(pooled, sheet), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand)))
+  // Sand the sea has drained from is damp, not shining: the film is the wash's, thinly, and the runnels'.
+  material.wets(max(wet, strand), day, max(pooled, sheet), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand).mul(SAND_FILM)))
 }
 
 // perf: cheap — two sines a fragment of land for the wash, and one noise

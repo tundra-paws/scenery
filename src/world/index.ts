@@ -21,6 +21,7 @@ import { createSkerryFeature } from './features/skerry/index.ts'
 import { createStarlingsFeature } from './features/starlings/index.ts'
 import { createTerrain } from './features/terrain/index.ts'
 import { createTufts } from './features/tufts/index.ts'
+import { createWadersFeature } from './features/waders/index.ts'
 import { createWashingFeature } from './features/washing/index.ts'
 import { createWaymarks } from './features/waymarks/index.ts'
 import { createWoodFeature } from './features/wood/index.ts'
@@ -69,6 +70,7 @@ export function createFeatures (world: World): Feature[] {
     createBoat(world),
     createPierFeature(world),
     createSkerryFeature(world),
+    createWadersFeature(world),
     createStarlingsFeature(world),
     createGeeseFeature(world),
     createWater(world),

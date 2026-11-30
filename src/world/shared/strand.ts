@@ -35,7 +35,7 @@ export const BAYS: readonly Bay[] = [
 export const LIP = 1.1
 
 /** How much deeper than `deep` the old bottom is where the bank beyond the lip has come back down to it, as a part of `deep`: a broad flat has a long bank. */
-const BANK = 0.5
+const BANK = 0.8
 
 /** No flat where a bay would have it reach less than this: a beach that narrow is the beach there was. */
 const LEAST = [ 1.3, 2 ] as const
