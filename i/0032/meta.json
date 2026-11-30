@@ -1,0 +1,48 @@
+{
+  "id": 32,
+  "dir": "i/0032/",
+  "date": "2026-11-30",
+  "sha": "549289f020af584af450850ec2a1a7c058cb3c59",
+  "title": "The strand",
+  "summary": "The bay shelves now. At low water a broad flat of wet sand lies either side of the pier, the small boat aground on it, the burn fanned out over it, and waders working the tide's edge.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-11-30-the-strand.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 122,
+      "triangles": 621621,
+      "live": {
+        "buffers": 627,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 141
+      }
+    },
+    "mobile": {
+      "draws": 85,
+      "triangles": 236066,
+      "live": {
+        "buffers": 417,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 84
+      }
+    }
+  },
+  "bytes": {
+    "new": 402297,
+    "site": 9063543
+  },
+  "three": "0.184.0",
+  "distHash": "c2c49fb08b1faaffb49b76f2afcb33e3ad6131ec48e2228254d1f9e4acbfe007",
+  "withdrawn": false
+}
