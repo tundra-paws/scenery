@@ -1,0 +1,48 @@
+{
+  "id": 33,
+  "dir": "i/0033/",
+  "date": "2026-12-01",
+  "sha": "1cf47ec74f382b24c8ba657db9ff95f0881fc370",
+  "title": "The boat goes out",
+  "summary": "Of an afternoon the boat sails a round of the bay and comes home as the visit opens, her sail full, a wake and her sail's shadow on the sea, gulls wheeling over her, to round up at her anchor.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-01-the-boat-goes-out.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 124,
+      "triangles": 622469,
+      "live": {
+        "buffers": 640,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 144
+      }
+    },
+    "mobile": {
+      "draws": 86,
+      "triangles": 236234,
+      "live": {
+        "buffers": 421,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 85
+      }
+    }
+  },
+  "bytes": {
+    "new": 409751,
+    "site": 9473316
+  },
+  "three": "0.184.0",
+  "distHash": "00c07271302e2f7b9ac64ca84b405bfb8071fa505c9dc99f65fe7c103c10081f",
+  "withdrawn": false
+}
