@@ -90,6 +90,10 @@ import type { Ground } from './shared/ground.ts'
  * the leg in. It is typed off the burn's mouth and south of the gulls'
  * rounds. `burn` moved three and a half units west, off the burn's new way
  * over the strand.
+ * When the boat began to sail her round of the bay (`boat/voyage.ts`),
+ * `boat` moved out to seaward of her way home: it looks up the line from
+ * where she is at second ten, coming in, to where she lies at her anchor
+ * when the tour stops there.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -109,7 +113,7 @@ export const VIEWS: readonly View[] = [
   { name: 'skerry', at: [ 83, 84 ], height: 2.6, look: [ 64, 70.5 ], lookHeight: 2.2, travel: 4 },
   { name: 'wood', at: [ 74, 66 ], height: 3.2, look: [ 59, 50 ], lookHeight: 3, travel: 3 },
   { name: 'shelter', at: [ 64, 73 ], height: 7, look: [ 50, 58 ], lookHeight: 4, travel: 5 },
-  { name: 'boat', at: [ 79.5, 96.5 ], height: 2.4, look: [ 55, 85 ], lookHeight: 6, travel: 4.4 },
+  { name: 'boat', at: [ 79.5, 96.5 ], height: 2.4, look: [ 57.5, 84 ], lookHeight: 6, travel: 4.4 },
   { name: 'infield', at: [ 65.5, 81.5 ], height: 4, look: [ 54.5, 68.5 ], lookHeight: 4, travel: 7.6 },
   { name: 'hearth', at: [ 54.2, 65.5 ], height: 1.6, look: [ 56.5, 56.1 ], lookHeight: 1.2, travel: 6.5 },
   { name: 'yard', at: [ 55, 77 ], height: 5, look: [ 46.4, 64.7 ], lookHeight: 1.6, travel: 3.5 },

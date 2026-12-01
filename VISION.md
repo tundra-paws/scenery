@@ -25,6 +25,8 @@ The curator works within these and does not rewrite this section.
 seen on it, only what they left: stones stacked on the summit, later a path, a shelter, a light.
 A stranger should know it as "the island with the cairn"; under it now is a house, its
 door open on the fire, a boat at anchor, washing on a line, and still nobody.
+Of an afternoon the boat is away: a round of the bay under sail, and home past the skerry
+as the visit opens, gulls over her, to round up at her anchor before the lamp is lit.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head with a lantern somebody lights at sunset: a small boat in its lee, aground when the
 tide is out, creels, nets drying on poles, fish on a rack, gulls over it. The bay shelves:
@@ -130,7 +132,8 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
 - *The seals.* The flock's opposite number: pale lumps on dark rock; one shows its head
   in the water and is gone.
 - *The fishing.* Gear left to dry, never anyone at it: a pier laid like a house wall, a
-  light on its head, nets that stir, a boat to row out in. Gulls over the bay.
+  light on its head, nets that stir, a boat to row out in. Gulls over the bay. The boat
+  herself goes and comes back: her sail full, a white wake, the gulls behind her.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
@@ -148,7 +151,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** Each is one day's major update. The journal holds the ones done;
-the last was the strand. Next: the other insides.
+the last was the boat's round of the bay. Next: the other insides.
 
 ## Where it starts
 

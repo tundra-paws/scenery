@@ -11,16 +11,17 @@ The first does not show in `hero` by itself: pair it with something that does.
 1. **The other insides.** The mill and the light's tower are still shells: the stones, the
    hopper and a sack in the mill, its door open; a stair in the tower; and a rig that knows
    a wall from a door. `Interior` in `shared/hearth.ts` is how: unlit, its light its own.
-2. **The boat goes out.** On the flood she weighs, sails a round of the bay past the
-   skerry and comes back to her anchor: the sail drawing, a wake, its shadow on the sea.
-   Shows in `hero`; the anchor, the pier's tests and three views are typed round her berth.
+2. **The fishing, landed.** She comes home now and nothing comes ashore: a catch in the
+   small boat, the rack filling, the sail lowered and stowed at dusk, a row of stakes with a
+   net on the west flat (it would read in `hero`).
 
 Leftovers, for a day that has room. The night's: the window's light on the grass, a
 meteor, the aurora's light on the far snow. The sky's: a pillar over a setting sun
 (tried: it did not read behind the far land), a view of the bow's own, a moonbow. The
 moss's: a lit side for the banks, water standing in the floors, a peat in the creel. The
-strand's: worm casts and shells, a row of stakes with a net on the west flat (it would
-read in `hero`), waders that rise and wheel, sand a shade darker than the sea.
+strand's: worm casts and shells, waders that rise and wheel, sand a shade darker than
+the sea. The boat's: a morning round the tour's day stops could watch, her wake kept on
+the water after she has stopped, a bow wave that lifts.
 
 ## Known problems
 
@@ -97,10 +98,25 @@ read in `hero`), waders that rise and wheel, sand a shade darker than the sea.
 - **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`): the first
   comes at the camera at second ten (a test). They never land and keep no hours.
 - The boat's place is a rule (`boat/mooring.ts`): move `HEADING` or the landing and look
-  again. No wake.
-- **The sail is up, always** (`boat/sail.ts`): a flag in the boat's frame. No shadow on
-  the sea. `infield` moved inshore of it; the leg in from `boat` turns 34 degrees a
-  second of 35.
+  again.
+- **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
+  `boat/voyage.ts`): away some 105 seconds of the afternoon, weighing as the tour stands
+  at `infield`, home at second 17.5. `hero` shows little water: only a pocket round her
+  berth is in the frame, so at second ten she is half a length east of it, coming in, her
+  stern under the picture's edge, and her wake and her sail's shadow lie outside it
+  (`boat` and `mirror` show them). Tests hold her off the skerry, the pier, the bottom at
+  low water and the tour's camera. Nobody is aboard, and nothing says so.
+- **Her wake is drawn along where she was** (`wash.trail`, `water/wake.ts`): four places
+  of the last nine seconds. It goes when she stops. No bow wave stands up; the swell is
+  the anchor's. Her sail's shadow on the sea is its four corners carried down the light,
+  no further than `SAIL_REACH`; the hull's is now in her own frame (it was not turned).
+- **The sail draws by two numbers** (`set`, `swing` in `boat/sail.ts`): full and eased by
+  how far the wind is off her bow. The yard is the sail's now and swings with it, less far
+  (`TWIST`). Homeward she is on the tack that lays the cloth on the mast. At her anchor
+  it is the flag it was. `infield` stands inshore of it; tests hold the leg in from `boat`.
+- **The gulls that follow her** (`boat/followers.ts`) are drawn by the pier's own code, a
+  mesh of their own: none while she lies at her anchor. They come from far to seaward
+  and go back there; four keep low over her wake, the rest wheel over her masthead.
 - **Cloth lets light through** (`letThrough` in `shared/lit.ts`): the sail and the washing,
   not the pennant or the nets. Tuned on `boat` at second ten.
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`), on the
@@ -202,7 +218,7 @@ read in `hero`), waders that rise and wheel, sand a shade darker than the sea.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 77.7%, mobile 78.7%; a phone's draws 85 of 100. The sea gives the
+- Triangles: desktop 77.7%, mobile 78.7%; a phone's draws 86 of 100. The sea gives the
   clouds back from a 20-facet copy (`showOnlyInMirror`) on all but the largest tier. The
   next room on desktop: the land, drawn three times. What is
   only lit at night (the aurora, the lamps' panes, the stars) is not drawn by day. Crowns
@@ -218,4 +234,4 @@ Parts for a chapter, never a day by themselves.
 - Whitecaps far out under a gust. Terns over the stacks. Fronds of tangle that sway.
 - The last rig cut, a sack at the mill's door, a scythe on the dyke, a kailyard.
 - Parallax in the land's relief; ripples where a seal dives.
-- A wake when a boat moves. The sail lowered at dusk; its shadow on the sea.
+- The sail lowered at dusk. A wake for the small boat, and for a seal.

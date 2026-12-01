@@ -7,13 +7,20 @@ import type { Tide } from '../../shared/tide.ts'
 import type { Sailing, Voyage } from './voyage.ts'
 
 /** How many gulls come home with the boat. A phone gets the idea of them. */
-const FOLLOWERS: Record<QualityTier, number> = { mobile: 5, desktop: 9, highEnd: 11 }
+const FOLLOWERS: Record<QualityTier, number> = { mobile: 7, desktop: 14, highEnd: 16 }
 
-/** How many seconds behind her the place a bird goes round over was hers: over her wake, each at its own distance. */
+/**
+ * How many seconds behind her the place a bird goes round over was hers.
+ * The first few of them keep well astern, low over her wake; the rest go
+ * round over her and a little behind, above her masthead.
+ */
 const ASTERN = [ 3.4, 7.5 ] as const
+const OVER   = [ 0.2, 2.6 ] as const
+const LOWEST = 4
 
-/** How wide a round it makes there, how long one takes, and how far it leans into it, in radians. */
+/** How wide a round it makes there, astern and over her, how long one takes, and how far it leans into it, in radians. */
 const ROUND  = [ 1.1, 2.3 ] as const
+const WIDE   = [ 2.4, 6 ] as const
 const PERIOD = [ 4.6, 7.5 ] as const
 const BANK   = 0.5
 
@@ -22,8 +29,8 @@ const BANK   = 0.5
  * and over her masthead when the place it follows has come up with her,
  * and the nearest and furthest that place is from her as it does.
  */
-const LOW   = [ 2.8, 8.4 ] as const
-const HIGH  = [ 8.6, 11 ] as const
+const LOW   = [ 2.8, 6.4 ] as const
+const HIGH  = [ 8.4, 13.5 ] as const
 const CLOSE = [ 3.5, 7 ] as const
 
 /**
@@ -84,21 +91,25 @@ export function createFollowers (voyage: Voyage, tide: Tide, wind: readonly [num
   // To seaward is where the wind comes from, give or take.
   const seaward = Math.atan2(-wind[1], -wind[0])
 
-  const birds = Array.from({ length: FOLLOWERS[tier] }, (): Follower => ({
-    astern:  rng.range(...ASTERN),
-    round:   rng.range(...ROUND),
-    period:  rng.range(...PERIOD),
-    way:     rng.next() < 0.5 ? -1 : 1,
-    low:     rng.range(...LOW),
-    high:    rng.range(...HIGH),
-    finds:   rng.range(...FIND),
-    leaves:  rng.range(...LEAVE),
-    far:     rng.range(...FROM.far),
-    bearing: seaward + rng.range(-0.9, 0.9),
-    lofty:   rng.range(...FROM.high),
-    phase:   rng.range(0, Math.PI * 2),
-    size:    rng.range(0.62, 0.78),
-  }))
+  const birds = Array.from({ length: FOLLOWERS[tier] }, (_, index): Follower => {
+    const [ astern, round, slow ] = index < LOWEST ? [ ASTERN, ROUND, 1 ] as const : [ OVER, WIDE, 1.7 ] as const
+
+    return {
+      astern:  rng.range(astern[0], astern[1]),
+      round:   rng.range(round[0], round[1]),
+      period:  rng.range(...PERIOD) * slow,
+      way:     rng.next() < 0.5 ? -1 : 1,
+      low:     rng.range(...LOW),
+      high:    rng.range(...HIGH),
+      finds:   rng.range(...FIND),
+      leaves:  rng.range(...LEAVE),
+      far:     rng.range(...FROM.far),
+      bearing: seaward + rng.range(-0.9, 0.9),
+      lofty:   rng.range(...FROM.high),
+      phase:   rng.range(0, Math.PI * 2),
+      size:    rng.range(0.62, 0.78),
+    }
+  })
 
   return {
     birds,

@@ -278,7 +278,7 @@ describe('the gulls that follow her', () => {
   const held  = (): Glide => ({ x: 0, y: 0, z: 0, yaw: 0, bank: 0, pitch: 0, spread: 0 })
 
   test('are a few, fewer on a phone, and the same every time', () => {
-    expect(gulls.birds.length).toBeGreaterThan(5)
+    expect(gulls.birds.length).toBeGreaterThan(8)
     expect(createFollowers(voyage, tide, wind.direction, WORLD_SEED, 'mobile').birds.length).toBeLessThan(gulls.birds.length)
     expect(createFollowers(voyage, tide, wind.direction, WORLD_SEED, 'desktop').birds).toEqual(gulls.birds)
   })
@@ -300,7 +300,7 @@ describe('the gulls that follow her', () => {
       expect(glide.spread).toBe(1)
       expect(far).toBeLessThan(LENGTH * 2.5)
       expect(glide.y - tide.at(10)).toBeGreaterThan(1.8)
-      expect(glide.y - tide.at(10)).toBeLessThan(12)
+      expect(glide.y - tide.at(10)).toBeLessThan(15)
       expect(ground.heightAt(glide.x, glide.z)).toBeLessThan(tide.at(10))
 
       // Never in her sail: clear of her masthead, or well astern of her mast.
