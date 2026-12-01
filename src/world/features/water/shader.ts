@@ -20,6 +20,7 @@ import type { Wind } from '../../shared/wind.ts'
 import { RANGE } from '../../shared/tide.ts'
 import type { Tide } from '../../shared/tide.ts'
 import type { Mirror } from './mirror.ts'
+import { sailShadeOn, wakeOn } from './wake.ts'
 import type { WashMap } from './wash.ts'
 
 /** Depth of water, in world units, over which the sea thins out to nothing on the sand. */
@@ -84,8 +85,10 @@ const SHELVE = 0.35
 const RUFFLE = 0.13
 const GLOOM  = 0.5
 
-/** The boat on the water: how much of the sea's own colour its shadow takes, and how long the calm it leaves in its lee is. */
-const SHADE = 0.45
+/** The boat on the water: how much of the sea's own colour its shadow takes, how much of that its sail's does, how far from her either is looked for, and how long the calm it leaves in its lee is. */
+const SHADE      = 0.45
+const SAIL_SHADE = 0.85
+const ABOUT_BOAT = 34
 
 /**
  * The road a lamp lays on the water: how bright it is at the lamp's full
@@ -164,6 +167,8 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
   const boat             = heldVec4(wash.uniforms.uBoat)
   const hullSize         = heldVec2(wash.uniforms.uBoatHull)
   const boatShade        = heldVec2(wash.uniforms.uBoatShade)
+  const trail            = [ heldVec4(wash.uniforms.uBoatWake[0]), heldVec4(wash.uniforms.uBoatWake[1]) ] as const
+  const sailShade        = [ heldVec4(wash.uniforms.uSailShade[0]), heldVec4(wash.uniforms.uSailShade[1]) ] as const
   const lamp             = heldVec4(wash.uniforms.uLamp)
   const amber            = uniform(new THREE.Color(PALETTE.lamp)) as unknown as Node<'vec3'>
   const deep             = uniform(new THREE.Color(PALETTE.waterDeep)) as unknown as Node<'vec3'>
@@ -390,10 +395,18 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
 
     const body = mix(mix(mix(shallow, deep, murk), deep, gust.mul(RUFFLE)), weed, tangle.mul(TANGLE.dark)).mul(nodes.seaTint)
 
-    // Under a cloud, or in the boat's shadow, the water is duller: its own
-    // colour is light that went into it and came back out.
+    // Under a cloud, or in the boat's shadow or her sail's, the water is
+    // duller: its own colour is light that went into it and came back out.
+    // Her wake is looked for with the sail's shadow, only near her.
     const light  = clouds.light(positionWorld)
-    const shaded = fade(-0.3, 0.4, hullDistance(local.sub(boatShade)))
+    const shaded = fade(-0.3, 0.4, hullDistance(local.sub(boatShade))).toVar()
+    const wake   = float(0).toVar()
+
+    If(length(local).lessThan(ABOUT_BOAT), () => {
+      shaded.assign(max(shaded, sailShadeOn(local, sailShade).mul(SAIL_SHADE)))
+      wake.assign(wakeOn({ at, boat, hull: hullSize, trail, now, chop: along.add(aside) }))
+    })
+
     const dulled = body.mul(mix(1 - GLOOM, 1, light)).mul(shaded.mul(light).mul(-SHADE)
       .add(1))
 
@@ -432,7 +445,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .mul(fade(0.04, 0.25, length(fwidth(at)).mul(POCK)))
       .mul(pelted)
       .mul(POCK_WHITE)
-    const foam  = max(foamOn({ at, depth, pixel, local, gust, swell: swell.x, chop: along.add(aside) }), pocks)
+    const foam  = max(foamOn({ at, depth, pixel, local, gust, swell: swell.x, chop: along.add(aside) }), max(pocks, wake))
 
     // Developed like the land, then the haze by hand: the same fog as the
     // land's, but into the sky's colour in the direction looked in, so toward

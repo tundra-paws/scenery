@@ -46,8 +46,14 @@ const STANDS = 0.2
 /** A place a gull can stand: the head of a post or a pole, in the world's frame. */
 export type Perch = readonly [number, number, number]
 
+/** What any gull is like, for whoever draws it: where on its beat its wings begin, and how big it is. */
+export interface Bird {
+  readonly phase: number
+  readonly size:  number
+}
+
 /** One gull: where it stands, the round it flies, and what it is like. */
-export interface Gull {
+export interface Gull extends Bird {
   readonly perch: Perch
 
   /** The middle of its round, how far it reaches along its long way and its short, and how that is turned. */
@@ -79,6 +85,17 @@ export interface Glide {
 
   /** Its wings: 1 spread on the wind, 0 folded on its back. */
   spread: number
+
+  /** 1 when it is not there to be drawn at all: the gulls that follow the boat, while she lies at her anchor. */
+  gone?: number
+}
+
+/** Some gulls and where each is: what is drawn of them (`pier/gulls.ts`). */
+export interface Flock<Kind extends Bird> {
+  readonly birds: readonly Kind[]
+
+  /** How `bird` holds itself at `time` seconds, the sun standing `elevation` degrees up. Written into `out`. */
+  at (bird: Kind, time: number, elevation: number, out: Glide): Glide
 }
 
 /**
@@ -90,12 +107,7 @@ export interface Glide {
  * the night, facing the wind, and is away again a little after sunrise. A
  * pure function of the time and the sun's height.
  */
-export interface Gulls {
-  readonly birds: readonly Gull[]
-
-  /** How `gull` holds itself at `time` seconds, the sun standing `elevation` degrees up. Written into `out`. */
-  at (gull: Gull, time: number, elevation: number, out: Glide): Glide
-}
+export type Gulls = Flock<Gull>
 
 /** The shorter way round from one heading to another. */
 function swing (from: number, to: number): number {

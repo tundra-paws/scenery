@@ -104,11 +104,21 @@ export function berthAt ({ anchor, rest, level }: Mooring, wind: Wind, time: num
   out.z   = anchor.z + dz * SCOPE
   out.yaw = Math.atan2(dz, -dx)
 
-  // The bow is toward the anchor; starboard is the bow turned a right angle
-  // the way three turns the boat's own z.
+  return rideSwell(wind, level, time, out)
+}
+
+/**
+ * Lay her on the swell where `out` already says she is and heads: up as a
+ * back passes under her, bow up as one comes at her and down as it goes,
+ * rolling as she is tilted across, and a little more of her own. The same
+ * sea at her anchor and under way (`voyage.ts`).
+ */
+export function rideSwell (wind: Wind, level: number, time: number, out: Berth): Berth {
   swellAt(wind.direction, out.x, out.z, time, sea)
 
-  const ahead  = -(sea.slopeX * dx + sea.slopeZ * dz)
+  // The bow is the boat's own x, turned by its yaw; starboard is the bow
+  // turned a right angle the way three turns the boat's own z.
+  const ahead  = sea.slopeX * Math.cos(out.yaw) - sea.slopeZ * Math.sin(out.yaw)
   const across = sea.slopeX * Math.sin(out.yaw) + sea.slopeZ * Math.cos(out.yaw)
 
   out.heave = level + sea.height * RIDE + 0.015 * Math.sin(time * 1.37 + 1.1)

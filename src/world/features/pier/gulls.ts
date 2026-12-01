@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 
 import { elevationAt } from '../../shared/daylight.ts'
-import type { Glide, Gull, Gulls, Perch } from '../../shared/gulls.ts'
+import type { Bird, Flock, Glide, Perch } from '../../shared/gulls.ts'
 import { commitInstances } from '../../shared/instances.ts'
 import { createLumpGeometry } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
@@ -77,11 +77,11 @@ function lump (mesh: THREE.InstancedMesh, index: number, at: readonly [number, n
 }
 
 /** Put one gull where it is: body, head, and the two wings, spread or folded. */
-function poseGull (mesh: THREE.InstancedMesh, index: number, gull: Gull, held: Glide, time: number): void {
+function poseGull (mesh: THREE.InstancedMesh, index: number, gull: Bird, held: Glide, time: number): void {
   const { spread } = held
   const beat       = DIHEDRAL + BEAT * Math.sin(time * 2.6 + gull.phase * 3)
 
-  bird.compose(place.set(held.x, held.y, held.z), spin.setFromEuler(turn.set(held.bank, held.yaw, held.pitch)), size.setScalar(gull.size))
+  bird.compose(place.set(held.x, held.y, held.z), spin.setFromEuler(turn.set(held.bank, held.yaw, held.pitch)), size.setScalar(gull.size * (1 - (held.gone ?? 0))))
 
   lump(mesh, index * LUMPS, [ 0, 0, 0 ], AFT, BODY)
   lump(mesh, index * LUMPS + 1, [ BODY[2] * 0.8, 0.12, 0 ], FORE, HEAD)
@@ -107,11 +107,12 @@ function poseGull (mesh: THREE.InstancedMesh, index: number, gull: Gull, held: G
  * foam's white is the only white there is, and they are the sea's.
  *
  * `material` is lit like the sheep and the starlings, and so is their program.
+ * The gulls that follow the boat are drawn by this too (`boat/followers.ts`).
  */
-export function createFlight (gulls: Gulls, material: THREE.Material): Flight {
+export function createFlight<Kind extends Bird> (gulls: Flock<Kind>, material: THREE.Material, name = 'pier-gulls'): Flight {
   const mesh = new THREE.InstancedMesh(createLumpGeometry(), material, gulls.birds.length * LUMPS)
 
-  mesh.name          = 'pier-gulls'
+  mesh.name          = name
   mesh.castShadow    = false
   mesh.receiveShadow = true
   mesh.frustumCulled = false
@@ -129,10 +130,16 @@ export function createFlight (gulls: Gulls, material: THREE.Material): Flight {
     fly (time) {
       const elevation = elevationAt(time)
 
+      let shown = false
+
       gulls.birds.forEach((gull, index) => {
+        glide.gone = 0
         poseGull(mesh, index, gull, gulls.at(gull, time, elevation, glide), time)
+        shown ||= glide.gone < 1
       })
 
+      // Nothing is drawn of birds that are none of them there.
+      mesh.visible                    = shown
       mesh.instanceMatrix.needsUpdate = true
     },
   }

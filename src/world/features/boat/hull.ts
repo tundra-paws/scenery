@@ -73,7 +73,14 @@ export const LUG = {
 } as const
 
 /** How far the yard runs on past the sail's head at either end, and its thickness. */
-const YARD = { over: 0.22, thick: 0.09 } as const
+export const YARD = { over: 0.22, thick: 0.09 } as const
+
+/**
+ * The anchor's rope is the last thing in the boat's geometry, and this many
+ * vertices of it: left out of what is drawn (`setDrawRange`), she has
+ * weighed.
+ */
+export const RODE_VERTICES = 36
 
 /** The boat at its anchor: mast up, the yard hoisted for the sail to dry on, and one rope from the stem down into the water ahead. */
 const AT_ANCHOR: Fit = {
@@ -83,7 +90,7 @@ const AT_ANCHOR: Fit = {
 }
 
 /** Wood as it is left: the top plank, the rail and everything inside. */
-const TIMBER = new THREE.Color(PALETTE.timber)
+export const TIMBER = new THREE.Color(PALETTE.timber)
 
 /** The same wood tarred, below the top plank, to keep the sea out. */
 const TARRED = new THREE.Color(PALETTE.timber).multiplyScalar(0.3)
@@ -106,9 +113,9 @@ type Point = readonly [number, number, number]
 /**
  * What a boat of this build carries besides its planks, thwarts and oars:
  * whether it has its mast stepped, where its sail is (furled on its yard
- * along the thwarts, or hoisted, when only the yard is the boat's and the
- * cloth is the wind's: `sail.ts`), and the ropes that lead off it, each from
- * one place to another in the boat's own frame.
+ * along the thwarts, or hoisted, when only the halyard is the boat's and the
+ * yard and the cloth are the wind's: `sail.ts`), and the ropes that lead off
+ * it, each from one place to another in the boat's own frame, last.
  */
 export interface Fit {
   mast:  boolean
@@ -239,19 +246,15 @@ function fit ({ mast, sail, ropes }: Fit): THREE.BufferGeometry[] {
         .translate(0.2, SEAT + 0.2, -0.3),
     )
 
-  // Or the yard alone, hoisted on the mast's port side and peaked up aft,
-  // with the halyard that holds it from the masthead.
+  // Or hoisted: the yard swings with the cloth laced to it, so it is the
+  // sail's (`sail.ts`), and only the halyard that holds it from the
+  // masthead is the boat's.
   if (sail === 'hoisted') {
     const [ fromX, fromY ] = LUG.throat
     const [ toX, toY ]     = LUG.peak
-    const run              = Math.hypot(toX - fromX, toY - fromY)
     const slung            = fromY + (toY - fromY) * (fromX - MAST.along) / (fromX - toX)
 
-    parts.push(
-      box(run + YARD.over * 2, YARD.thick, YARD.thick, TIMBER).rotateZ(Math.atan2(fromY - toY, fromX - toX))
-        .translate((fromX + toX) / 2, (fromY + toY) / 2 + YARD.thick / 2, LUG.aside),
-      box(0.04, MAST.top - 0.35 - slung, 0.04, ROPE).translate(MAST.along, (MAST.top - 0.35 + slung) / 2, LUG.aside * 0.8),
-    )
+    parts.push(box(0.04, MAST.top - 0.35 - slung, 0.04, ROPE).translate(MAST.along, (MAST.top - 0.35 + slung) / 2, LUG.aside * 0.8))
   }
 
   // Two oars shipped along the thwarts, blades aft.
