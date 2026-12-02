@@ -1,5 +1,5 @@
 // src/world/features/terrain/wet.ts
-import { fwidth, materialRoughness, max, mix, mx_noise_float, positionWorld, smoothstep, vec3 } from 'three/tsl'
+import { fwidth, materialRoughness, max, mix, mx_noise_float, positionWorld, smoothstep, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
 import type { DaylightNodes } from '../../shared/daylight.ts'
@@ -10,6 +10,8 @@ import { swellNode } from '../../shared/swell.ts'
 import type { Tide } from '../../shared/tide.ts'
 import type { Weather } from '../../shared/weather.ts'
 import type { Wind } from '../../shared/wind.ts'
+import { HALF_WALL, SITE } from '../../shared/yair.ts'
+import type { Yair } from '../../shared/yair.ts'
 
 
 /** How high over the water the sand stays wet when the sea is level, and how much higher each unit of swell sends the wash. */
@@ -122,9 +124,10 @@ export function wetTheShore (material: LitMaterial, wind: Wind, tide: Tide): Wet
  *
  * The sea wets it the same way: where the tide has been (`strand`) the land
  * is as wet as that says whatever the weather, holds a full film, and keeps
- * a sheet of water in its hollows, more of it nearer the sea.
+ * a sheet of water in its hollows, more of it nearer the sea. And where
+ * something holds the ebb back (`held`, the yair's pool) it lies whole.
  */
-export function poolTheRain (material: LitMaterial, weather: Weather, day: DaylightNodes, onPath: Node<'float'>, bare: Node<'float'>, strand: Node<'float'>): void {
+export function poolTheRain (material: LitMaterial, weather: Weather, day: DaylightNodes, onPath: Node<'float'>, bare: Node<'float'>, strand: Node<'float'>, held: Node<'float'>): void {
   const wet    = weather.nodes.wet
   const slope  = vec4Attribute('aLand').y
   const level  = smoothstep(LEVEL[1], LEVEL[0], slope)
@@ -142,9 +145,25 @@ export function poolTheRain (material: LitMaterial, weather: Weather, day: Dayli
     .mul(tidal)
 
   // Sand the sea has drained from is damp, not shining: the film is the wash's, thinly, and the runnels'.
-  material.wets(max(wet, strand), day, max(pooled, sheet), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand).mul(SAND_FILM)))
+  material.wets(max(wet, strand), day, max(pooled, sheet, held), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand).mul(SAND_FILM)))
 }
 
-// perf: cheap — two sines a fragment of land for the wash, and one noise
-// for the puddles and the strand's sheet; the land's draw call and its
-// triangles are unchanged.
+/**
+ * The pool the yair holds: the strand within its wall that lies under the
+ * hurdle's sill, once the sea has fallen below that and gone from round it.
+ * 0 to 1 a fragment of land.
+ */
+export function heldByTheYair (yair: Yair, tide: Tide): Node<'float'> {
+  const [ sx, sz ] = SITE.shore
+  const off        = positionWorld.xz.sub(vec2(SITE.x, SITE.z))
+  const along      = off.dot(vec2(sx, sz)).div(SITE.half - HALF_WALL)
+  const out        = off.dot(vec2(-sz, sx)).div(SITE.out - HALF_WALL)
+  const within     = smoothstep(1, 0.86, along.mul(along).add(out.mul(out)))
+  const under      = smoothstep(yair.held + 0.015, yair.held - 0.03, positionWorld.y)
+
+  return within.mul(under).mul(smoothstep(yair.held + 0.02, yair.held - 0.06, tide.nodes.level))
+}
+
+// perf: cheap — two sines a fragment of land for the wash, one noise for
+// the puddles and the strand's sheet, and two products for the yair's
+// pool; the land's draw call and its triangles are unchanged.

@@ -16,7 +16,7 @@ import type { Feature, World } from '../../world.ts'
 import { describeLand, textureLand } from './land.ts'
 import { createPathWear, wearPath } from './wear.ts'
 import type { PathWear } from './wear.ts'
-import { poolTheRain, wetTheShore } from './wet.ts'
+import { heldByTheYair, poolTheRain, wetTheShore } from './wet.ts'
 import type { WetShore } from './wet.ts'
 
 
@@ -79,7 +79,7 @@ function openTheFloor (material: LitMaterial, { x, z, fall, door }: Shelter, { b
   }, across.greaterThan(ROOM_HALF_DEEP + CUT).or(along.greaterThan(ROOM_HALF_LONG + CUT)))
 }
 
-/** The land: one heightfield mesh, textured a fragment (`land.ts`), shaded flat under its relief, its crags pushed out of true, the birches' leaves lying under them (`aLitter`), with the path and the ways to the shelter's door and the field gate worn into it, its foot wet where the sea runs up it, and its foreshore, bared by the ebb, wet and weedy from the last tide's mark down. */
+/** The land: one heightfield mesh, textured a fragment (`land.ts`), shaded flat under its relief, its crags pushed out of true, the birches' leaves lying under them (`aLitter`), with the path and the ways to the shelter's door and the field gate worn into it, its foot wet where the sea runs up it, and its foreshore, bared by the ebb, wet and weedy from the last tide's mark down, the yair's pool lying on it. */
 export function createTerrain (world: World): Feature {
   let mesh: THREE.Mesh | null = null
   let wear: PathWear | null   = null
@@ -126,7 +126,7 @@ export function createTerrain (world: World): Feature {
 
       shore = wetTheShore(material, world.wind, world.tide)
 
-      poolTheRain(material, world.weather, world.day.nodes, wearPath(material, wear, land.grit), land.stony, shore.strand)
+      poolTheRain(material, world.weather, world.day.nodes, wearPath(material, wear, land.grit), land.stony, shore.strand, heldByTheYair(world.yair, world.tide))
       openTheFloor(material, world.shelter, world.peats)
 
       mesh               = new THREE.Mesh(geometry, material)

@@ -9,12 +9,14 @@ import type { Mason, Spot } from '../../shared/masonry.ts'
 import type { Pier } from '../../shared/pier.ts'
 import { RANGE } from '../../shared/tide.ts'
 import type { Wash } from '../../shared/wash.ts'
+import type { Yair } from '../../shared/yair.ts'
+import { raiseYair } from '../yair/stones.ts'
 import { COURSE, DECK, WALL } from './plan.ts'
 import { raiseTower } from './tower.ts'
 import type { Tower } from './tower.ts'
 
-/** Stones the mesh has room for. A fifth as many again as this pier and its light lay on this shore. */
-const ROOM = 640
+/** Stones the mesh has room for. A fifth as many again as this pier, its light and the yair lay on this shore. */
+const ROOM = 800
 
 /** Courses between high water and low, which the ebb shows. */
 const TIDAL = Math.ceil(RANGE / COURSE)
@@ -30,6 +32,10 @@ interface Site {
   wash:   Wash
   under:  number
   tower:  Tower
+
+  /** The yair along the strand, whose stones are the pier's own and laid into its mesh, by a hand of its own. */
+  yair:    Yair
+  yairLay: SeededRng
 }
 
 /**
@@ -124,13 +130,14 @@ function wedge (mason: Mason, pier: Pier, ground: Ground): void {
 /**
  * Every stone of the pier as one instanced mesh, in the world's own frame:
  * its faces, its deck, the step at its root, the stones wedged round the
- * feet of the net poles and the rack, and the light's tower on its head. And the sea is told where the pier
+ * feet of the net poles and the rack, the light's tower on its head, and
+ * the yair's wall along the strand (`features/yair`). And the sea is told where the pier
  * stands in it, so it breaks white along both faces and round the head.
  *
  * The house's stone, the cairn's paler grey, twenty facets a stone on every
  * tier as the dykes are.
  */
-export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower }: Site): THREE.InstancedMesh {
+export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower, yair, yairLay }: Site): THREE.InstancedMesh {
   const mesh  = new THREE.InstancedMesh(geometry, material, ROOM)
   const mason = { mesh, laid: 0, lay, course: COURSE, ground: (x: number, z: number): number => ground.heightAt(x, z) }
 
@@ -138,6 +145,10 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
   pave(mason, pier, ground)
   wedge(mason, pier, ground)
   raiseTower(mason, pier, tower)
+
+  // The yair last, by its own hand, so no stone of the pier is laid otherwise for it.
+  mason.lay = yairLay
+  raiseYair(mason, ground, yair, wash)
 
   for (let along = 0; along <= pier.jetty.length; along += TOLD) {
     const { x, z } = pier.place(along, 0)
@@ -159,5 +170,5 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
 }
 
 // perf: cheap — one draw call (two with its shadow pass, three in the
-// mirror). Some 350 stones of 20 triangles: 7k on every tier. Laid once;
-// nothing per frame.
+// mirror). Some 460 stones of 20 triangles, the yair's among them: 9k on
+// every tier. Laid once; nothing per frame.

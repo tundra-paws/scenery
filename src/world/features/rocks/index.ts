@@ -28,6 +28,7 @@ const OFF_SHELTER = 2
 const OFF_TREE    = 0.8
 const OFF_DYKE    = 1
 const OFF_BURN    = 1.6
+const OFF_YAIR    = 0.8
 
 /** A boulder whose foot is lower than this over the water stands in it, and the sea breaks round it. */
 const STANDING = 0.25
@@ -94,7 +95,7 @@ export function createRocks (world: World): Feature {
 
         // A boulder lying on the path was rolled off it long ago, one on the
         // summit went into the cairn, and one where the shelter or the mill
-        // stands into its walls, or the pier's. No tree took root on one. The field was cleared into its
+        // stands into its walls, or the pier's, or the yair's. No tree took root on one. The field was cleared into its
         // dyke, and a dyke goes round a boulder, not over it. Left out after
         // its draws are taken, so every other boulder stays where it was.
         const taken = path.distanceTo(spot.x, spot.z) < size + OFF_PATH ||
@@ -103,7 +104,8 @@ export function createRocks (world: World): Feature {
           burn.distanceTo(spot.x, spot.z) < size + OFF_BURN ||
           Math.hypot(spot.x - summit.x, spot.z - summit.z) < size + OFF_SUMMIT ||
           built.some(place => Math.min(place.distanceTo(spot.x, spot.z), place.distanceToSpur(spot.x, spot.z)) < size + OFF_SHELTER) ||
-          wood.distanceTo(spot.x, spot.z) < size + OFF_TREE
+          wood.distanceTo(spot.x, spot.z) < size + OFF_TREE ||
+          world.yair.distanceTo(spot.x, spot.z) < size + OFF_YAIR
 
         if (taken)
           continue

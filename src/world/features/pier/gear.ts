@@ -257,9 +257,10 @@ function rack (pier: Pier, ground: Ground, lay: SeededRng, spare: boolean): THRE
  * with a few creels at their foot; and the rack with its fish.
  *
  * `spare` is a phone's: the creels on the beach, the box and the coil are
- * left off, and every other fish.
+ * left off, and every other fish. `more` is joined with it: what else of
+ * the fishing is wood and still (the yair's stakes and hurdle).
  */
-export function createGear (pier: Pier, ground: Ground, tower: Tower, lay: SeededRng, spare: boolean): THREE.BufferGeometry {
+export function createGear (pier: Pier, ground: Ground, tower: Tower, lay: SeededRng, spare: boolean, more: THREE.BufferGeometry[] = []): THREE.BufferGeometry {
   const { jetty } = pier
   const level     = ground.waterLevel - RANGE
   const first     = pier.poles[0]!
@@ -288,7 +289,7 @@ export function createGear (pier: Pier, ground: Ground, tower: Tower, lay: Seede
     }
   }
 
-  return join(parts)
+  return join([ ...parts, ...more ])
 }
 
 // perf: cheap — some 2k triangles (1.5k on a phone), built once and drawn in

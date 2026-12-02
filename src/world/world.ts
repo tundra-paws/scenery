@@ -46,6 +46,8 @@ import { createWind } from './shared/wind.ts'
 import type { Wind } from './shared/wind.ts'
 import { createWood } from './shared/wood.ts'
 import type { Wood } from './shared/wood.ts'
+import { createYair } from './shared/yair.ts'
+import type { Yair } from './shared/yair.ts'
 import { createYard } from './shared/yard.ts'
 import type { Yard } from './shared/yard.ts'
 
@@ -96,6 +98,7 @@ export type Feature = AppModule<WorldState>
  * is hung out in the wind ashore: the washing line under the house. And for
  * the sea's own clock: the tide, which everything at the water's edge keeps.
  * And for what the house burns: the peat banks on the moss and the stack.
+ * And for the fishing the tide does: the yair across the burn's mouth.
  */
 export interface World {
   seed:    number
@@ -136,6 +139,9 @@ export interface World {
 
   /** The pier beside the landing, the small boat in its lee, the net poles along the beach and the fish rack. */
   pier: Pier
+
+  /** The yair on the strand at the burn's mouth: its wall, the eye the burn goes out by, and the stakes of the fence on it. */
+  yair: Yair
 
   /** The field below the shelter, its dyke and gate, and the fold across the path. */
   infield: Infield
@@ -197,6 +203,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     yard,
     peats:   createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
     pier:    createPier(ground, path, wind),
+    yair:    createYair(ground, burn),
     infield,
     washing: createWashing(ground),
     wood,

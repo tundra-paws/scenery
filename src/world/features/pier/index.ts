@@ -20,6 +20,7 @@ import type { Nets } from './nets.ts'
 import { WALL } from './plan.ts'
 import { layStones } from './stones.ts'
 import { createTender } from './tender.ts'
+import { yairGear } from '../yair/gear.ts'
 import { placeTower } from './tower.ts'
 import type { Tender } from './tender.ts'
 
@@ -37,6 +38,8 @@ import type { Tender } from './tender.ts'
  * the wind in rounds over the water off the pier and a couple standing on a
  * post and a pole, all of them down on a perch by dark. Everything is built
  * in the world's own frame; only the nets, the small boat and the gulls move.
+ * The yair's wall and its stakes (`features/yair`) are this stone and this
+ * timber, and are laid into these two meshes: one draw where one will do.
  */
 export function createPierFeature (world: World): Feature {
   let stones: THREE.InstancedMesh | null = null
@@ -66,9 +69,9 @@ export function createPierFeature (world: World): Feature {
 
       const tower = placeTower(pier)
 
-      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower })
+      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay') })
 
-      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone), sawn)
+      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, yairGear(world.yair, rng.fork('yair:gear'))), sawn)
       gear.name          = 'pier-gear'
       gear.castShadow    = true
       gear.receiveShadow = true

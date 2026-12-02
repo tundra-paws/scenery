@@ -25,6 +25,7 @@ import { createWadersFeature } from './features/waders/index.ts'
 import { createWashingFeature } from './features/washing/index.ts'
 import { createWaymarks } from './features/waymarks/index.ts'
 import { createWoodFeature } from './features/wood/index.ts'
+import { createYairFeature } from './features/yair/index.ts'
 import { createYardFeature } from './features/yard/index.ts'
 import { createWater } from './features/water/index.ts'
 import type { Feature, World } from './world.ts'
@@ -69,6 +70,7 @@ export function createFeatures (world: World): Feature[] {
     createFlockFeature(world),
     createBoat(world),
     createPierFeature(world),
+    createYairFeature(world),
     createSkerryFeature(world),
     createWadersFeature(world),
     createStarlingsFeature(world),
