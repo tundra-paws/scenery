@@ -24,11 +24,17 @@ export const STAKE = { half: 0.06, sunk: 0.4, lean: 0.07 } as const
 
 /**
  * The net between two stakes: how many meshes it is drawn in along and
- * down, how thick a cord is, how much its head rope sags, how far over the
- * wall's top its foot is laced, and how far the wind bellies it, in a lull
- * and in a full gust.
+ * down on each tier, how thick a cord is, how much its head rope sags, how
+ * far over the wall's top its foot is laced, and how far the wind bellies
+ * it, in a lull and in a full gust.
  */
-export const NET = { strips: 8, rows: 5, cord: 0.055, sag: 0.1, laced: 0.04, belly: [ 0.05, 0.16 ]} as const
+export const NET = {
+  meshes: { mobile: [ 5, 3 ], desktop: [ 8, 5 ], highEnd: [ 9, 6 ]},
+  cord:   0.055,
+  sag:    0.1,
+  laced:  0.04,
+  belly:  [ 0.05, 0.16 ],
+} as const
 
 /** The hurdle that shuts the eye: its rails, its rods, and how thick they are. */
 export const HURDLE = { rails: 3, rods: 5, thick: 0.05 } as const

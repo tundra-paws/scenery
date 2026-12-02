@@ -46,6 +46,16 @@ const spin         = new THREE.Quaternion()
 const place        = new THREE.Vector3()
 const size         = new THREE.Vector3()
 
+/**
+ * Other birds drawn with a flight, in its mesh: so many lumps after the
+ * gulls' own, coloured once and placed every step (the yair's, `features/yair/birds.ts`).
+ */
+export interface Guests {
+  readonly lumps: number
+  colour (mesh: THREE.InstancedMesh, first: number): void
+  place (mesh: THREE.InstancedMesh, first: number, time: number): void
+}
+
 /** The gulls as they are drawn, and the one thing they do. */
 export interface Flight {
   mesh: THREE.InstancedMesh
@@ -107,10 +117,12 @@ function poseGull (mesh: THREE.InstancedMesh, index: number, gull: Bird, held: G
  * foam's white is the only white there is, and they are the sea's.
  *
  * `material` is lit like the sheep and the starlings, and so is their program.
- * The gulls that follow the boat are drawn by this too (`boat/followers.ts`).
+ * The gulls that follow the boat are drawn by this too (`boat/followers.ts`),
+ * and `guests` are drawn in this same mesh: one draw where one will do.
  */
-export function createFlight<Kind extends Bird> (gulls: Flock<Kind>, material: THREE.Material, name = 'pier-gulls'): Flight {
-  const mesh = new THREE.InstancedMesh(createLumpGeometry(), material, gulls.birds.length * LUMPS)
+export function createFlight<Kind extends Bird> (gulls: Flock<Kind>, material: THREE.Material, name = 'pier-gulls', guests?: Guests): Flight {
+  const first = gulls.birds.length * LUMPS
+  const mesh  = new THREE.InstancedMesh(createLumpGeometry(), material, first + (guests?.lumps ?? 0))
 
   mesh.name          = name
   mesh.castShadow    = false
@@ -123,6 +135,8 @@ export function createFlight<Kind extends Bird> (gulls: Flock<Kind>, material: T
     mesh.setColorAt(index * LUMPS + 2, MANTLE)
     mesh.setColorAt(index * LUMPS + 3, MANTLE)
   })
+
+  guests?.colour(mesh, first)
 
   const flight: Flight = {
     mesh,
@@ -138,8 +152,10 @@ export function createFlight<Kind extends Bird> (gulls: Flock<Kind>, material: T
         shown ||= glide.gone < 1
       })
 
+      guests?.place(mesh, first, time)
+
       // Nothing is drawn of birds that are none of them there.
-      mesh.visible                    = shown
+      mesh.visible                    = shown || guests !== undefined
       mesh.instanceMatrix.needsUpdate = true
     },
   }

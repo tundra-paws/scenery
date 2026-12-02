@@ -62,7 +62,8 @@ export function createRocks (world: World): Feature {
         accept: spot => spot.height > ground.waterLevel - 0.4 && spot.slope < 0.5,
       })
 
-      const geometry = createStoneGeometry(shape.int(1, 1_000_000))
+      // A phone's boulders are the walls' stones: twenty facets, not eighty.
+      const geometry = createStoneGeometry(shape.int(1, 1_000_000), world.quality.tier === 'mobile' ? 0 : 1)
       const material = createLitMaterial(world, { name: 'rock' })
 
       material.finish(stone(inWorld(world.quality.tier)))
@@ -135,5 +136,5 @@ export function createRocks (world: World): Feature {
   }
 }
 
-// perf: cheap — one draw call (two with its shadow pass), 80 triangles a rock:
-// 5k on the mobile tier, 11k on desktop. Placed once; nothing per frame.
+// perf: cheap — one draw call (two with its shadow pass), 80 triangles a rock
+// and 20 on a phone: 1.2k on the mobile tier, 11k on desktop. Placed once; nothing per frame.

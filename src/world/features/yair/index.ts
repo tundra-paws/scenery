@@ -1,14 +1,8 @@
 // src/world/features/yair/index.ts
-import * as THREE from 'three'
-
-import { disposeInstances } from '../../shared/instances.ts'
-import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { BARKED } from '../pier/gear.ts'
-import { createBirds } from './birds.ts'
-import type { Birds } from './birds.ts'
 import { createNet } from './net.ts'
 import type { Net } from './net.ts'
 
@@ -26,56 +20,41 @@ import type { Net } from './net.ts'
  *
  * The wall's stones and the stakes are the pier's stone and timber, and
  * are laid into its two meshes (`features/pier`, from `stones.ts` and
- * `gear.ts` here). This feature owns what moves: the net and the birds.
+ * `gear.ts` here); the birds are guests of its gulls (`birds.ts`). This
+ * feature owns the one thing left that moves: the net.
  */
 export function createYairFeature (world: World): Feature {
-  let net: Net | null                 = null
-  let birds: Birds | null             = null
-  let feathers: THREE.Material | null = null
+  let net: Net | null = null
 
   return {
     name: 'yair',
 
     build ({ scene }) {
-      const { ground, yair, quality } = world
+      // A phone's net is still, and in the pier's gear.
+      if (world.quality.tier === 'mobile')
+        return
 
       net = createNet(world, BARKED)
 
-      // The gulls and the heron are lit as the pier's gulls are, and so are drawn with their program.
-      const plumage = createLitMaterial(world, { name: 'yair-birds' })
-
-      plumage.sheds()
-
-      feathers = plumage
-      birds    = createBirds(yair, ground, world.wind.direction, quality.tier, plumage)
-
-      // The sea gives back the wall and its stakes with the pier; never the net, which is all holes, nor birds this small.
+      // The sea gives back the wall and its stakes with the pier; never the net, which is all holes.
       keepOutOfMirror(net.mesh)
-      keepOutOfMirror(birds.mesh)
 
       net.blow(0)
-      birds.keep(0, world.tide.at(0))
-      scene.add(net.mesh, birds.mesh)
+      scene.add(net.mesh)
     },
 
     update (_state, frame) {
       net?.blow(frame.frame * STEP)
-      birds?.keep(frame.frame * STEP, world.tide.level.value)
     },
 
     dispose () {
-      disposeInstances(birds?.mesh ?? null)
       net?.dispose()
-      feathers?.dispose()
-
-      net      = null
-      birds    = null
-      feathers = null
+      net = null
     },
   }
 }
 
-// perf: trivial — two draw calls on every tier, no shadow pass and nothing
-// in the sea's mirror: 1.2k triangles of net and 150 of birds. The wall's
-// stones and the stakes are in the pier's two meshes (`features/pier`). A
-// step moves the net's 760 vertices and nineteen lumps of bird.
+// perf: trivial — one draw call, none on a phone, no shadow pass and nothing
+// in the sea's mirror: 1.2k triangles of net, its 760 vertices moved a step.
+// The wall's stones and the stakes are in the pier's two meshes and the
+// birds in its gulls' (`features/pier`): four draw calls saved.

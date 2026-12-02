@@ -33,10 +33,10 @@ interface Woven {
  * between knots are drawn from them: one down to the right and one down to
  * the left across each mesh, and one along the foot it is laced by.
  */
-function weave (yair: Yair): Woven {
+function weave (yair: Yair, [ strips, deep ]: readonly [number, number]): Woven {
   const spans   = yair.stakes.length - 1
-  const columns = NET.strips + 1
-  const rows    = NET.rows + 1
+  const columns = strips + 1
+  const rows    = deep + 1
   const count   = spans * columns * rows * 2
   const rest    = new Float32Array(count * 3)
   const give    = new Float32Array(count)
@@ -51,11 +51,11 @@ function weave (yair: Yair): Woven {
     const foot = eyed ? yair.held + 0.1 : yair.crest + NET.laced
 
     for (let column = 0; column < columns; column += 1) {
-      const part = column / NET.strips
+      const part = column / strips
       const head = from.y + (to.y - from.y) * part - NET.sag * 4 * part * (1 - part)
 
       for (let row = 0; row < rows; row += 1) {
-        const down = row / NET.rows
+        const down = row / deep
         const knot = ((span * columns + column) * rows + row) * 2
 
         for (const [ corner, lift ] of [[ knot, NET.cord / 2 ], [ knot + 1, -NET.cord / 2 ]] as const) {
@@ -67,12 +67,12 @@ function weave (yair: Yair): Woven {
           give[corner] = Math.sin(Math.PI * part) * Math.sin(Math.PI * (0.12 + 0.88 * down) * (eyed ? 0.8 : 1))
         }
 
-        if (column === NET.strips)
+        if (column === strips)
           continue
 
         const across = knot + rows * 2
 
-        if (row < NET.rows)
+        if (row < deep)
           index.push(knot, knot + 1, across + 3, knot, across + 3, across + 2, across, across + 1, knot + 3, across, knot + 3, knot + 2)
         else
           index.push(knot, knot + 1, across + 1, knot, across + 1, across)
@@ -81,6 +81,26 @@ function weave (yair: Yair): Woven {
   }
 
   return { rest, give, index }
+}
+
+/**
+ * The net as a phone has it: woven the same, coarser, and still, drawn from
+ * both sides, for the pier's gear to be joined with. It saves the phone a
+ * draw call, and a net laced fast all round moves little.
+ */
+export function stillNet (yair: Yair): THREE.BufferGeometry {
+  const { rest, index } = weave(yair, NET.meshes.mobile)
+  const geometry        = new THREE.BufferGeometry()
+  const back            = [] as number[]
+
+  for (let corner = 0; corner < index.length; corner += 3)
+    back.push(index[corner]!, index[corner + 2]!, index[corner + 1]!)
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(rest, 3))
+  geometry.setIndex([ ...index, ...back ])
+  geometry.computeVertexNormals()
+
+  return geometry
 }
 
 /**
@@ -94,9 +114,10 @@ function weave (yair: Yair): Woven {
  */
 export function createNet (world: World, colour: THREE.Color): Net {
   const { yair, wind }        = world
+  const [ strips, deep ]      = NET.meshes[world.quality.tier]
   const spans                 = yair.stakes.length - 1
-  const knots                 = (NET.strips + 1) * (NET.rows + 1) * 2
-  const { rest, give, index } = weave(yair)
+  const knots                 = (strips + 1) * (deep + 1) * 2
+  const { rest, give, index } = weave(yair, [ strips, deep ])
   const position              = new THREE.BufferAttribute(new Float32Array(rest.length), 3)
 
   position.setUsage(THREE.DynamicDrawUsage)

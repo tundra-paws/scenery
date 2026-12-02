@@ -7,6 +7,7 @@ import { createLumpGeometry } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { DARK, paint } from '../../shared/roof.ts'
 import type { Stake, Yair } from '../../shared/yair.ts'
+import { stillNet } from './net.ts'
 import { BASKET, CORE, DIP_NET, HURDLE, STAKE } from './plan.ts'
 
 /** Wood as the sea leaves it, the same where the tide covers it and the weed has it, and rope. */
@@ -159,10 +160,11 @@ function dipNet (yair: Yair): THREE.BufferGeometry[] {
  * the world's frame, coloured a vertex, for the pier's gear to be joined
  * with: the dark inside the wall, the stakes and their rope, the hurdle in
  * the eye, and what was left on the wall: the basket of the catch and the
- * net it was lifted with. `spare` is a phone's: no dip net.
+ * net it was lifted with. `spare` is a phone's: no dip net, and the net on
+ * the stakes is here too, still (`net.ts`).
  */
 export function yairGear (yair: Yair, lay: SeededRng, spare: boolean): THREE.BufferGeometry[] {
-  return [ ...core(yair), ...fence(yair, lay), ...hurdle(yair), ...basket(yair, lay), ...spare ? [] : dipNet(yair) ]
+  return [ ...core(yair), ...fence(yair, lay), ...hurdle(yair), ...basket(yair, lay), ...spare ? [ dyed(stillNet(yair), BARKED) ] : dipNet(yair) ]
 }
 
 // perf: trivial — some eight hundred triangles in the pier's gear, built

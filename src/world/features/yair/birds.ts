@@ -3,10 +3,9 @@ import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
 
 import type { Ground } from '../../shared/ground.ts'
-import { commitInstances } from '../../shared/instances.ts'
-import { createLumpGeometry } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Yair } from '../../shared/yair.ts'
+import type { Guests } from '../pier/gulls.ts'
 
 /** Which stakes a gull stands on, counted from the fence's east end. A phone gets the idea of them. */
 const STOOD: Record<QualityTier, readonly number[]> = { mobile: [ 0, 5 ], desktop: [ 0, 3, 5 ], highEnd: [ 0, 2, 3, 5 ]}
@@ -69,14 +68,6 @@ const size  = new THREE.Vector3()
 const point = new THREE.Vector3(0, 0, 1)
 const way   = new THREE.Vector3()
 
-/** The birds at the yair, and the one thing they do. */
-export interface Birds {
-  mesh: THREE.InstancedMesh
-
-  /** Stand, look about and fish as they do at `time` seconds, the sea standing at `level`. */
-  keep (time: number, level: number): void
-}
-
 /** Where the heron stands when the water inside the wall is at `level`: as far down its line as it can wade. 0 at the deep end, 1 at the beach. */
 export function wadeTo (falls: Float32Array, level: number): number {
   for (let index = 0; index < falls.length; index += 1)
@@ -107,14 +98,12 @@ function limb (mesh: THREE.InstancedMesh, index: number, from: readonly [number,
  * the ebb leaves and goes up the strand before the flood, stock still but
  * for its head, and now and then strikes.
  *
- * One instanced mesh of the lump every bird here is made of, lit as the
- * pier's gulls are, and so their program. A pure function of the time and
- * the height of the sea.
+ * Guests of the pier's gulls: the same lump, the same plumage, and drawn in
+ * their mesh. A pure function of the time and the height of the sea, which
+ * `level` answers with.
  */
-export function createBirds (yair: Yair, ground: Ground, wind: readonly [number, number], tier: QualityTier, material: THREE.Material): Birds {
+export function createBirds (yair: Yair, ground: Ground, wind: readonly [number, number], tier: QualityTier, level: () => number): Guests {
   const stood = STOOD[tier].map(stake => yair.stakes[Math.min(stake, yair.stakes.length - 1)]!)
-  const mesh  = new THREE.InstancedMesh(createLumpGeometry(), material, stood.length * GULL + HERON)
-  const first = stood.length * GULL
 
   // A bird at rest stands head to wind.
   const upwind = Math.atan2(wind[1], -wind[0])
@@ -130,39 +119,38 @@ export function createBirds (yair: Yair, ground: Ground, wind: readonly [number,
   // It looks down the strand toward the eye, where the fish go.
   const along = Math.atan2(-(yair.eye.z - deep.z), yair.eye.x - deep.x)
 
-  mesh.name          = 'yair-birds'
-  mesh.castShadow    = false
-  mesh.receiveShadow = true
-  mesh.frustumCulled = false
+  return {
+    lumps: stood.length * GULL + HERON,
 
-  stood.forEach((_, index) => {
-    mesh.setColorAt(index * GULL, WHITE)
-    mesh.setColorAt(index * GULL + 1, WHITE)
-    mesh.setColorAt(index * GULL + 2, MANTLE)
-    mesh.setColorAt(index * GULL + 3, MANTLE)
-  })
+    colour (mesh, first) {
+      stood.forEach((_, index) => {
+        mesh.setColorAt(first + index * GULL, WHITE)
+        mesh.setColorAt(first + index * GULL + 1, WHITE)
+        mesh.setColorAt(first + index * GULL + 2, MANTLE)
+        mesh.setColorAt(first + index * GULL + 3, MANTLE)
+      })
 
-  for (const [ index, colour ] of [ SLATE, WHITE, WHITE, WHITE, HORN, HORN, HORN ].entries())
-    mesh.setColorAt(first + index, colour)
+      for (const [ index, colour ] of [ SLATE, WHITE, WHITE, WHITE, HORN, HORN, HORN ].entries())
+        mesh.setColorAt(first + stood.length * GULL + index, colour)
+    },
 
-  const birds: Birds = {
-    mesh,
+    place (mesh, start, time) {
+      const first = start + stood.length * GULL
 
-    keep (time, level) {
       stood.forEach((stake, index) => {
         const looks = upwind + 0.5 * Math.sin(time * 0.13 + index * 2.1) + 0.2 * Math.sin(time * 0.47 + index)
 
         bird.compose(place.set(stake.x, stake.top + STANDS, stake.z), spin.setFromEuler(turn.set(0, looks, 0)), size.setScalar(0.9 + 0.08 * Math.sin(index * 3.7)))
 
-        lump(mesh, index * GULL, [ 0, 0, 0 ], AFT, BODY)
-        lump(mesh, index * GULL + 1, [ BODY[2] * 0.8, 0.12, 0 ], FORE, HEAD)
+        lump(mesh, start + index * GULL, [ 0, 0, 0 ], AFT, BODY)
+        lump(mesh, start + index * GULL + 1, [ BODY[2] * 0.8, 0.12, 0 ], FORE, HEAD)
 
         for (const hand of [ -1, 1 ])
-          lump(mesh, index * GULL + 2 + (hand + 1) / 2, [ -0.14, 0.06, hand * 0.07 ], AFT, [ 0.06, 0.08, 0.2 ])
+          lump(mesh, start + index * GULL + 2 + (hand + 1) / 2, [ -0.14, 0.06, hand * 0.07 ], AFT, [ 0.06, 0.08, 0.2 ])
       })
 
       // The water inside the wall is the sea's, or the pool's when the sea has gone from round it.
-      const far = wadeTo(falls, Math.max(level, yair.held))
+      const far = wadeTo(falls, Math.max(level(), yair.held))
       const x   = deep.x + (top.x - deep.x) * far
       const z   = deep.z + (top.z - deep.z) * far
       const at  = Math.min(samples - 2, Math.floor(far * (samples - 1)))
@@ -189,16 +177,9 @@ export function createBirds (yair: Yair, ground: Ground, wind: readonly [number,
 
       for (const hand of [ -1, 1 ])
         lump(mesh, first + 5 + (hand + 1) / 2, [ -0.03, SHOULDER * 0.47, hand * 0.05 ], DOWN, [ 0.022, 0.022, SHOULDER * 0.5 ])
-
-      mesh.instanceMatrix.needsUpdate = true
     },
   }
-
-  birds.keep(0, yair.held)
-  commitInstances(mesh)
-
-  return birds
 }
 
-// perf: trivial — one draw call, eight triangles a lump: 150 on a desktop.
-// A step is a dozen sines and nineteen matrices.
+// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 150
+// on a desktop. A step is a dozen sines and nineteen matrices.
