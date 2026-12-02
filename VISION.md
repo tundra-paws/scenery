@@ -30,7 +30,7 @@ head with a lantern somebody lights at sunset: a small boat in its lee, aground 
 tide is out, creels, nets drying on poles, fish on a rack. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
-ebb: a heron in it, gulls over it. A
+ebb, a heron in it, gulls over it. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
 fold it goes under a mill no bigger than a byre, and turns the wheel under its floor. The
@@ -117,22 +117,22 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   the day, and is out as the visit opens. It bares the strand: damp bars, runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark, tangle beyond.
 - *The waders.* Small grey birds in parties at the tide's edge: down the sand after it,
-  back before it, at roost when the sea has their ground.
+  back before it, at roost at high water.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
   island and the sky lie upside down in it, and the lamp at night. It breaks white round
   whatever stands in it, and wets the sand it runs back off.
 - *Distance.* What is far is seen through air: fainter, bluer, into the sky on that side.
-- *The flock.* Sheep, never people: grazing, looking round, walking a few strides round
-  their heft; lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
+- *The flock.* Sheep, never people: grazing, looking round, walking a few strides;
+  lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
   Their trods are worn into the turf, fainter than the path.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. Into the walls at sunset, away at first light.
-- *The geese.* Overhead: a ragged chevron, out of the north and gone.
+- *The geese.* Overhead: a ragged chevron out of the north.
 - *The seals.* Pale lumps on dark rock; one shows its head in the water and is gone.
 - *The fishing.* Gear left, never anyone at it: a pier laid like a house wall, a light on
   its head, nets that stir, a boat to row out in; the yair, which fishes by itself, the
-  catch in a basket on its wall. Gulls where the fish are.
+  catch in a basket on its wall.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
@@ -141,7 +141,7 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   amber at the hearth, cooler by the door. What is in it is what somebody uses.
 - *The year.* Its back end, turning with the work: harvest, the birches gold from the
   outside in, their leaves down under them, the bracken gone to rust.
-- *The sward.* Grass by the blade where the visitor stands; far off, the land's grain.
+- *The sward.* Grass by the blade near the visitor; far off, the land's grain.
 - *Facets for form, grain for surface.* Low-poly and flat-shaded, few colours; a texture on
   every surface: noise in the shader, never a photograph, grain and relief and no colour.
 

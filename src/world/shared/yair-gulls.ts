@@ -19,7 +19,7 @@ const WHEELING: Record<QualityTier, number> = { mobile: 4, desktop: 7, highEnd: 
  * along its east side, stops off its eye, and flies over the beach west of it
  * (`yair.test.ts` holds them off the camera).
  */
-const ROUND = { x: [ 35.4, 37.4 ], z: [ 93.8, 95.8 ], reach: [ 2.3, 3.3 ]} as const
+const ROUND = { x: [ 36.6, 38.2 ], z: [ 93.6, 95.4 ], reach: [ 2, 2.9 ]} as const
 
 /** How high over high water one goes round, the least and the most: low, for they are looking into the pool. And the seconds a round takes. */
 const HEIGHT = [ 3.6, 7.4 ] as const

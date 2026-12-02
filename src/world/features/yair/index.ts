@@ -55,6 +55,6 @@ export function createYairFeature (world: World): Feature {
 }
 
 // perf: trivial — one draw call, none on a phone, no shadow pass and nothing
-// in the sea's mirror: 1.2k triangles of net, its 760 vertices moved a step.
+// in the sea's mirror: 1.1k triangles of net, its 650 vertices moved a step.
 // The wall's stones and the stakes are in the pier's two meshes and the
 // birds in its gulls' (`features/pier`): four draw calls saved.

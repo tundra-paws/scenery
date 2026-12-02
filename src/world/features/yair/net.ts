@@ -168,6 +168,6 @@ export function createNet (world: World, colour: THREE.Color): Net {
   }
 }
 
-// perf: trivial — one draw call of some 1.2k triangles, casting no shadow
-// (a shadow map cannot draw a cord). A step asks the wind once a span and
-// writes 760 vertices.
+// perf: trivial — one draw call of some 1.1k triangles on a desktop, casting
+// no shadow (a shadow map cannot draw a cord). A step asks the wind once a
+// span and writes 650 vertices. A phone's is 800 triangles of the pier's gear.
