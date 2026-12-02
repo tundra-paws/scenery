@@ -1,5 +1,6 @@
 // src/world/features/boat/index.ts
 import * as THREE from 'three'
+import { smoothstep } from 'threejs-scenes/primitives'
 
 import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
@@ -38,10 +39,13 @@ const SHADE_REACH = 2.5
 /** The furthest the shadow of her sail's peak is let lie from under it: a low sun's would run right across the bay. */
 const SAIL_REACH = 13
 
+/** How far the night has come (`day.night`, 0 to 1) when her sail starts down, and when it is stowed. She is home long before. */
+const STOWS = [ 0.2, 0.7 ] as const
+
 /**
  * The boat: a small tarred double-ender lying to its anchor just off the
  * landing, with its oars shipped, a pennant at the masthead, and its sail
- * hoisted to dry.
+ * hoisted to dry, and lowered for the night.
  *
  * How whoever lit the lamp came. Nobody is in it; it rides, and sheers about
  * its anchor as the wind lets it, bow always to the wind, so the grass, the
@@ -141,7 +145,8 @@ export function createBoat (world: World): Feature {
     // The sail hangs in the boat's own frame. At her anchor the wind is
     // ahead, and the part of it that blows across her is what her sheer
     // has let in; under way it is most of it, and the sail is full of it.
-    sail?.fill(time, world.wind.gustAt(berth.x, berth.z, time), world.wind.direction[0] * Math.sin(berth.yaw) + world.wind.direction[1] * Math.cos(berth.yaw), berth.set, berth.swing)
+    // And it comes down as the riding light is lit, to go up again to dry when it is day.
+    sail?.fill(time, world.wind.gustAt(berth.x, berth.z, time), world.wind.direction[0] * Math.sin(berth.yaw) + world.wind.direction[1] * Math.cos(berth.yaw), berth.set, berth.swing, smoothstep(STOWS[0], STOWS[1], world.day.night))
     riding?.burn(time)
     gulls?.fly(time)
 

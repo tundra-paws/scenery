@@ -60,6 +60,13 @@ const OFF = 0.02
 /** A reef point's line: rope gone dark with handling. */
 const TIE = ROPE.clone().multiplyScalar(0.5)
 
+/**
+ * Stowed for the night: the height its foot comes down to rest at, on the
+ * thwarts; how much of its hoist the bundle of yard and cloth still stands
+ * over that; and how much of its belly and its shake is gathered in.
+ */
+const STOW = { rests: 0.86, bundle: 0.085, gathered: 0.8 } as const
+
 /** The yard's two ends, past the sail's head, and its slope: how far along and how far up, in the sail's own plane. */
 const SPAR = (() => {
   const run  = Math.hypot(LUG.peak[0] - LUG.throat[0], LUG.peak[1] - LUG.throat[1])
@@ -86,12 +93,19 @@ export interface Sail {
    * (0 to 1), `across` the part of it that blows over the boat to starboard.
    * Under way, `set` is how much of it draws (0 to 1) and `swing` how far
    * its foot is eased off the boat's middle line, to starboard, in radians.
+   * `stowed` (0 to 1) is how far it has been lowered for the night: yard
+   * and cloth come down the mast together to lie along the boat.
    */
-  fill (time: number, gust: number, across: number, set?: number, swing?: number): void
+  fill (time: number, gust: number, across: number, set?: number, swing?: number, stowed?: number): void
 
   /** Where its four corners are now, in the boat's own frame, written into `out`: tack, clew, peak, throat. */
   corners (out: readonly THREE.Vector3[]): void
   dispose (): void
+}
+
+/** A height in the sail, when it is `stowed` (0 to 1) of the way down. */
+function lowered (y: number, stowed: number): number {
+  return y + (STOW.rests + (y - LUG.tack[1]) * STOW.bundle - y) * stowed
 }
 
 function smoothstep (from: number, to: number, value: number): number {
@@ -251,7 +265,7 @@ export function createSail (world: World): Sail {
   mesh.name = 'boat-sail'
 
   /** How it was last filled, for whoever asks where its corners are. */
-  const held = { time: 0, gust: 0, over: 0, set: 0, swing: 0 }
+  const held = { time: 0, gust: 0, over: 0, set: 0, swing: 0, stowed: 0 }
 
   /** The sheet, from the clew to the stern post, hanging slack between or hauled all but straight; and the yard, swung as far as the head of the sail is. */
   function rig (clewX: number, clewY: number, clewZ: number, set: number, swing: number): void {
@@ -278,12 +292,13 @@ export function createSail (world: World): Sail {
   return {
     mesh,
 
-    fill (time, gust, over, set = 0, swing = 0) {
-      held.time  = time
-      held.gust  = gust
-      held.over  = over
-      held.set   = set
-      held.swing = swing
+    fill (time, gust, over, set = 0, swing = 0, stowed = 0) {
+      held.time   = time
+      held.gust   = gust
+      held.over   = over
+      held.set    = set
+      held.swing  = swing
+      held.stowed = stowed
 
       for (let strip = 0; strip < strips; strip += 1)
         for (let edge = 0; edge < 2; edge += 1)
@@ -315,12 +330,19 @@ export function createSail (world: World): Sail {
 
       rig(clewX, clewY, clewZ, set, swing)
 
+      // Lowered, all of it comes down toward the thwarts and in toward the mast: the yard on top, the cloth gathered under it, the sheet on the boards.
+      if (stowed > 0)
+        for (let at = 0; at < count; at += 1)
+          position.setXYZ(at, position.getX(at), lowered(position.getY(at), stowed), position.getZ(at) * (1 - STOW.gathered * stowed))
+
       position.needsUpdate = true
     },
 
     corners (out) {
       CORNERS.forEach(([ u, v ], corner) => {
         clothAt(u, v, held.time, held.gust, held.over, out[corner]!, held.set, held.swing)
+        out[corner]!.y  = lowered(out[corner]!.y, held.stowed)
+        out[corner]!.z *= 1 - STOW.gathered * held.stowed
       })
     },
 

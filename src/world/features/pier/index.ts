@@ -71,7 +71,7 @@ export function createPierFeature (world: World): Feature {
 
       stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay') })
 
-      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, yairGear(world.yair, rng.fork('yair:gear'))), sawn)
+      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, yairGear(world.yair, rng.fork('yair:gear'), phone)), sawn)
       gear.name          = 'pier-gear'
       gear.castShadow    = true
       gear.receiveShadow = true

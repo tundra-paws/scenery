@@ -32,3 +32,9 @@ export const NET = { strips: 8, rows: 5, cord: 0.055, sag: 0.1, laced: 0.04, bel
 
 /** The hurdle that shuts the eye: its rails, its rods, and how thick they are. */
 export const HURDLE = { rails: 3, rods: 5, thick: 0.05 } as const
+
+/** The basket of the catch: where along the wall it stands, on its top; how wide at its foot and its rim, how tall, and how many fish show in it. */
+export const BASKET = { along: 4.5, foot: 0.24, rim: 0.33, tall: 0.42, fish: 6 } as const
+
+/** The dip net left leaning on the wall: where along it, how far inside the wall its foot is on the sand, how long its shaft, how wide its hoop and how deep its bag. */
+export const DIP_NET = { along: 3.5, reach: 1.15, shaft: 2.3, hoop: 0.3, bag: 0.5 } as const
