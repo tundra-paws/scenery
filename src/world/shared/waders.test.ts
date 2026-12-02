@@ -4,13 +4,17 @@ import { describe, expect, test } from 'bun:test'
 import { VIEWS } from '../views.ts'
 import { WORLD_SEED } from '../world.ts'
 import { DAY } from './daylight.ts'
+import { createBurn } from './burn.ts'
 import { createGround } from './ground.ts'
+import { createInfield } from './infield.ts'
 import { createPath } from './path.ts'
 import { createPier } from './pier.ts'
 import { createTide } from './tide.ts'
 import { createWaders } from './waders.ts'
 import type { Stance } from './waders.ts'
+import { createShelter } from './shelter.ts'
 import { createWind } from './wind.ts'
+import { createYair } from './yair.ts'
 
 
 const ground = createGround({ seed: WORLD_SEED })
@@ -18,7 +22,8 @@ const path   = createPath(ground)
 const wind   = createWind()
 const pier   = createPier(ground, path, wind)
 const tide   = createTide(ground.waterLevel)
-const waders = createWaders(ground, path, pier, wind.direction, WORLD_SEED, 'desktop')
+const yair   = createYair(ground, createBurn(ground, path, [ createInfield(createShelter(ground, path)).fold ]))
+const waders = createWaders(ground, path, { pier, yair }, wind.direction, WORLD_SEED, 'desktop')
 
 function blank (): Stance {
   return { x: 0, y: 0, z: 0, yaw: 0, peck: 0 }
@@ -26,8 +31,8 @@ function blank (): Stance {
 
 describe('the waders', () => {
   test('are the same birds from the same seed, fewer on a phone, and on both sides of the pier', () => {
-    const again = createWaders(ground, path, pier, wind.direction, WORLD_SEED, 'desktop')
-    const phone = createWaders(ground, path, pier, wind.direction, WORLD_SEED, 'mobile')
+    const again = createWaders(ground, path, { pier, yair }, wind.direction, WORLD_SEED, 'desktop')
+    const phone = createWaders(ground, path, { pier, yair }, wind.direction, WORLD_SEED, 'mobile')
     const sides = waders.birds.map(bird => {
       const { x, z } = waders.at(bird, 10, tide.at(10), blank())
 

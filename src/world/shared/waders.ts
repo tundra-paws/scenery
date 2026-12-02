@@ -6,6 +6,7 @@ import type { Ground } from './ground.ts'
 import type { Path } from './path.ts'
 import type { Pier } from './pier.ts'
 import { RANGE } from './tide.ts'
+import type { Yair } from './yair.ts'
 
 /** How many waders work the strand. A phone gets the idea of them. */
 const WADERS: Record<QualityTier, number> = { mobile: 20, desktop: 38, highEnd: 48 }
@@ -37,6 +38,9 @@ const BARED      = 4.5
 const OFF        = 3
 const CLEAR_FROM = 2
 const WAY_IN     = 3.2
+
+/** And this far from the yair's wall, which no line may cross: a bird does not go through a dyke. */
+const OFF_WALL = 2.2
 
 /**
  * How far up the strand from the water's edge a bird works, the nearest
@@ -73,6 +77,12 @@ interface Line {
 
   /** The land's height every `STRIDE` along it, made to fall all the way: where the sea's edge is asked of. */
   readonly falls: Float32Array
+}
+
+/** What is built on the strand, which no line goes through: the pier and what stands by it, and the yair's wall. */
+export interface Fishing {
+  readonly pier: Pier
+  readonly yair: Yair
 }
 
 /** One wader: the line it keeps to and what it is like. */
@@ -161,7 +171,7 @@ function edgeAlong (falls: Float32Array, level: number): number {
 }
 
 /** The lines down the strand the birds may use, west to east along the shore. */
-function findLines (ground: Ground, { landing }: Path, pier: Pier): Line[] {
+function findLines (ground: Ground, { landing }: Path, pier: Pier, yair: Yair): Line[] {
   const [ dx, dz ]    = landing.seaward
   const [ lx, lz ]    = pier.lee
   const lines: Line[] = []
@@ -199,7 +209,13 @@ function findLines (ground: Ground, { landing }: Path, pier: Pier): Line[] {
     for (let along = CLEAR_FROM; along <= far; along += 1)
       clear = Math.min(clear, pier.distanceTo(x + dx * along, z + dz * along))
 
-    if (far >= BARED && clear > OFF)
+    // And of the yair's wall, from the top of the beach to the bottom of the ebb.
+    let walled = Infinity
+
+    for (let along = 0; along <= far; along += 0.5)
+      walled = Math.min(walled, yair.distanceTo(x + dx * along, z + dz * along))
+
+    if (far >= BARED && clear > OFF && walled > OFF_WALL)
       lines.push({ x, z, dx, dz, falls: fallAlong(land) })
   }
 
@@ -210,9 +226,11 @@ function findLines (ground: Ground, { landing }: Path, pier: Pier): Line[] {
  * `land` is the height of what a bird's feet are on, where the land is drawn
  * coarser than it is (`world.grid`): the land's own function, if not said.
  */
-export function createWaders (ground: Ground, path: Path, pier: Pier, wind: readonly [number, number], seed: number, tier: QualityTier, land: (x: number, z: number) => number = ground.heightAt): Waders {
-  const rng   = createSeededRng(seed).fork('waders')
-  const lines = findLines(ground, path, pier)
+export function createWaders (ground: Ground, path: Path, { pier, yair }: Fishing, wind: readonly [number, number], seed: number, tier: QualityTier, land: (x: number, z: number) => number = ground.heightAt): Waders {
+  // The stream was picked by trying, as the gulls' was: when the yair took the lines across the burn's mouth, the first
+  // put a bird at roost against a net pole.
+  const rng   = createSeededRng(seed).fork('waders:c')
+  const lines = findLines(ground, path, pier, yair)
   const high  = ground.waterLevel
 
   // A bird at roost stands head to wind; one feeding looks along the shore.
