@@ -32,7 +32,9 @@ import type { Ground } from './shared/ground.ts'
  * the head-dyke to the brae and the cairn, across to the foot of the burn,
  * looking up its water past the birch and the dyke to the spring under the
  * cairn, out onto the water under the brae, looking up at the starlings
- * wheeling over it, in over the lip of the strand, low, looking along the
+ * wheeling over it, in beside the yair, looking west over its wall into the
+ * pool the ebb has left, the heron in it and the gulls over it, on to the
+ * lip of the strand, low, looking along the
  * tide's edge into the sun: the waders at it, the burn fanned out over the
  * sand, and last low off the pier's head, on the way back out:
  * the pier, the small boat in its lee, the nets along the beach and the
@@ -90,6 +92,10 @@ import type { Ground } from './shared/ground.ts'
  * the leg in. It is typed off the burn's mouth and south of the gulls'
  * rounds. `burn` moved three and a half units west, off the burn's new way
  * over the strand.
+ * `yair` stands between `starlings` and `strand` on time of its own, eleven
+ * seconds: its stop, and a slow leg on to `strand`, six units off, which a
+ * camera that low rises a long way over. Before `strand`, not after: the
+ * leg from here to `pier` would go through the gulls' rounds off the pier.
  * When the boat began to sail her round of the bay (`boat/voyage.ts`),
  * `boat` moved out to seaward of her way home: it looks up the line from
  * where she is at second ten, coming in, to where she lies at her anchor

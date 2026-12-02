@@ -28,7 +28,9 @@ door open on the fire, a boat at anchor or under sail, washing on a line, and st
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head with a lantern somebody lights at sunset: a small boat in its lee, aground when the
 tide is out, creels, nets drying on poles, fish on a rack. The bay shelves:
-the ebb bares a broad strand either side of the pier, and waders work its edge. A
+the ebb bares a broad strand either side of the pier, and waders work its edge. Across
+the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
+ebb: a heron in it, gulls over it. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
 fold it goes under a mill no bigger than a byre, and turns the wheel under its floor. The
@@ -114,8 +116,8 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
   the day, and is out as the visit opens. It bares the strand: damp bars, runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark, tangle beyond.
-- *The waders.* Small grey birds, long in leg and bill, in parties at the tide's edge:
-  down the sand after it, back up before it, at roost when the sea has their ground.
+- *The waders.* Small grey birds in parties at the tide's edge: down the sand after it,
+  back before it, at roost when the sea has their ground.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
   island and the sky lie upside down in it, and the lamp at night. It breaks white round
@@ -125,13 +127,12 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   their heft; lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
   Their trods are worn into the turf, fainter than the path.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
-  darkens where they bunch. In after noon, into the walls at sunset, away at first light.
-- *The geese.* Overhead: a ragged chevron behind one bird, out of the north and gone.
-- *The seals.* The flock's opposite number: pale lumps on dark rock; one shows its head
-  in the water and is gone.
-- *The fishing.* Gear left to dry, never anyone at it: a pier laid like a house wall, a
-  light on its head, nets that stir, a boat to row out in. Gulls over the bay, and the
-  boat coming in.
+  darkens where they bunch. Into the walls at sunset, away at first light.
+- *The geese.* Overhead: a ragged chevron, out of the north and gone.
+- *The seals.* Pale lumps on dark rock; one shows its head in the water and is gone.
+- *The fishing.* Gear left, never anyone at it: a pier laid like a house wall, a light on
+  its head, nets that stir, a boat to row out in; the yair, which fishes by itself, the
+  catch in a basket on its wall. Gulls where the fish are.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
@@ -149,7 +150,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** Each is one day's major update. The journal holds the ones done;
-the last was the boat's round. Next: the other insides.
+the last was the yair. Next: the other insides.
 
 ## Where it starts
 
