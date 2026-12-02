@@ -10,7 +10,7 @@ import type { Pier } from '../../shared/pier.ts'
 import { POST, POSTS } from './plan.ts'
 
 /** The lumps a gull is drawn in: its body, its head, and a wing each side. */
-const LUMPS = 4
+export const LUMPS = 4
 
 /**
  * A gull's measures, for a bird of size 1. Its body and its head, each as
@@ -27,8 +27,8 @@ const DIHEDRAL = 0.16
 const BEAT     = 0.13
 
 /** The gull's two colours: the sea's one cold white, and for its wings and back that white gone toward the rock's grey. */
-const WHITE  = new THREE.Color(PALETTE.foam)
-const MANTLE = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.rock), 0.4)
+export const WHITE  = new THREE.Color(PALETTE.foam)
+export const MANTLE = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.rock), 0.4)
 
 /** The way a bird looks, in its own frame: a wing is lifted by turning it about this. */
 const AHEAD = new THREE.Vector3(1, 0, 0)
@@ -86,8 +86,8 @@ function lump (mesh: THREE.InstancedMesh, index: number, at: readonly [number, n
   mesh.setMatrixAt(index, part.premultiply(bird))
 }
 
-/** Put one gull where it is: body, head, and the two wings, spread or folded. */
-function poseGull (mesh: THREE.InstancedMesh, index: number, gull: Bird, held: Glide, time: number): void {
+/** Put one gull where it is: body, head, and the two wings, spread or folded. Its four lumps are the mesh's `index`th four. */
+export function poseGull (mesh: THREE.InstancedMesh, index: number, gull: Bird, held: Glide, time: number): void {
   const { spread } = held
   const beat       = DIHEDRAL + BEAT * Math.sin(time * 2.6 + gull.phase * 3)
 

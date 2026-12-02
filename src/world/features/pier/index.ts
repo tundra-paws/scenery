@@ -10,6 +10,7 @@ import { inItself, inWorld, stone as stonework, timber } from '../../shared/surf
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createGulls } from '../../shared/gulls.ts'
+import { createYairGulls } from '../../shared/yair-gulls.ts'
 import { createBeacon } from './beacon.ts'
 import type { Beacon } from './beacon.ts'
 import { BARKED, createGear } from './gear.ts'
@@ -102,7 +103,7 @@ export function createPierFeature (world: World): Feature {
       const feathers = createLitMaterial(world, { name: 'pier-gulls' })
 
       feathers.sheds()
-      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', createBirds(world.yair, ground, world.wind.direction, quality.tier, () => world.tide.level.value))
+      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), () => world.tide.level.value))
 
       if (phone)
         keepOutOfMirror(gulls.mesh)

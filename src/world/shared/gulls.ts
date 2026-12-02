@@ -114,32 +114,14 @@ function swing (from: number, to: number): number {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from))
 }
 
-export function createGulls (pier: Pier, perches: readonly Perch[], wind: readonly [number, number], seed: number, tier: QualityTier): Gulls {
-  // The stream was picked by looking, as the wind's head start was: at second
-  // ten three of them are strung across the sun's glow in `hero`, wings out.
-  const rng   = createSeededRng(seed).fork('gulls:b')
-  const count = Math.min(GULLS[tier], perches.length)
-
+/**
+ * Gulls that go round as these do, wherever their rounds and their perches
+ * are: the pier's, and the yair's (`yair-gulls.ts`). Riding the wind while
+ * the sun is up, down on a perch by dark, head to wind.
+ */
+export function flockOf (birds: readonly Gull[], wind: readonly [number, number]): Gulls {
   // A bird at rest stands head to wind.
   const upwind = Math.atan2(wind[1], -wind[0])
-
-  const birds = Array.from({ length: count }, (_, index): Gull => {
-    const middle = pier.place(rng.range(...ROUND.along), rng.range(...ROUND.across))
-    const long   = rng.range(...ROUND.reach)
-
-    return {
-      perch:  perches[index]!,
-      middle: [ middle.x, middle.z ],
-      reach:  [ long, long * rng.range(0.62, 0.9) ],
-      turned: rng.range(0, Math.PI),
-      height: pier.jetty.deck - 1.35 + rng.range(...HEIGHT),
-      period: rng.range(...PERIOD),
-      phase:  rng.range(0, Math.PI * 2),
-      way:    rng.next() < 0.5 ? -1 : 1,
-      roost:  index < SITTING ? 90 : rng.range(...ROOST),
-      size:   rng.range(0.9, 1.12),
-    }
-  })
 
   return {
     birds,
@@ -175,6 +157,33 @@ export function createGulls (pier: Pier, perches: readonly Perch[], wind: readon
       return out
     },
   }
+}
+
+export function createGulls (pier: Pier, perches: readonly Perch[], wind: readonly [number, number], seed: number, tier: QualityTier): Gulls {
+  // The stream was picked by looking, as the wind's head start was: at second
+  // ten three of them are strung across the sun's glow in `hero`, wings out.
+  const rng   = createSeededRng(seed).fork('gulls:b')
+  const count = Math.min(GULLS[tier], perches.length)
+
+  const birds = Array.from({ length: count }, (_, index): Gull => {
+    const middle = pier.place(rng.range(...ROUND.along), rng.range(...ROUND.across))
+    const long   = rng.range(...ROUND.reach)
+
+    return {
+      perch:  perches[index]!,
+      middle: [ middle.x, middle.z ],
+      reach:  [ long, long * rng.range(0.62, 0.9) ],
+      turned: rng.range(0, Math.PI),
+      height: pier.jetty.deck - 1.35 + rng.range(...HEIGHT),
+      period: rng.range(...PERIOD),
+      phase:  rng.range(0, Math.PI * 2),
+      way:    rng.next() < 0.5 ? -1 : 1,
+      roost:  index < SITTING ? 90 : rng.range(...ROOST),
+      size:   rng.range(0.9, 1.12),
+    }
+  })
+
+  return flockOf(birds, wind)
 }
 
 // perf: trivial — a few birds, laid out once. `at` is a dozen sines.

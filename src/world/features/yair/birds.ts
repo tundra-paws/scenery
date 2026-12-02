@@ -1,25 +1,16 @@
 // src/world/features/yair/birds.ts
 import * as THREE from 'three'
-import type { QualityTier } from 'threejs-scenes'
 
+import { elevationAt } from '../../shared/daylight.ts'
 import type { Ground } from '../../shared/ground.ts'
+import type { Glide, Gulls } from '../../shared/gulls.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Yair } from '../../shared/yair.ts'
+import { LUMPS, MANTLE, WHITE, poseGull } from '../pier/gulls.ts'
 import type { Guests } from '../pier/gulls.ts'
 
-/** Which stakes a gull stands on, counted from the fence's east end. A phone gets the idea of them. */
-const STOOD: Record<QualityTier, readonly number[]> = { mobile: [ 0, 5 ], desktop: [ 0, 3, 5 ], highEnd: [ 0, 2, 3, 5 ]}
-
-/** The lumps a standing gull is drawn in (body, head, two folded wings), and a heron (body, its neck in two, head, bill, and two legs). */
-const GULL  = 4
+/** The lumps a heron is drawn in: its body, its neck in two, head, bill, and two legs. */
 const HERON = 7
-
-/** A gull's body and head, each as half its width, half its height and half its length: the pier's gulls' own measures. */
-const BODY = [ 0.17, 0.15, 0.46 ] as const
-const HEAD = [ 0.1, 0.1, 0.18 ] as const
-
-/** How far over a stake's head the middle of a standing gull is. */
-const STANDS = 0.2
 
 /**
  * The heron: how deep it will wade, how far apart the land is read along
@@ -46,27 +37,24 @@ const STRUCK = { crook: [ 0.5, 0.14 ], head: [ 0.8, -0.16 ]} as const
  */
 const STRIKE = { every: 23, down: 0.012, held: 0.02, up: 0.06 } as const
 
-/** The gull's two colours, and the heron's: the gull's mantle a little darker for its back, the gull's white for its neck, and a bill and legs the colour of dry grass. */
-const WHITE  = new THREE.Color(PALETTE.foam)
-const MANTLE = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.rock), 0.4)
-const SLATE  = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.rock), 0.6)
-const HORN   = new THREE.Color(PALETTE.grassDry).lerp(new THREE.Color(PALETTE.rock), 0.25)
+/** The heron's colours: the gulls' mantle a little darker for its back, their white for its neck, and a bill and legs the colour of dry grass. */
+const SLATE = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.rock), 0.6)
+const HORN  = new THREE.Color(PALETTE.grassDry).lerp(new THREE.Color(PALETTE.rock), 0.25)
 
-/** The turns that lay a lump's point toward a bird's tail, toward its bill, and down. */
-const AFT  = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2)
-const FORE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)
+/** The turn that lays a lump's point down: a leg. */
 const DOWN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
 
 /** Module-scope scratch, so a step allocates nothing. */
-const bird  = new THREE.Matrix4()
-const part  = new THREE.Matrix4()
-const turn  = new THREE.Euler(0, 0, 0, 'YXZ')
-const spin  = new THREE.Quaternion()
-const tilt  = new THREE.Quaternion()
-const place = new THREE.Vector3()
-const size  = new THREE.Vector3()
-const point = new THREE.Vector3(0, 0, 1)
-const way   = new THREE.Vector3()
+const glide: Glide = { x: 0, y: 0, z: 0, yaw: 0, bank: 0, pitch: 0, spread: 0 }
+const bird         = new THREE.Matrix4()
+const part         = new THREE.Matrix4()
+const turn         = new THREE.Euler(0, 0, 0, 'YXZ')
+const spin         = new THREE.Quaternion()
+const tilt         = new THREE.Quaternion()
+const place        = new THREE.Vector3()
+const size         = new THREE.Vector3()
+const point        = new THREE.Vector3(0, 0, 1)
+const way          = new THREE.Vector3()
 
 /** Where the heron stands when the water inside the wall is at `level`: as far down its line as it can wade. 0 at the deep end, 1 at the beach. */
 export function wadeTo (falls: Float32Array, level: number): number {
@@ -93,21 +81,17 @@ function limb (mesh: THREE.InstancedMesh, index: number, from: readonly [number,
 }
 
 /**
- * The birds that wait on the yair: a few gulls, each on the head of a
- * stake, head to wind, looking about; and one heron, which wades the pool
- * the ebb leaves and goes up the strand before the flood, stock still but
- * for its head, and now and then strikes.
+ * The birds that wait on the yair: its gulls (`shared/yair-gulls.ts`), on
+ * the stakes and going round over the pool; and one heron, which wades the
+ * pool the ebb leaves and goes up the strand before the flood, stock still
+ * but for its head, and now and then strikes.
  *
  * Guests of the pier's gulls: the same lump, the same plumage, and drawn in
- * their mesh. A pure function of the time and the height of the sea, which
- * `level` answers with.
+ * their mesh, the gulls by their own hand (`poseGull`). A pure function of
+ * the time, the sun's height and the height of the sea, which `level`
+ * answers with.
  */
-export function createBirds (yair: Yair, ground: Ground, wind: readonly [number, number], tier: QualityTier, level: () => number): Guests {
-  const stood = STOOD[tier].map(stake => yair.stakes[Math.min(stake, yair.stakes.length - 1)]!)
-
-  // A bird at rest stands head to wind.
-  const upwind = Math.atan2(wind[1], -wind[0])
-
+export function createBirds (yair: Yair, ground: Ground, gulls: Gulls, level: () => number): Guests {
   // The land along the heron's line, from the deep of the pool up to the beach, made to rise all the way.
   const [ deep, top ] = yair.wade
   const samples       = Math.max(2, Math.round(Math.hypot(top.x - deep.x, top.z - deep.z) / STRIDE) + 1)
@@ -120,33 +104,27 @@ export function createBirds (yair: Yair, ground: Ground, wind: readonly [number,
   const along = Math.atan2(-(yair.eye.z - deep.z), yair.eye.x - deep.x)
 
   return {
-    lumps: stood.length * GULL + HERON,
+    lumps: gulls.birds.length * LUMPS + HERON,
 
     colour (mesh, first) {
-      stood.forEach((_, index) => {
-        mesh.setColorAt(first + index * GULL, WHITE)
-        mesh.setColorAt(first + index * GULL + 1, WHITE)
-        mesh.setColorAt(first + index * GULL + 2, MANTLE)
-        mesh.setColorAt(first + index * GULL + 3, MANTLE)
+      gulls.birds.forEach((_, index) => {
+        mesh.setColorAt(first + index * LUMPS, WHITE)
+        mesh.setColorAt(first + index * LUMPS + 1, WHITE)
+        mesh.setColorAt(first + index * LUMPS + 2, MANTLE)
+        mesh.setColorAt(first + index * LUMPS + 3, MANTLE)
       })
 
       for (const [ index, colour ] of [ SLATE, WHITE, WHITE, WHITE, HORN, HORN, HORN ].entries())
-        mesh.setColorAt(first + stood.length * GULL + index, colour)
+        mesh.setColorAt(first + gulls.birds.length * LUMPS + index, colour)
     },
 
     place (mesh, start, time) {
-      const first = start + stood.length * GULL
+      const first     = start + gulls.birds.length * LUMPS
+      const elevation = elevationAt(time)
 
-      stood.forEach((stake, index) => {
-        const looks = upwind + 0.5 * Math.sin(time * 0.13 + index * 2.1) + 0.2 * Math.sin(time * 0.47 + index)
-
-        bird.compose(place.set(stake.x, stake.top + STANDS, stake.z), spin.setFromEuler(turn.set(0, looks, 0)), size.setScalar(0.9 + 0.08 * Math.sin(index * 3.7)))
-
-        lump(mesh, start + index * GULL, [ 0, 0, 0 ], AFT, BODY)
-        lump(mesh, start + index * GULL + 1, [ BODY[2] * 0.8, 0.12, 0 ], FORE, HEAD)
-
-        for (const hand of [ -1, 1 ])
-          lump(mesh, start + index * GULL + 2 + (hand + 1) / 2, [ -0.14, 0.06, hand * 0.07 ], AFT, [ 0.06, 0.08, 0.2 ])
+      // The pier's gulls fill the mesh in fours from its start, so these are the next fours.
+      gulls.birds.forEach((gull, index) => {
+        poseGull(mesh, start / LUMPS + index, gull, gulls.at(gull, time, elevation, glide), time)
       })
 
       // The water inside the wall is the sea's, or the pool's when the sea has gone from round it.
@@ -181,5 +159,6 @@ export function createBirds (yair: Yair, ground: Ground, wind: readonly [number,
   }
 }
 
-// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 150
-// on a desktop. A step is a dozen sines and nineteen matrices.
+// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 380
+// on a desktop. A step is a dozen sines and four matrices a gull, and seven
+// for the heron.
