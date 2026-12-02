@@ -1,0 +1,48 @@
+{
+  "id": 34,
+  "dir": "i/0034/",
+  "date": "2026-12-02",
+  "sha": "721980b343d85d1e08c2240a38de055c14885aa3",
+  "title": "The yair",
+  "summary": "Across the burn's mouth the ebb bares a crescent of dry wall, a net on stakes over it and a pool held behind it. A heron wades the pool, gulls work it, and the catch is in a basket on the wall.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-02-the-yair.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 125,
+      "triangles": 632581,
+      "live": {
+        "buffers": 643,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 145
+      }
+    },
+    "mobile": {
+      "draws": 86,
+      "triangles": 236082,
+      "live": {
+        "buffers": 421,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 85
+      }
+    }
+  },
+  "bytes": {
+    "new": 437532,
+    "site": 9910870
+  },
+  "three": "0.184.0",
+  "distHash": "669675a8343720a2bd7b705f2d4dfbfd3f0646de607588745a285643773bb288",
+  "withdrawn": false
+}
