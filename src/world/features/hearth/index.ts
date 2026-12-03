@@ -9,10 +9,12 @@ import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createRoom } from './house.ts'
 import { createKilnFire } from './kiln.ts'
+import { createMillRoom } from './mill.ts'
 
 /**
  * The fires, and what they light: the room inside the house, with its
- * hearth and what somebody lives among, and the fire in the kiln's mouth.
+ * hearth and what somebody lives among, the fire in the kiln's mouth, and
+ * the room inside the mill, its stones turning under a lamp.
  *
  * The house was a shell and its door a dark sheet. Now the door stands
  * open, the window is a hole in the wall, and through both is a room: the
@@ -45,10 +47,21 @@ export function createHearthFeature (world: World): Feature {
       room.applyMatrix4(new THREE.Matrix4().makeRotationY(shelter.yaw)
         .setPosition(shelter.x, shelter.floor, shelter.z))
 
-      const insides = mergeGeometries([ room, kiln ])
+      // The mill's room, in its own frame, which `world.mill` places and turns.
+      const { mill } = world
+      const stood    = new THREE.Matrix4().makeRotationY(mill.yaw)
+        .setPosition(mill.x, mill.floor, mill.z)
+      const grist    = createMillRoom((across, along) => {
+        const { x, z } = mill.place(across, along)
+
+        return ground.heightAt(x, z) - mill.floor
+      }, quality.tier === 'mobile', stood)
+
+      const insides = mergeGeometries([ room, kiln, grist ])
 
       room.dispose()
       kiln.dispose()
+      grist.dispose()
       insides.computeBoundingBox()
       insides.computeBoundingSphere()
 
@@ -82,4 +95,4 @@ export function createHearthFeature (world: World): Feature {
 }
 
 // perf: cheap — one unlit draw call, no shadow pass, not in the sea's
-// mirror: 1.4k triangles on desktop, 700 on a phone. A step sets two numbers.
+// mirror: 2.7k triangles on desktop, 1.4k on a phone. A step sets two numbers.

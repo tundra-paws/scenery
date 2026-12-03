@@ -6,13 +6,13 @@ import { commitInstances } from '../../shared/instances.ts'
 import { runAround, runCourse, setStone } from '../../shared/masonry.ts'
 import type { Mason, Spot } from '../../shared/masonry.ts'
 import { SQUAT } from '../../shared/stone.ts'
-import { COURSE, DOOR, DOOR_HALF, DOOR_TOP, EAVE, HALF_DEEP, HALF_LONG, INLET_HALF, OUTLET_HALF, RACE, RIDGE, ROOF, UNDER } from './plan.ts'
+import { COURSE, DOOR, DOOR_HALF, DOOR_TOP, EAVE, HALF_DEEP, HALF_LONG, INLET_HALF, OUTLET_HALF, RACE, RIDGE, ROOF, UNDER, WINDOW } from './plan.ts'
 
 /** How far a wall's stones stop short of a corner on the courses where the other wall turns it. */
 const QUOIN = 0.5
 
 /** Stones the mesh has room for. Half as many again as this plan lays on this land. */
-const ROOM = 330
+const ROOM = 332
 
 /** A slab of the bridge: half its width, its thickness, and how far the two lie from the middle of the way. */
 const SLAB = { wide: 0.5, thick: 0.24, apart: 0.47 } as const
@@ -32,7 +32,7 @@ export interface Slab {
   turn: number
 }
 
-/** The four walls up to the eaves, with the door and the two holes the water goes by left out of them. */
+/** The four walls up to the eaves, with the door, the window and the two holes the water goes by left out of them. */
 function raiseWalls (mason: Mason, lowest: number): void {
   for (let base = Math.floor(lowest / COURSE) * COURSE; base < EAVE - 0.01; base += COURSE) {
     // The corners are turned by the long walls on one course and by the
@@ -44,11 +44,14 @@ function raiseWalls (mason: Mason, lowest: number): void {
     // Under the floor the water's holes; over it, the door.
     const wet  = base < -UNDER
     const door = base > -0.01 && base < DOOR_TOP - 0.01
+    const slit = base > WINDOW.sill - 0.01 && base < WINDOW.head - 0.01
     const into = wet ? [[ -HALF_DEEP, RACE - INLET_HALF ], [ -HALF_DEEP, RACE + INLET_HALF ]] as const : null
     const way  = door ? [[ -HALF_DEEP, DOOR - DOOR_HALF ], [ -HALF_DEEP, DOOR + DOOR_HALF ]] as const : null
+    const out  = wet ? [[ HALF_DEEP, RACE - OUTLET_HALF ], [ HALF_DEEP, RACE + OUTLET_HALF ]] as const : null
+    const lit  = slit ? [[ HALF_DEEP, WINDOW.from - 0.08 ], [ HALF_DEEP, WINDOW.to + 0.08 ]] as const : null
 
     runAround(mason, [ -HALF_DEEP, -long ], [ -HALF_DEEP, long ], base, into ?? way)
-    runAround(mason, [ HALF_DEEP, -long ], [ HALF_DEEP, long ], base, wet ? [[ HALF_DEEP, RACE - OUTLET_HALF ], [ HALF_DEEP, RACE + OUTLET_HALF ]] : null)
+    runAround(mason, [ HALF_DEEP, -long ], [ HALF_DEEP, long ], base, out ?? lit)
     runCourse(mason, [ -deep, -HALF_LONG ], [ deep, -HALF_LONG ], base)
     runCourse(mason, [ -deep, HALF_LONG ], [ deep, HALF_LONG ], base)
   }
@@ -68,7 +71,7 @@ function raiseGables (mason: Mason): void {
 }
 
 /**
- * The stones that are not wall: a long one over each of the three openings,
+ * The stones that are not wall: a long one over each of the four openings,
  * a step at the door, a row along the ridge to hold the turf, and the old
  * millstone, worn too thin to grind, leaning where it was rolled out.
  */
@@ -80,6 +83,7 @@ function dress (mason: Mason): void {
   setStone(mason, { at: [ -HALF_DEEP - 0.04, DOOR ], base: DOOR_TOP - 0.06, half: DOOR_HALF + 0.5, turn: across, thick: 0.34, depth: 0.52 })
   setStone(mason, { at: [ -HALF_DEEP - 0.04, RACE ], base: -UNDER - 0.04, half: INLET_HALF + 0.5, turn: across, thick: 0.34, depth: 0.52 })
   setStone(mason, { at: [ HALF_DEEP + 0.04, RACE ], base: -UNDER - 0.1, half: OUTLET_HALF + 0.55, turn: across, thick: 0.42, depth: 0.54 })
+  setStone(mason, { at: [ HALF_DEEP + 0.02, (WINDOW.from + WINDOW.to) / 2 ], base: WINDOW.head - 0.04, half: (WINDOW.to - WINDOW.from) / 2 + 0.42, turn: across, thick: 0.3, depth: 0.46 })
 
   // The step, and under it another where the ground lies lower than a stride.
   setStone(mason, { at: [ -HALF_DEEP - 0.62, DOOR ], base: Math.max(sill, -0.3) - 0.08, half: 0.8, turn: across, thick: 0.22, depth: 0.52 })

@@ -45,6 +45,17 @@ export const DOOR      = MILL_DOOR
 export const DOOR_HALF = 0.56
 export const DOOR_TOP  = COURSE * 4
 
+/** How far past the doorway's own line, each side, the dark behind the stones is cut back: the stones' ends are ragged, and none of it may show in the door. */
+export const DOOR_EASE = 0.1
+
+/**
+ * The window: a slit in the downstream wall, two courses tall, over the
+ * side of the hole the water leaves by. Typed in to fit `hero`, which looks
+ * up at that wall from the bay: through it the lamp inside is seen, and the
+ * wall behind it, not the door beyond (`hearth.test.ts`).
+ */
+export const WINDOW = { from: -0.75, to: -0.25, sill: COURSE * 2, head: COURSE * 4 } as const
+
 /**
  * The wheel, a tirl: an upright shaft with flat blades round its foot, lying
  * in the water under the floor and turning the stone over it. Where its
@@ -55,3 +66,8 @@ export const TIRL = { across: 0.42, radius: 0.84, blades: 8, tall: 0.46, clear: 
 
 /** How fast the wheel turns, in radians a second: the click of the stone is once a turn. */
 export const TURN = 2.1
+
+/** Height over the floor of the underside of the roof, `across` from the ridge. */
+export function underRoof (across: number): number {
+  return RIDGE - (RIDGE - EAVE) * Math.abs(across) / HALF_DEEP
+}

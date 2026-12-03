@@ -32,6 +32,16 @@ export const MILL_INLET = 0.7
 /** Where along the upstream wall the door is, from the middle of it. */
 export const MILL_DOOR = 1.25
 
+/**
+ * The room inside: how far in from the walls' outer line its own walls
+ * stand, and so half its width and half its length. The stones are laid
+ * about the outer line and reach in less far than this.
+ */
+const MILL_WALL = 0.5
+
+export const MILL_ROOM_HALF_DEEP = MILL_DEEP / 2 - MILL_WALL
+export const MILL_ROOM_HALF_LONG = MILL_LONG / 2 - MILL_WALL
+
 /** How far out of the door its step lies. */
 const STEP = 0.8
 

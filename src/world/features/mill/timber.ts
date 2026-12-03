@@ -3,7 +3,7 @@ import * as THREE from 'three'
 
 import { board, join } from '../../shared/boards.ts'
 import type { WaterGate } from '../../shared/mill.ts'
-import { DOOR, DOOR_HALF, DOOR_TOP, HALF_DEEP, RACE, ROOM_BACK, TIRL, UNDER } from './plan.ts'
+import { RACE, ROOM_BACK, TIRL, UNDER } from './plan.ts'
 
 /** The water-gate's poles: how far apart they hang, how thick, and how far their feet swing clear of the water. */
 const POLES = { every: 0.3, thick: 0.07, clear: 0.16 } as const
@@ -43,16 +43,8 @@ export function createTirlGeometry (depth: number): THREE.BufferGeometry {
   return join([ shaft, hub, ...blades ])
 }
 
-/** The door: four planks and two ledges, shut. And the trough that throws the water at the wheel. */
+/** The trough that throws the water at the wheel. The door stands open now, and is the room's (`features/hearth/mill.ts`). */
 function createJoinery (depth: number): THREE.BufferGeometry[] {
-  const face   = -HALF_DEEP - 0.06
-  const planks = Array.from({ length: 4 }, (_, plank) => {
-    const along = DOOR - DOOR_HALF + (plank + 0.5) * DOOR_HALF / 2
-
-    return board(new THREE.Vector3(face, 0.02, along), new THREE.Vector3(face + 0.01 * (plank & 1), DOOR_TOP - 0.04, along), 0.07, DOOR_HALF / 2 - 0.02)
-  })
-  const ledges = [ 0.4, DOOR_TOP - 0.42 ].map(height => board(new THREE.Vector3(face - 0.06, height, DOOR - DOOR_HALF + 0.06), new THREE.Vector3(face - 0.06, height, DOOR + DOOR_HALF - 0.06), 0.14, 0.05))
-
   // The trough: a floor and two sides, from the dark at the back of the
   // wheel's room down to the blades on the side they are driven from.
   const head   = new THREE.Vector3(ROOM_BACK - 0.3, -UNDER - 0.25, RACE + 0.42)
@@ -62,7 +54,7 @@ function createJoinery (depth: number): THREE.BufferGeometry[] {
     ...[ -1, 1 ].map(side => board(head.clone().add(new THREE.Vector3(0, 0.13, side * 0.23)), lip.clone().add(new THREE.Vector3(0, 0.13, side * 0.23)), 0.26, 0.05)),
   ]
 
-  return [ ...planks, ...ledges, ...trough ]
+  return trough
 }
 
 /**
@@ -95,7 +87,7 @@ function createYett (gate: WaterGate, land: (x: number, z: number) => number): T
 
 /**
  * Everything of the mill that is a board and does not move, as one geometry
- * in the mill's own frame: its door, the trough under its floor, and the
+ * in the mill's own frame: the trough under its floor, and the
  * water-gate down the burn, which `intoFrame` brings in from the world's.
  */
 export function createTimberGeometry (depth: number, gate: WaterGate, land: (x: number, z: number) => number, intoFrame: THREE.Matrix4): THREE.BufferGeometry {

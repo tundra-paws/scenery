@@ -22,6 +22,9 @@ const GLOOM = 0.03
 /** How much of a fire's light a face square to it takes when it is turned right away: the room's own walls give some back. */
 const WRAP = 0.22
 
+/** How much less of the light the rim of a thing that turns takes than its top: it is lit as one, so its light stays put while it goes round. */
+const RIM = 0.7
+
 /** How much a fire wavers, as the lamp does, and how much more it gives an eye that has opened to the night. */
 const FLICKER   = 0.11
 const DARK_GAIN = 1.15
@@ -44,6 +47,7 @@ const toward = new THREE.Vector3()
 const corner = new THREE.Vector3()
 const turned = new THREE.Matrix4()
 const lit    = new THREE.Color()
+const pivot  = new THREE.Vector3()
 
 /** A point of three numbers, as the plans type them. */
 export type Triple = readonly [number, number, number]
@@ -71,7 +75,8 @@ export interface Burning {
  * is unlit, and carries its light with it: each corner knows how much of
  * the fire falls on it (`color`, in the fire's own amber) and how much of
  * the daylight at the door (`aDay`), and the material adds the two up for
- * the hour. A flame is a tongue whose tip strays (`aFlame`).
+ * the hour. A flame is a tongue whose tip strays (`aFlame`), and what turns
+ * (a millstone) goes round its own upright (`aSpin`).
  */
 export class Interior {
   private readonly fires: readonly Source[]
@@ -85,6 +90,13 @@ export class Interior {
   private readonly day: number[] = []
 
   private readonly flame: number[] = []
+
+  private readonly spin: number[] = []
+
+  /** The upright the faces now being given turn about, and how fast, in radians a second: nothing, for what stands still. */
+  private about: Triple = [ 0, 0, 0 ]
+
+  private rate = 0
 
   constructor (fires: readonly Source[], doors: readonly Source[]) {
     this.fires = fires
@@ -114,18 +126,41 @@ export class Interior {
       this.fire.push(...(index === 2 ? tip : colour).toArray())
       this.day.push(0, 0, 0)
       this.flame.push(tips[index]!)
+      this.spin.push(0, 0, 0)
     })
+  }
+
+  /**
+   * Whatever `draw` gives turns as one about the upright through `about`,
+   * `rate` radians a second, the way three turns a thing about y. Each face
+   * is lit as if it lay on that upright looking up, so the light on it
+   * stays where it is while the thing goes round under it.
+   */
+  turning (about: Triple, rate: number, draw: () => void): void {
+    this.about = about
+    this.rate  = rate
+    draw()
+    this.rate = 0
   }
 
   /** One triangle of `albedo`, facing the side its corners go round anticlockwise from. */
   triangle (a: Triple, b: Triple, c: Triple, albedo: THREE.Color): void {
     facing.crossVectors(edgeA.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]), edgeB.set(c[0] - a[0], c[1] - a[1], c[2] - a[2])).normalize()
 
+    // What turns is lit from over its own middle, its rim a little less than its top.
+    const rim = this.rate !== 0 && Math.abs(facing.y) < 0.5 ? RIM : 1
+
+    if (this.rate !== 0)
+      facing.set(0, 1, 0)
+
     for (const point of [ a, b, c ]) {
       corner.set(...point)
 
-      const fire = this.gathered(this.fires, corner, WRAP)
-      const day  = this.gathered(this.doors, corner, 0.1) + GLOOM
+      if (this.rate !== 0)
+        corner.set(this.about[0], point[1], this.about[2])
+
+      const fire = this.gathered(this.fires, corner, WRAP) * rim
+      const day  = (this.gathered(this.doors, corner, 0.1) + GLOOM) * rim
 
       this.position.push(...point)
       this.fire.push(...lit.copy(albedo).multiply(WARM)
@@ -134,6 +169,7 @@ export class Interior {
       this.day.push(...lit.copy(albedo).multiplyScalar(day)
         .toArray())
       this.flame.push(0)
+      this.spin.push(this.about[0], this.about[2], this.rate)
     }
   }
 
@@ -232,14 +268,39 @@ export class Interior {
     foot.forEach((point, index) => this.glowing(foot[(index + 1) % 3]!, point, tip, EMBER_COLOUR, [ 0, 0, tall ], FLAME_COLOUR))
   }
 
-  /** Close the list: one geometry, in whatever frame the faces were given in. */
-  build (): THREE.BufferGeometry {
+  /** A round of `sides` faces about an upright, `radius` out, from `foot` up to `head`, with a lid on it: a stone, a tub. */
+  drum (at: Triple, radius: number, tall: number, sides: number, albedo: THREE.Color): void {
+    const [ x, foot, z ] = at
+    const head           = foot + tall
+    const rim            = (side: number, y: number): Triple => [ x + Math.cos(side / sides * Math.PI * 2) * radius, y, z - Math.sin(side / sides * Math.PI * 2) * radius ]
+
+    for (let side = 0; side < sides; side += 1) {
+      this.quad(rim(side, foot), rim(side + 1, foot), rim(side + 1, head), rim(side, head), albedo)
+      this.triangle([ x, head, z ], rim(side, head), rim(side + 1, head), albedo)
+    }
+  }
+
+  /** Close the list: one geometry, in whatever frame the faces were given in, or carried by `into` to another. */
+  build (into?: THREE.Matrix4): THREE.BufferGeometry {
     const geometry = new THREE.BufferGeometry()
 
+    // What turns, turns about its own upright wherever the whole is carried to.
+    if (into)
+      for (let index = 0; index < this.spin.length; index += 3) {
+        pivot.set(this.spin[index]!, this.position[index + 1]!, this.spin[index + 1]!).applyMatrix4(into)
+        this.spin[index]     = pivot.x
+        this.spin[index + 1] = pivot.z
+      }
+
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3))
+
+    if (into)
+      geometry.applyMatrix4(into)
+
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.fire, 3))
     geometry.setAttribute('aDay', new THREE.Float32BufferAttribute(this.day, 3))
     geometry.setAttribute('aFlame', new THREE.Float32BufferAttribute(this.flame, 1))
+    geometry.setAttribute('aSpin', new THREE.Float32BufferAttribute(this.spin, 3))
     geometry.computeBoundingBox()
     geometry.computeBoundingSphere()
 
@@ -266,7 +327,14 @@ export function createFirelitMaterial (day: Daylight, burning: Burning): UnlitMa
   material.colorNode    = vec3Attribute('color').mul(heldFloat(burning.level))
     .add(vec3Attribute('aDay').mul(mix(day.nodes.horizon, day.nodes.zenith, SKYLIT))
       .mul(DAYLIGHT))
-  material.positionNode = positionLocal.add(stray.mul(tip))
+
+  // What turns goes round its own upright (`aSpin`: where that is, and how fast), as three turns a thing about y.
+  const spin  = vec3Attribute('aSpin')
+  const round = time.mul(spin.z)
+  const off   = positionLocal.xz.sub(spin.xy)
+  const gone  = vec3(spin.x.add(off.x.mul(cos(round))).add(off.y.mul(sin(round))), positionLocal.y, spin.y.sub(off.x.mul(sin(round))).add(off.y.mul(cos(round))))
+
+  material.positionNode = gone.add(stray.mul(tip))
 
   return material
 }
@@ -277,5 +345,5 @@ export function fireLevel (time: number, night: number, phase = 0): number {
 }
 
 // perf: built once: three sources a corner at most. The material is an
-// unlit one with two attributes added up and three sines a vertex; nothing
+// unlit one with two attributes added up and five sines a vertex; nothing
 // inside casts a shadow or takes one.
