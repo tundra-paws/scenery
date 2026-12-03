@@ -7,7 +7,7 @@ import type { Mason } from '../../shared/masonry.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Pier } from '../../shared/pier.ts'
 import { DARK, paint } from '../../shared/roof.ts'
-import { COURSE, LANTERN, TOWER } from './plan.ts'
+import { COURSE, LANTERN, TOWER, WELL, WINDOW } from './plan.ts'
 
 /** Length of the round a stone of the tower takes up, more or less: shorter than a straight wall's, so the round stays round. */
 const STONE = 0.7
@@ -37,6 +37,18 @@ export interface Tower {
 
   /** The lamp's place: the middle of the glazing. */
   lamp: THREE.Vector3
+
+  /** Which way the door looks, and the window opposite it, as angles from the world's x toward its z. */
+  door:   number
+  window: number
+}
+
+/** An opening in the round: its middle, how much of the round it takes each side of that, and the heights over the tower's foot between which it is open. */
+export interface Opening {
+  at:   number
+  half: number
+  foot: number
+  head: number
 }
 
 /** A geometry all of one colour. */
@@ -63,27 +75,66 @@ export function placeTower (pier: Pier): Tower {
   const glass    = floor + LANTERN.plinth
   const head     = glass + LANTERN.glazed
 
-  return { x, z, foot, top, floor, glass, head, lamp: new THREE.Vector3(x, (glass + head) / 2, z) }
+  const door     = Math.atan2(-pier.seaward[1], -pier.seaward[0])
+
+  return { x, z, foot, top, floor, glass, head, lamp: new THREE.Vector3(x, (glass + head) / 2, z), door, window: door + Math.PI }
+}
+
+/** The tower's two openings: the doorway at its foot, and the window toward the sea. */
+export function openingsOf (tower: Tower): readonly [Opening, Opening] {
+  return [
+    { at: tower.door, half: TOWER.door, foot: 0, head: TOWER.doorway * COURSE },
+    { at: tower.window, half: WINDOW.half, foot: WINDOW.from * COURSE, head: WINDOW.to * COURSE },
+  ]
+}
+
+/** The angles a round is cut at so that each opening has an edge either side of it, and nothing between them is wider than a ninth of the round: from one edge of the door all the way round to it again. */
+export function cutRound (openings: readonly Opening[]): number[] {
+  const turn  = Math.PI * 2
+  const start = openings[0]!.at - openings[0]!.half
+  const edges = openings.flatMap(({ at, half }) => [ at - half, at + half ]).map(edge => ((edge - start) % turn + turn) % turn)
+    .sort((a, b) => a - b)
+  const cuts  = [] as number[]
+
+  edges.forEach((edge, index) => {
+    const next  = index + 1 < edges.length ? edges[index + 1]! : turn
+    const spans = Math.max(1, Math.ceil((next - edge) / (turn / 9)))
+
+    for (let span = 0; span < spans; span += 1)
+      cuts.push(start + edge + (next - edge) * span / spans)
+  })
+
+  return [ ...cuts, start + turn ]
+}
+
+/** Whether the part of the round between two cuts, between two heights over the foot, is open: in an opening. */
+export function isOpen (openings: readonly Opening[], from: number, to: number, foot: number, head: number): boolean {
+  const middle = (from + to) / 2
+
+  return openings.some(opening => Math.abs(Math.atan2(Math.sin(middle - opening.at), Math.cos(middle - opening.at))) < opening.half && foot >= opening.foot - 0.01 && head <= opening.head + 0.01)
 }
 
 /**
  * The tower's stones, into the pier's own mesh: courses laid round, each
  * begun half a stone over from the one under it, narrowing as they rise;
  * the doorway left in the first courses on the side that looks back along
- * the pier; a ring of corbels at the top, and the gallery's slabs on them.
+ * the pier, and a window a stone wide left high on the side toward the
+ * sea; a ring of corbels at the top, and the gallery's slabs on them.
  */
-export function raiseTower (mason: Mason, pier: Pier, tower: Tower): void {
-  const door = Math.atan2(-pier.seaward[1], -pier.seaward[0])
+export function raiseTower (mason: Mason, tower: Tower): void {
+  const { door } = tower
 
   for (let course = 0; course < TOWER.courses; course += 1) {
     const radius = radiusAt(course) - SET_IN
     const count  = Math.round(Math.PI * 2 * radius / STONE)
+    const lit    = course >= WINDOW.from && course < WINDOW.to
 
     for (let stone = 0; stone < count; stone += 1) {
-      const angle = (stone + (course & 1) * 0.5 + mason.lay.range(-0.06, 0.06)) / count * Math.PI * 2
+      // On the window's courses a stone would lie square across it: it is the one left out.
+      const angle = lit ? tower.window + stone / count * Math.PI * 2 : (stone + (course & 1) * 0.5 + mason.lay.range(-0.06, 0.06)) / count * Math.PI * 2
       const gap   = Math.abs(Math.atan2(Math.sin(angle - door), Math.cos(angle - door)))
 
-      if (course < TOWER.doorway && gap < TOWER.door)
+      if (course < TOWER.doorway && gap < TOWER.door || lit && stone === 0)
         continue
 
       setStone(mason, { at: [ tower.x + Math.cos(angle) * radius, tower.z + Math.sin(angle) * radius ], base: tower.foot + course * COURSE, half: Math.PI * 2 * radius / count * mason.lay.range(0.6, 0.66), turn: along(angle), depth: DEPTH })
@@ -102,11 +153,42 @@ export function raiseTower (mason: Mason, pier: Pier, tower: Tower): void {
   }
 }
 
-/** The dark inside the tower, so none of the light shows between its stones, and in the doorway. */
+/**
+ * The dark behind the tower's stones, so none of the light shows between
+ * them: a tube just outside the well the stair winds up (`features/hearth/tower.ts`),
+ * left open at the doorway and at the window, with a lid under the lantern.
+ */
 function core (tower: Tower): THREE.BufferGeometry {
-  const high = tower.top - tower.foot + 0.1
+  const openings = openingsOf(tower)
+  const cuts     = cutRound(openings)
+  const high     = TOWER.courses * COURSE
+  const bands    = [ -0.15, ...openings.flatMap(({ foot, head }) => [ foot, head ]), high ].sort((a, b) => a - b)
+  const corners  = [] as number[]
+  const at       = (angle: number, up: number): [number, number, number] => {
+    const radius = THREE.MathUtils.lerp(WELL.foot, WELL.top, Math.max(0, up) / high) + WELL.dark
 
-  return dyed(new THREE.CylinderGeometry(TOWER.top - 0.3, TOWER.foot - 0.3, high, 10).translate(tower.x, tower.foot + high / 2 - 0.15, tower.z), DARK)
+    return [ tower.x + Math.cos(angle) * radius, tower.foot + up, tower.z + Math.sin(angle) * radius ]
+  }
+
+  for (let cut = 0; cut + 1 < cuts.length; cut += 1) {
+    const [ from, to ] = [ cuts[cut]!, cuts[cut + 1]! ]
+
+    for (let band = 0; band + 1 < bands.length; band += 1) {
+      const [ foot, head ] = [ bands[band]!, bands[band + 1]! ]
+
+      if (!isOpen(openings, from, to, foot, head))
+        corners.push(...at(to, foot), ...at(from, foot), ...at(from, head), ...at(to, foot), ...at(from, head), ...at(to, head))
+    }
+
+    corners.push(tower.x, tower.foot + high, tower.z, ...at(to, high), ...at(from, high))
+  }
+
+  const tube = new THREE.BufferGeometry()
+
+  tube.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3))
+  tube.computeVertexNormals()
+
+  return dyed(tube, DARK)
 }
 
 /** The lantern: a plinth, eight panes of glass and the bars between them, a roof of eight, and a ball on it to let the lamp's smoke out. */
@@ -157,6 +239,6 @@ export function createTowerGear (tower: Tower): THREE.BufferGeometry[] {
   return [ core(tower), ...lantern(tower), ...rail(tower) ]
 }
 
-// perf: trivial — some 90 stones into the pier's mesh, and some 300
-// triangles of ironwork and glass into its gear: no draw call of its own.
+// perf: trivial — some 90 stones into the pier's mesh, and some 350
+// triangles of ironwork, glass and the dark within into its gear: no draw call of its own.
 // Built once; nothing per frame.

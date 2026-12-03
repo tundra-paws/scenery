@@ -144,7 +144,7 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
   raiseWalls(mason, pier, under)
   pave(mason, pier, ground)
   wedge(mason, pier, ground)
-  raiseTower(mason, pier, tower)
+  raiseTower(mason, tower)
 
   // The yair last, by its own hand, so no stone of the pier is laid otherwise for it.
   mason.lay = yairLay

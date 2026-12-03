@@ -71,6 +71,19 @@ export const CREELS = [
 export const TOWER = { back: 1.38, courses: 8, foot: 1.12, top: 0.94, door: 0.44, doorway: 4 } as const
 
 /**
+ * Inside the tower: the well the stair winds up, as its radius at the foot
+ * and at the top (within the stones' inner faces), and how far outside
+ * that the dark behind the stones stands. The window looks out to sea,
+ * opposite the door: from this course up to this one, a stone wide, which
+ * is this much of the round each side of its middle.
+ */
+export const WELL   = { foot: 0.6, top: 0.47, dark: 0.07 } as const
+export const WINDOW = { from: 5, to: 7, half: 0.27 } as const
+
+/** The stair: so many steps round a newel this thick, each this much of the round, the first this far round from the door, the way the tower's own angles run. */
+export const STAIR = { steps: 12, turn: 0.62, from: 1, newel: 0.07, slab: 0.34 } as const
+
+/**
  * The lantern on the tower: a glazed room of eight sides this far from its
  * middle to a corner and this tall, on a plinth this tall, under a roof
  * this tall that oversails it to this far out; and the rail round the

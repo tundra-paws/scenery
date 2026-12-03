@@ -6,15 +6,18 @@ import { createFirelitMaterial, fireLevel } from '../../shared/hearth.ts'
 import type { Burning } from '../../shared/hearth.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { STEP } from '../../world.ts'
+import { placeTower } from '../pier/tower.ts'
 import type { Feature, World } from '../../world.ts'
 import { createRoom } from './house.ts'
 import { createKilnFire } from './kiln.ts'
 import { createMillRoom } from './mill.ts'
+import { createTowerStair } from './tower.ts'
 
 /**
  * The fires, and what they light: the room inside the house, with its
- * hearth and what somebody lives among, the fire in the kiln's mouth, and
- * the room inside the mill, its stones turning under a lamp.
+ * hearth and what somebody lives among, the fire in the kiln's mouth, the
+ * room inside the mill, its stones turning under a lamp, and the stair
+ * that winds up inside the light's tower.
  *
  * The house was a shell and its door a dark sheet. Now the door stands
  * open, the window is a hole in the wall, and through both is a room: the
@@ -57,11 +60,13 @@ export function createHearthFeature (world: World): Feature {
         return ground.heightAt(x, z) - mill.floor
       }, quality.tier === 'mobile', stood)
 
-      const insides = mergeGeometries([ room, kiln, grist ])
+      const stair   = createTowerStair(placeTower(world.pier), quality.tier === 'mobile')
+      const insides = mergeGeometries([ room, kiln, grist, stair ])
 
       room.dispose()
       kiln.dispose()
       grist.dispose()
+      stair.dispose()
       insides.computeBoundingBox()
       insides.computeBoundingSphere()
 
@@ -95,4 +100,4 @@ export function createHearthFeature (world: World): Feature {
 }
 
 // perf: cheap — one unlit draw call, no shadow pass, not in the sea's
-// mirror: 2.7k triangles on desktop, 1.4k on a phone. A step sets two numbers.
+// mirror: 3k triangles on desktop, 1.6k on a phone. A step sets two numbers.
