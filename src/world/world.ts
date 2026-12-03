@@ -30,6 +30,8 @@ import { createPeats } from './shared/peats.ts'
 import type { Peats } from './shared/peats.ts'
 import { createPier } from './shared/pier.ts'
 import type { Pier } from './shared/pier.ts'
+import { createSeabirds } from './shared/seabirds.ts'
+import type { Seabirds } from './shared/seabirds.ts'
 import { createShelter } from './shared/shelter.ts'
 import type { Shelter } from './shared/shelter.ts'
 import { createSkerry } from './shared/skerry.ts'
@@ -99,6 +101,7 @@ export type Feature = AppModule<WorldState>
  * the sea's own clock: the tide, which everything at the water's edge keeps.
  * And for what the house burns: the peat banks on the moss and the stack.
  * And for the fishing the tide does: the yair across the burn's mouth.
+ * And for what the sea sends: the scarfs on the skerry and the eiders.
  */
 export interface World {
   seed:    number
@@ -159,6 +162,9 @@ export interface World {
   /** The reef off the east shore, the mark on it and the seals hauled out there. */
   skerry: Skerry
 
+  /** The scarfs that dry their wings on the skerry, and the eiders rafted on the bay. */
+  seabirds: Seabirds
+
   /** What stands in the sea and what floats on it, for the sea to break round. Filled in as the features are built. */
   wash: Wash
 
@@ -183,6 +189,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const moor    = createMoor(ground, seed)
   const yard    = createYard(ground, path, shelter)
   const wood    = createWood({ ground, summit, path, shelter }, seed)
+  const skerry  = createSkerry(ground, seed, quality.tier)
 
   return {
     seed,
@@ -190,27 +197,28 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     ground,
     summit,
     path,
-    grid:    createHeightGrid(ground, GRID_SEGMENTS[quality.tier]),
+    grid:     createHeightGrid(ground, GRID_SEGMENTS[quality.tier]),
     wind,
-    clouds:  createCloudShadow(wind),
-    weather: createWeather(wind),
-    tide:    createTide(ground.waterLevel),
+    clouds:   createCloudShadow(wind),
+    weather:  createWeather(wind),
+    tide:     createTide(ground.waterLevel),
     beyond,
-    day:     createDaylight(createSkyline(beyond)),
+    day:      createDaylight(createSkyline(beyond)),
     shelter,
     burn,
-    mill:    createMill(ground, path, burn, infield),
+    mill:     createMill(ground, path, burn, infield),
     yard,
-    peats:   createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
-    pier:    createPier(ground, path, wind),
-    yair:    createYair(ground, burn),
+    peats:    createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
+    pier:     createPier(ground, path, wind),
+    yair:     createYair(ground, burn),
     infield,
-    washing: createWashing(ground),
+    washing:  createWashing(ground),
     wood,
     moor,
-    bracken: createBracken(ground, seed, { moor, path, infield, burn }),
-    skerry:  createSkerry(ground, seed, quality.tier),
-    wash:    createWash(),
-    clutter: createClutter(),
+    bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
+    skerry,
+    seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
+    wash:     createWash(),
+    clutter:  createClutter(),
   }
 }

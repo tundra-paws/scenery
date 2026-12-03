@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { elevationAt } from '../../shared/daylight.ts'
 import type { Ground } from '../../shared/ground.ts'
 import type { Glide, Gulls } from '../../shared/gulls.ts'
+import { bird, limb, lump } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Yair } from '../../shared/yair.ts'
 import { LUMPS, MANTLE, WHITE, poseGull } from '../pier/gulls.ts'
@@ -46,8 +47,6 @@ const DOWN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0),
 
 /** Module-scope scratch, so a step allocates nothing. */
 const glide: Glide = { x: 0, y: 0, z: 0, yaw: 0, bank: 0, pitch: 0, spread: 0 }
-const bird         = new THREE.Matrix4()
-const part         = new THREE.Matrix4()
 const turn         = new THREE.Euler(0, 0, 0, 'YXZ')
 const spin         = new THREE.Quaternion()
 const tilt         = new THREE.Quaternion()
@@ -63,21 +62,6 @@ export function wadeTo (falls: Float32Array, level: number): number {
       return index === 0 ? 0 : (index - 1 + (level - WADES - falls[index - 1]!) / Math.max(falls[index]! - falls[index - 1]!, 1e-6)) / (falls.length - 1)
 
   return 1
-}
-
-/** One lump of a bird, placed and turned in the bird's own frame (x ahead, y up, z to its right) and carried to where the bird is. */
-function lump (mesh: THREE.InstancedMesh, index: number, at: readonly [number, number, number], turned: THREE.Quaternion, scale: readonly [number, number, number]): void {
-  part.compose(place.set(...at), turned, size.set(...scale))
-  mesh.setMatrixAt(index, part.premultiply(bird))
-}
-
-/** A lump from one place to another in the bird's own upright plane (ahead, up), blunt where it begins: a length of neck. */
-function limb (mesh: THREE.InstancedMesh, index: number, from: readonly [number, number], to: readonly [number, number], thick: number): void {
-  way.set(to[0] - from[0], to[1] - from[1], 0)
-
-  const half = way.length() / 2
-
-  lump(mesh, index, [ from[0] + way.x * 0.45, from[1] + way.y * 0.45, 0 ], tilt.setFromUnitVectors(point, way.normalize()), [ thick, thick, half * 1.15 ])
 }
 
 /**

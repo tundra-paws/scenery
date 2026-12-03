@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { elevationAt } from '../../shared/daylight.ts'
 import type { Bird, Flock, Glide, Perch } from '../../shared/gulls.ts'
 import { commitInstances } from '../../shared/instances.ts'
-import { createLumpGeometry } from '../../shared/lump.ts'
+import { bird, createLumpGeometry, lump } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Pier } from '../../shared/pier.ts'
 import { POST, POSTS } from './plan.ts'
@@ -39,8 +39,6 @@ const FORE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0),
 
 /** Module-scope scratch, so a step allocates nothing. */
 const glide: Glide = { x: 0, y: 0, z: 0, yaw: 0, bank: 0, pitch: 0, spread: 0 }
-const bird         = new THREE.Matrix4()
-const part         = new THREE.Matrix4()
 const turn         = new THREE.Euler(0, 0, 0, 'YXZ')
 const spin         = new THREE.Quaternion()
 const place        = new THREE.Vector3()
@@ -64,6 +62,31 @@ export interface Flight {
   fly (time: number): void
 }
 
+/** Several lots of guests as one, each drawn after the one before it. */
+export function together (...lots: readonly Guests[]): Guests {
+  return {
+    lumps: lots.reduce((sum, lot) => sum + lot.lumps, 0),
+
+    colour (mesh, first) {
+      let from = first
+
+      for (const lot of lots) {
+        lot.colour(mesh, from)
+        from += lot.lumps
+      }
+    },
+
+    place (mesh, first, time) {
+      let from = first
+
+      for (const lot of lots) {
+        lot.place(mesh, from, time)
+        from += lot.lumps
+      }
+    },
+  }
+}
+
 /**
  * Where a gull can stand, best first: the post on the pier's head, then
  * turn about the net poles and the other posts, so the two that never fly
@@ -78,12 +101,6 @@ export function findPerches (pier: Pier): Perch[] {
   const poles = pier.poles.map(({ x, z, top }): Perch => [ x, top, z ])
 
   return [ posts.at(-1)!, poles[1]!, poles.at(-1)!, posts[0]!, poles[0]!, posts[1]!, ...poles.slice(2, -1) ]
-}
-
-/** One lump of a gull, placed and turned in the bird's own frame (x ahead, y up, z to its right) and carried to where the bird is. */
-function lump (mesh: THREE.InstancedMesh, index: number, at: readonly [number, number, number], turned: THREE.Quaternion, scale: readonly [number, number, number]): void {
-  part.compose(place.set(...at), turned, size.set(...scale))
-  mesh.setMatrixAt(index, part.premultiply(bird))
 }
 
 /** Put one gull where it is: body, head, and the two wings, spread or folded. Its four lumps are the mesh's `index`th four. */

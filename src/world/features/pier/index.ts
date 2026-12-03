@@ -14,13 +14,14 @@ import { createYairGulls } from '../../shared/yair-gulls.ts'
 import { createBeacon } from './beacon.ts'
 import type { Beacon } from './beacon.ts'
 import { BARKED, createGear } from './gear.ts'
-import { createFlight, findPerches } from './gulls.ts'
+import { createFlight, findPerches, together } from './gulls.ts'
 import type { Flight } from './gulls.ts'
 import { createNets } from './nets.ts'
 import type { Nets } from './nets.ts'
 import { WALL } from './plan.ts'
 import { layStones } from './stones.ts'
 import { createTender } from './tender.ts'
+import { createSeabirdGuests } from '../skerry/birds.ts'
 import { createBirds } from '../yair/birds.ts'
 import { yairGear } from '../yair/gear.ts'
 import { placeTower } from './tower.ts'
@@ -42,7 +43,8 @@ import type { Tender } from './tender.ts'
  * in the world's own frame; only the nets, the small boat and the gulls move.
  * The yair's wall and its stakes (`features/yair`) are this stone and this
  * timber, and are laid into these two meshes, and the birds that wait on it
- * are drawn with these gulls: one draw where one will do.
+ * are drawn with these gulls, and so are the scarfs on the skerry and the
+ * eiders on the bay (`features/skerry/birds.ts`): one draw where one will do.
  */
 export function createPierFeature (world: World): Feature {
   let stones: THREE.InstancedMesh | null = null
@@ -103,7 +105,10 @@ export function createPierFeature (world: World): Feature {
       const feathers = createLitMaterial(world, { name: 'pier-gulls' })
 
       feathers.sheds()
-      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), () => world.tide.level.value))
+
+      const level = (): number => world.tide.level.value
+
+      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level)))
 
       if (phone)
         keepOutOfMirror(gulls.mesh)

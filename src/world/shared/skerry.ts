@@ -37,6 +37,13 @@ const DOZE = 2.5
 /** How level a rock's face must be for a seal to lie on it, as the upward part of the way it looks. */
 const LEVEL = 0.8
 
+/**
+ * Where a bird may stand: how far apart the places are looked for, how high
+ * over high water the lowest is, and how far each keeps from another, from
+ * the mark and from a seal's middle.
+ */
+const PERCH = { every: 0.3, over: 0.55, apart: 1.6, mark: 1.1, seal: 1.7 } as const
+
 /** How long a seal looks round, and how long it holds itself up at both ends, in seconds. */
 const LOOK   = 7
 const BANANA = 5
@@ -145,6 +152,9 @@ export interface Skerry extends Waypoint {
   /** The top of its highest rock, where the mark stands. */
   mark:  Waypoint & { y: number }
   seals: readonly Seal[]
+
+  /** Where a bird can stand, highest first: places on the rock clear of the mark, of every seal and of each other. */
+  roosts: readonly (Waypoint & { y: number })[]
 
   /** How far a place is from the edge of the nearest rock: negative over one. */
   distanceTo (x: number, z: number): number
@@ -351,12 +361,35 @@ function haulOut (cuts: readonly Cut[], seed: number, count: number): Seal[] {
   return seals
 }
 
-/** The top of a rock: a lumpy stone's highest point is seldom over its middle, so it is looked for. */
-function topOf (rock: Rock, height: (x: number, z: number) => number | null): Waypoint & { y: number } {
+/** Where birds can stand on the reef: the highest places on it first, each clear of the mark, of every seal and of the ones before it. */
+function findRoosts (height: (x: number, z: number) => number | null, level: number, mark: Waypoint, seals: readonly Seal[]): (Waypoint & { y: number })[] {
+  const places = [] as (Waypoint & { y: number })[]
+
+  for (let along = -REEF.half - 1; along <= REEF.half + 1; along += PERCH.every)
+    for (let out = -3.6; out <= 3.6; out += PERCH.every) {
+      const at = reefToWorld(along, out)
+      const y  = height(at.x, at.z)
+
+      if (y !== null && y > level + PERCH.over)
+        places.push({ ...at, y })
+    }
+
+  const far    = (a: Waypoint, b: Waypoint): number => Math.hypot(a.x - b.x, a.z - b.z)
+  const roosts = [] as (Waypoint & { y: number })[]
+
+  for (const place of places.sort((a, b) => b.y - a.y))
+    if (far(place, mark) >= PERCH.mark && seals.every(seal => far(place, seal) >= PERCH.seal) && roosts.every(roost => far(place, roost) >= PERCH.apart))
+      roosts.push(place)
+
+  return roosts
+}
+
+/** The top of a rock: a lumpy stone's highest point is seldom over its middle, so it is looked for, as far as `reach` from it. */
+function topOf (rock: Rock, height: (x: number, z: number) => number | null, reach = 1.5): Waypoint & { y: number } {
   const top = { x: rock.x, z: rock.z, y: height(rock.x, rock.z) ?? rock.top }
 
-  for (let dx = -1.5; dx <= 1.5; dx += 0.25)
-    for (let dz = -1.5; dz <= 1.5; dz += 0.25) {
+  for (let dx = -reach; dx <= reach; dx += 0.25)
+    for (let dz = -reach; dz <= reach; dz += 0.25) {
       const y = height(rock.x + dx, rock.z + dz)
 
       if (y !== null && y > top.y) {
@@ -391,6 +424,7 @@ export function createSkerry (ground: Ground, seed: number, tier: QualityTier): 
     rocks,
     mark:     summit,
     seals,
+    roosts:   findRoosts(height, ground.waterLevel, summit, seals),
     heightAt: height,
 
     distanceTo (x, z) {
