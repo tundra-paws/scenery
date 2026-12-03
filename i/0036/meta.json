@@ -1,0 +1,48 @@
+{
+  "id": 36,
+  "dir": "i/0036/",
+  "date": "2026-12-03",
+  "sha": "eed8593fc9f423aa8e140281283b4f13140fd022",
+  "title": "The noost and the böd",
+  "summary": "On the west beach, left of the light's tower, a two-storey böd for the gear stands into the bank under a tarred roof, and beside it an old boat lies roped down in a noost, a slip below it.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-03-the-noost-and-the-bod.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 125,
+      "triangles": 618182,
+      "live": {
+        "buffers": 644,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 145
+      }
+    },
+    "mobile": {
+      "draws": 86,
+      "triangles": 247921,
+      "live": {
+        "buffers": 422,
+        "textures": 10,
+        "programs": 34,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 85
+      }
+    }
+  },
+  "bytes": {
+    "new": 459482,
+    "site": 10820929
+  },
+  "three": "0.184.0",
+  "distHash": "a753dc08546af402c7b0f9915dd911a1c52d9e00c7060f3daafcc4d45a8ef012",
+  "withdrawn": false
+}
