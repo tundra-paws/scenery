@@ -5,14 +5,15 @@ this short: a plan nobody can read in a minute is not a plan.
 
 ## Next
 
-Each item is one day: a whole chapter, built complete (both tiers, a postcard, the tour).
-The first does not show in `hero` by itself: pair it with something that does.
+Each item is one day: a whole chapter, built complete (both tiers, a postcard, the tour)
+and plain in `hero`, which has little room left: its water is a strip along the bottom,
+the boat across half of it at second ten.
 
-1. **The other insides.** The mill and the light's tower are still shells: the stones, the
-   hopper and a sack in the mill, its door open; a stair in the tower; and a rig that knows
-   a wall from a door. `Interior` in `shared/hearth.ts` is how: unlit, its light its own.
-2. **What the sea sends.** Scarfs on the skerry, wings out to dry (foreground right in
-   `hero`); eiders on the bay; a catch in the small boat and the rack filling by the hour.
+1. **The noost.** An older boat hauled up over the tide in a hollow its own shape, by the
+   pier's root (left foreground in `hero`), a bothy for the gear beside it; with it the
+   catch in the small boat, and the rack filling by the hour.
+2. **The sea's birds, flying.** Scarfs in a string low over the water to the skerry and
+   back (clear of the boat's round), eiders that dive, terns over the stacks.
 
 Leftovers, for a day that has room. The night's: the window's light on the grass, a
 meteor, the aurora's light on the far snow. The sky's: a pillar over a setting sun
@@ -20,17 +21,17 @@ meteor, the aurora's light on the far snow. The sky's: a pillar over a setting s
 moss's: a lit side for the banks, water standing in the floors, a peat in the creel. The
 strand's: worm casts and shells, waders that rise and wheel, sand that reads as sand
 in `hero` (dulling `SAND_FILM` and `STAINED` did nothing: it is the haze toward the
-sun). The boat's: a wake that outlasts her way.
+sun). The boat's: a wake that outlasts her way. The insides': a stair that is climbed, a
+lamp lit at dusk and not all day, a shoe that shakes, rain kept off the floors.
 
 ## Known problems
 
 - **The ring is the sky's** (`shared/halo.ts`): one function of the angle from the sun,
   or the moon. Tuned on `hero` at second ten (a test). It lights nothing.
-- **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`): two strips,
-  each corner at the near edge of the rain its line of sight meets. Two showers are
-  typed in for it (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in
-  `seaward` and `ridge` at second ten, the whole of it over the cairn from `east` and
-  `skerry` on the first morning (`--t 239`); tests hold both. `MOST_SHOWERS` is 8.
+- **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`), in the rain
+  of two typed showers (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in
+  `seaward` and `ridge` at second ten, all of it over the cairn from `east` and
+  `skerry` at `--t 239` (tests). `MOST_SHOWERS` is 8.
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks on the shoulder, every face looking at its camera (a test), in shadow at
@@ -41,47 +42,44 @@ sun). The boat's: a wake that outlasts her way.
   water at second ten (`LOW_AT`), twice in `DAY`. Everything was placed against high
   water; the sea only falls from it. `RANGE` is what the boat's berth allows (a test).
 - **The strand is the bottom lifted, in two typed bays** (`BAYS` in `shared/strand.ts`,
-  asked by `ground.heightAt`): under high water only, so the shoreline never moved. Its
-  breadth is a depth of the old bottom (`deep`); its lip is a hand over low water (`LIP`).
-  The east bay stops short of the boat's swing (two tests, 0.1 to spare); the pier's head
-  and the skerry keep their water. The boulders are still placed by the old bottom
-  (`ground.bare`): a scatter's `accept` that reads the sea bed moves every stone after.
-- **Wet sand** (`terrain/wet.ts`): drained by height over the sea (`DRAINS`), its sheen
-  thin (`SAND_FILM`), its sheets long along `ALONG`, typed for this bay. Toward the sun
-  it is as pale as the sea: what says sand in `hero` is the birds and the runnels.
+  asked by `ground.heightAt`): under high water only, so the shoreline never moved. The
+  east bay stops short of the boat's swing (two tests, 0.1 to spare). The boulders are
+  still placed by the old bottom (`ground.bare`).
+- **Wet sand** (`terrain/wet.ts`): drained by height over the sea (`DRAINS`), typed for
+  this bay. Toward the sun it is as pale as the sea: what says sand in `hero` is the
+  birds and the runnels.
 - **The yair is typed in** (`SITE`, `FENCE` in `shared/yair.ts`) across the burn's mouth;
-  its arms end where the beach meets its crest, which is found. In `hero` it is small
-  (lower left, 1.5%): that shore lies edge-on to the frame. Its stones and stakes are in
-  the pier's meshes, its birds in the pier's gulls' (`Guests`); a phone's net is still. The pool is a rule in the land's shader
-  (`heldByTheYair`): no water is held back. The heron keeps one line (`wade`); the
-  gulls' rounds are typed over the pool (`yair-gulls.ts`), off every camera (a test).
-- **The waders keep to lines** (`shared/waders.ts`) down the strand; the sea's edge is
-  asked of a smoothed, tilted copy of the land (`fallAlong`) so no bird leaps a runnel.
-  They never fly. No line crosses the yair (`OFF_WALL`); their stream (`waders:c`) was
-  picked by the tests. `strand` and `yair` (the views) are typed south and west of the
-  gulls' rounds off the pier: a low view's legs hop eleven units up, and more.
+  its arms end where the beach meets its crest, which is found. Small in `hero` (lower
+  left): that shore lies edge-on to it. Its stones and stakes are in the pier's meshes,
+  its birds in the pier's gulls' (`Guests`); a phone's net is still. The pool is a rule
+  in the land's shader (`heldByTheYair`). The heron keeps one line (`wade`); the gulls'
+  rounds are typed over the pool (`yair-gulls.ts`), off every camera (a test).
+- **The waders keep to lines** (`shared/waders.ts`) down the strand, the sea's edge asked
+  of a smoothed, tilted copy of the land (`fallAlong`). They never fly. No line crosses
+  the yair (`OFF_WALL`); their stream (`waders:c`) was picked by the tests. `strand` and
+  `yair` are typed south and west of the gulls' rounds off the pier.
 - **The foreshore is three rules** (`shared/shore.ts`): weed on every `stone()` below high
   water; on the land's rock, in clumps on its sand, and a line cast up (`terrain/land.ts`);
-  tangle under low water (`water/shader.ts`). The strand's wet (`terrain/wet.ts`) is laid
-  over the rain's.
-- What stands in the sea tells it for high water and for low (`wash.stand`). The pier is
-  laid to low water (`TIDAL`). The views' heights and the tour's are still over high
-  water. A visitor's floor is the tide's (`RigEnv.sea`). The far lands' shores, the
-  seals, the gulls and the nets keep no tide.
+  tangle under low water (`water/shader.ts`).
+- What stands in the sea tells it for high water and for low (`wash.stand`). The views'
+  heights and the tour's are over high water; a visitor's floor is the tide's
+  (`RigEnv.sea`). The far shores, the seals, the gulls and the nets keep no tide.
 
 - **The wood is typed in to fit `hero`** (`HEART`, `REACH` in `shared/wood.ts`): right of the
   house, clear of the cairn's hill. Which trees stand is a rule.
 - **The infield is typed in to fit `hero`** (`FIELD`, `HEAD`, `FOLD` in `shared/infield.ts`).
   Tests keep its walls off the path, the house, every tree and every low camera.
-- Walls are solid only to the eye: a visitor walks through every one, and every tree.
+- **What is solid is a list** (`world/solids.ts`, `shared/solid.ts`): the house, the mill,
+  the tower, the dykes, the kiln, the stacks, the cairn and the trunks hold a walker (not
+  one who flies over them); the two floors and the pier's deck are stood on. Not solid:
+  boulders, the pier's sides, the yair, the skerry, stumps. The stair is not climbed.
 - **The afternoon's legs are as short as they go** (`skerry`'s turns 33 degrees a second of
   the 35 allowed). A stop after `ridge` takes time of its own: add it to `DAY` and run
-  the tests (`yair`'s eleven seconds needed nothing else; `peats`' needed `TURNED`
-  nudged). One before `ridge` moves the morning: retune `NIGHT` and `TURNED`.
+  the tests (`grist`'s 19.5 s wanted `TURNED` a tenth of a degree on, to keep sunrise's
+  second and the starlings off the brae). One before `ridge` moves the morning.
 - Nothing knows a tree is there but the boulders. The crowns are lit as if half turned
   to the sky (`SKYWARD` in `wood/timber.ts`), and throw no dappled shade.
 
-- The land's slope is read from `world.grid`, coarser on the smaller tiers.
 - `diff` and setup's reference build trust the local `origin/main`: fetch it first.
 - The tour's flown legs keep five units over the ground but do not know what stands on it:
   look at the legs into and out of a new view. A leg that turns too fast fails a test
@@ -91,44 +89,42 @@ sun). The boat's: a wake that outlasts her way.
 - The shelter's site (`shared/shelter.ts`) and its postcard are typed in; how it sits is read
   from the land. The lamp casts no shadow.
 - **The room is the house's** (`features/hearth`; `ROOM_*` in `shared/shelter.ts`): one
-  unlit mesh with the kiln's fire, its light worked out a corner (`Interior`). No shadow
-  inside; the fire lights nothing past the door. The land is left out under the floor
-  (`openTheFloor`). Rain and leaves fall through the roof. `hearth`'s legs are slow.
+  unlit mesh for every inside, its light worked out a corner (`Interior`). No shadow
+  inside; no fire lights anything past its door. The land is left out under the house's
+  floor (`openTheFloor`). Rain and leaves fall through roofs. `hearth`'s legs are slow.
 - **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`): the first
   comes at the camera at second ten (a test). They never land and keep no hours.
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
-  `boat/voyage.ts`): away 105 seconds of the afternoon, home at second 17.5. `hero`
-  shows only a pocket of water round her berth: at second ten she is in it, her stern
-  under the frame's edge, her wake and her sail's shadow outside it. Tests hold her off
-  the skerry, the pier, the bottom and the tour's camera.
-- Her wake is where she was the last nine seconds (`wash.trail`), gone when she stops.
-  The sail draws by `set` and `swing`; the yard is the sail's. Her gulls
-  (`boat/followers.ts`) are a mesh of their own, none at anchor.
+  `boat/voyage.ts`): away 105 seconds of the afternoon, home at second 17.5, in the one
+  pocket of water `hero` shows. Tests hold her off the skerry, the pier, the bottom and
+  the tour's camera. Her wake is the last nine seconds of her way (`wash.trail`); her
+  gulls (`boat/followers.ts`) are a mesh of their own, none at anchor.
 - **Cloth lets light through** (`letThrough` in `shared/lit.ts`): the sail and the washing,
   not the pennant or the nets. Tuned on `boat` at second ten.
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`), on the
   contour between the house and the field. The flock is told (`clutter`); a visitor is not.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`). Tests
-  hold it off the tour and every camera. A visitor walks through it.
-- The beach nets are opaque folds, moved on the CPU. The gulls keep off every camera.
+  hold it off the tour and every camera.
+- The beach nets are opaque folds, moved on the CPU.
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
   no boulder, pennant, smoke or waymark.
 - **The light's tower is the pier's** (`pier/tower.ts`): its stones are in the pier's
-  mesh, its lantern in the gear. The lamp is a second point light (`pier/beacon.ts`),
-  out by day; every lit material pays for it. Its road on the water is a column with
-  dashes, not a reflection. The lamps' hours are `shared/lamps.ts`.
+  mesh, its lantern in the gear; eleven courses now. Its stair, and a lantern on a hook
+  that burns all day, are in the hearth's mesh (`hearth/tower.ts`). The lamp is a second
+  point light (`pier/beacon.ts`), out by day; every lit material pays for it. Its road
+  on the water is a column with dashes. The lamps' hours are `shared/lamps.ts`.
 - **The aurora is drawn round the camera like the stars** (`features/aurora`): a curtain
   in the north, on the darkest of the night (`DARK`). It lights nothing.
 - The clouds' shadow and the sun's shadow map do not know each other. The clouds' is laid
   as if the light never stood under 24 degrees (`REACH`).
-- `HEAD_START` in `shared/wind.ts` was picked by looking at second ten of this layout of
-  clouds: the low sun stands clear in `hero`. Change the clouds, the wind or the sun's place
-  at second ten and pick it again, and the first shower's `OPENING` with it.
+- `HEAD_START` in `shared/wind.ts` was picked by looking at second ten: the low sun stands
+  clear of the clouds in `hero`. Change the clouds, the wind or the sun's place then and
+  pick it again, and the first shower's `OPENING` with it.
 
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
-  (399 s; the tide is half of it). `NIGHT` and `TURNED` (the slow part's seconds, and how far the sky turns in
-  them) hold the stops from `landing` to `ridge` at their hours, and `TEN` holds second ten's
+  (418 s; the tide is half of it). `NIGHT` and `TURNED` (the slow part's seconds and its
+  turn) hold the stops from `landing` to `ridge` at their hours, and `TEN` holds second ten's
   sun; `EDGE`, `SLOW`, `NOON` and `OPENING` follow. `ridge` is half a degree after sunrise.
 - Every thumbnail is taken at second ten: the gallery never shows the night. A second
   picture of an iteration is a framework day.
@@ -157,7 +153,10 @@ sun). The boat's: a wake that outlasts her way.
 
 - **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right, in
   the one patch of water `shelter`, `wood`, `infield`, `boat` and their legs leave free
-  (a test). Its rocks are not land: a visitor walks through them.
+  (a test). Its rocks are not land. The scarfs stand where `roosts` finds room on it,
+  every wing out at second ten (a test); they and the eiders (`shared/seabirds.ts`) are
+  drawn with the pier's gulls. The raft is typed (`RAFT`) inshore of the boat's way home:
+  in `hero` she and a rock hide it at second ten.
 
 - **The heather is a rule, not a map** (`shared/moor.ts`): above a fifth of the relief, off
   slopes over 0.3, in noise patches. The land's colour and the bushes read it.
@@ -180,8 +179,12 @@ sun). The boat's: a wake that outlasts her way.
   fit `hero`) and turns aside from the path and the landing's slip (`SHY`, `NEAR`). Its
   water lies on the land, which is not cut for it. The pool is a slow reach, not level.
 - **The mill is typed in to fit `hero`** (`ABOVE_POOL`, `MILL_RACE` in `shared/mill.ts`):
-  astride the burn on the one gentle shelf. The wheel turns at one pace; the door is shut
-  and nothing is inside. Tests hold its site.
+  astride the burn on the one gentle shelf. The wheel and the stone over it turn at one
+  pace (`aSpin`, in the insides' material). Its room is in the hearth's mesh
+  (`hearth/mill.ts`); the lamp burns all day, and the slit (`WINDOW`) is typed so `hero`
+  sees the lamp through it (a test). `grist` stands at its door, between `yard` and
+  `mill`: the brae there is steep and the view low, and at that second the tour's sway
+  carries it downhill: a stop added before it moves that (`tour.test.ts` will say).
 - **The harvest is a rule** (`CARRIED`, `STANDING` in `infield/rigs.ts`): of a plot of barley
   the first two rigs are stubble, the last stands, the rest are in stooks.
 - **The yard is typed in to fit `hero`** (`KILN`, `STACKS` in `shared/yard.ts`): four
@@ -202,18 +205,17 @@ sun). The boat's: a wake that outlasts her way.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 79.1%, mobile 78.7%; a phone's draws 86 of 100, and nothing left
-  there to merge cheaply: a day's cost on a phone must be paid for. Its boulders are
-  20 facets now. The sea gives the
-  clouds back from a 20-facet copy (`showOnlyInMirror`) on all but the largest tier; the
-  next room on desktop is the land, drawn three times. What is lit only at night is not
-  drawn by day. Crowns are 36 facets on desktop (20 on a phone); walls' stones 20. On a
-  phone no building's stones or dyke's cope throw a shadow, and none is in the mirror.
+- Triangles: desktop 79.5%, mobile 79.3%; draws 125 of 160 and 86 of 100: nothing
+  left to merge cheaply on a phone, so a day's cost there must be paid for (the insides
+  are one mesh, the sea's birds the gulls'). Programs 34 of 40. The sea gives the
+  clouds back from a 20-facet copy (`showOnlyInMirror`); the next room on desktop is the
+  land, drawn three times. What is lit only at night is not drawn by day. On a phone no
+  building's stones or dyke's cope throw a shadow, and none is in the mirror.
 
 ## Ideas
 
 Parts for a chapter, never a day by themselves.
 
 - A second colour of dawn: morning and evening are the same sky, by the sun's height.
-- Whitecaps far out under a gust. Terns over the stacks. Fronds of tangle that sway.
+- Whitecaps far out under a gust. Fronds of tangle that sway.
 - The last rig cut, a scythe on the dyke, a kailyard. Ripples where a seal dives.

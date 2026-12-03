@@ -26,14 +26,15 @@ seen on it, only what they left: stones stacked on the summit, later a path, a s
 A stranger should know it as "the island with the cairn"; under it now is a house, its
 door open on the fire, a boat at anchor or under sail, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
-head with a lantern somebody lights at sunset: a small boat in its lee, aground when the
-tide is out, creels, nets drying on poles, fish on a rack. The bay shelves:
+head, a stair in it up to a lantern somebody lights at sunset: a small boat in its lee, aground
+when the tide is out, creels, nets drying on poles, fish on a rack. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
-fold it goes under a mill no bigger than a byre, and turns the wheel under its floor. The
+fold it goes under a mill no bigger than a byre, and turns the wheel under its floor and
+the stone over it, its door open. The
 barley is mostly cut: its stacks stand roped before the door, one still building, and
 a kiln smokes on the shelf by the fold. On the moss on the shoulder the peat is cut in
 banks: the day's peats drying on top, last week's in rickles, the spade left standing,
@@ -46,8 +47,8 @@ its gate left open; a fold across the path; and the head-dyke that keeps both fr
 running down into the sea. Its sheep are on the hill; four are penned in the fold. The starlings come in
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
 Higher, wild geese go over, bound south. Off
-the east shore a skerry the tide never covers has a small mark on it, and seals on its slabs,
-never nearer than that. It lies off a mountain coast in the haze to the north-west, which
+the east shore a skerry the tide never covers has a small mark on it, seals on its slabs,
+never nearer than that, and scarfs drying their wings; eiders raft under it. It lies off a mountain coast in the haze to the north-west, which
 the sun goes down behind.
 
 **Mood and light.** One day at the summer's end in the north, turning once in the time the tour takes, so
@@ -81,11 +82,11 @@ The hill above the head-dyke wears one colour the meadow does not: `heather`, a 
 in bloom on the moor and only there; and under it, on the lower hill, the
 dying bracken's rust (`bracken`), in beds between the grazing, never where heather grows. The flock's wool is its own: a dull cream white (`fleece`), a brown (`moorit`) for a few, and
 the near black of their faces and legs (`face`), which a black sheep is all over, and the
-starlings are too. And one dyed
+starlings and the scarfs are too. And one dyed
 thing, a worn red (`pennant`): cloth made only to be seen
 from the water, and never more than a scrap of it. A new colour needs a job none of these does.
-The sky's few roles (zenith, horizon, light, fill, ground) are blended over five hours
-(`HOURS`) by the sun's height. At night the light is the moon's cold blue-white, which the stars share.
+The sky's roles (zenith, horizon, light, fill, ground) are blended over five hours
+(`HOURS`) by the sun's height; at night the light is the moon's cold blue-white.
 
 **Motifs.**
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
@@ -96,9 +97,9 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   answers to it together.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, blankets
   and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
-  thrash, and it is thin: a low sun comes through it, warmer.
+  thrash, and it is thin: a low sun comes through it.
 - *What grows.* Grass, and birch. One wood, where the ground is low and gentle, thinning to
-  scrub at its edge; none on the cairn's hill. A tree is a pale
+  scrub at its edge. A tree is a pale
   trunk and a few faceted lumps of leaves, never a model of a tree.
 - *The high air.* Over the low clouds a thin mackerel sky, combed into streaks by a wind
   aloft that turns from the one below; it thins at night so the stars show between.
@@ -107,7 +108,7 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   another has just gone over. What they leave is one signal (`world.weather`): stone and
   turf dark and shining with the sky, puddles on the path, threads in the furrows, white
   run-off down the steep faces, the burn in spate, the sea pocked under them. Opposite a
-  low sun a bow stands in their rain, whole or a piece of one.
+  low sun a bow stands in their rain.
 - *The moor.* Above the worked ground the hill is heather, in patches, thickest on the
   tops: low faceted bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
@@ -115,21 +116,21 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
   the day, and is out as the visit opens. It bares the strand: damp bars, runnels that hold
-  the sky, the burn fanned out over it, weed on every stone below the mark, tangle beyond.
+  the sky, the burn fanned out over it, weed on every stone below the mark.
 - *The waders.* Small grey birds in parties at the tide's edge: down the sand after it,
   back before it, at roost at high water.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
-  island and the sky lie upside down in it, and the lamp at night. It breaks white round
+  island and the sky lie upside down in it. It breaks white round
   whatever stands in it, and wets the sand it runs back off.
 - *Distance.* What is far is seen through air: fainter, bluer, into the sky on that side.
 - *The flock.* Sheep, never people: grazing, looking round, walking a few strides;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
-  Their trods are worn into the turf, fainter than the path.
+  Their trods are worn into the turf.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. Into the walls at sunset, away at first light.
-- *The geese.* Overhead: a ragged chevron out of the north.
-- *The seals.* Pale lumps on dark rock; one shows its head in the water and is gone.
+- *The geese.* A ragged chevron out of the north.
+- *The seals.* Pale lumps on dark rock; one shows its head and is gone.
 - *The fishing.* Gear left, never anyone at it: a pier laid like a house wall, a light on
   its head, nets that stir, a boat to row out in; the yair, which fishes by itself, the
   catch in a basket on its wall.
@@ -137,8 +138,9 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
   half built with the sledge beside it: somebody is about, and is never seen.
-- *Inside.* A room is lit by its own fire and by the day at its door, never by the sun:
-  amber at the hearth, cooler by the door. What is in it is what somebody uses.
+- *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
+  the sun: amber within, cooler by the door. What is in it is what somebody uses. A wall
+  stops whoever walks; a door lets them in.
 - *The year.* Its back end, turning with the work: harvest, the birches gold from the
   outside in, their leaves down under them, the bracken gone to rust.
 - *The sward.* Grass by the blade near the visitor; far off, the land's grain.
@@ -149,8 +151,8 @@ The sky's few roles (zenith, horizon, light, fill, ground) are blended over five
 fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture as quiet
 as it found it. Not photoreal: its textures stop at grain.
 
-**The chapters ahead.** Each is one day's major update. The journal holds the ones done;
-the last was the yair. Next: the other insides.
+**The chapters ahead.** The journal holds the ones done;
+the last was the other insides. Next: the rest of what the sea sends.
 
 ## Where it starts
 
