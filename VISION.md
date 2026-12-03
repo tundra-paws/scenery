@@ -30,7 +30,8 @@ head, a stair in it up to a lantern somebody lights at sunset: a small boat in i
 when the tide is out, creels, nets drying on poles, fish on a rack. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
-ebb, a heron in it, gulls over it. A
+ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
+gear, its roof tarred boards, and an old boat in a noost dug into the bank. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
 fold it goes under a mill no bigger than a byre, and turns the wheel under its floor and
@@ -131,9 +132,8 @@ The sky's roles (zenith, horizon, light, fill, ground) are blended over five hou
   darkens where they bunch. Into the walls at sunset, away at first light.
 - *The geese.* A ragged chevron out of the north.
 - *The seals.* Pale lumps on dark rock; one shows its head and is gone.
-- *The fishing.* Gear left, never anyone at it: a pier laid like a house wall, a light on
-  its head, nets that stir, a boat to row out in; the yair, which fishes by itself, the
-  catch in a basket on its wall.
+- *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
+  stir, a boat to row out in; the yair, which fishes by itself; an old boat roped down.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
@@ -143,7 +143,6 @@ The sky's roles (zenith, horizon, light, fill, ground) are blended over five hou
   stops whoever walks; a door lets them in.
 - *The year.* Its back end, turning with the work: harvest, the birches gold from the
   outside in, their leaves down under them, the bracken gone to rust.
-- *The sward.* Grass by the blade near the visitor; far off, the land's grain.
 - *Facets for form, grain for surface.* Low-poly and flat-shaded, few colours; a texture on
   every surface: noise in the shader, never a photograph, grain and relief and no colour.
 
@@ -152,7 +151,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the other insides. Next: the rest of what the sea sends.
+the last was the noost. Next: what the sea sends, flying.
 
 ## Where it starts
 

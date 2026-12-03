@@ -9,20 +9,16 @@ Each item is one day: a whole chapter, built complete (both tiers, a postcard, t
 and plain in `hero`, which has little room left: its water is a strip along the bottom,
 the boat across half of it at second ten.
 
-1. **The noost.** An older boat hauled up over the tide in a hollow its own shape, by the
-   pier's root (left foreground in `hero`), a bothy for the gear beside it; with it the
-   catch in the small boat, and the rack filling by the hour.
-2. **The sea's birds, flying.** Scarfs in a string low over the water to the skerry and
+1. **The sea's birds, flying.** Scarfs in a string low over the water to the skerry and
    back (clear of the boat's round), eiders that dive, terns over the stacks.
+2. **The catch.** Fish in the small boat, the rack filling by the hour, a way and
+   stepping stones from the böd over the burn's mouth to the landing.
 
-Leftovers, for a day that has room. The night's: the window's light on the grass, a
-meteor, the aurora's light on the far snow. The sky's: a pillar over a setting sun
-(tried: it did not read behind the far land), a view of the bow's own, a moonbow. The
-moss's: a lit side for the banks, water standing in the floors, a peat in the creel. The
-strand's: worm casts and shells, waders that rise and wheel, sand that reads as sand
-in `hero` (dulling `SAND_FILM` and `STAINED` did nothing: it is the haze toward the
-sun). The boat's: a wake that outlasts her way. The insides': a stair that is climbed, a
-lamp lit at dusk and not all day, a shoe that shakes, rain kept off the floors.
+Leftovers, for a day that has room: the window's light on the grass, a meteor, a
+moonbow; water standing in the peat floors; worm casts, waders that rise and wheel, sand
+that reads as sand in `hero` (dulling `SAND_FILM` and `STAINED` did nothing: it is the
+haze toward the sun); a wake that outlasts her way; a stair that is climbed, a lamp lit
+at dusk and not all day, rain kept off the floors; a lamp in the böd.
 
 ## Known problems
 
@@ -73,17 +69,14 @@ lamp lit at dusk and not all day, a shoe that shakes, rain kept off the floors.
   the tower, the dykes, the kiln, the stacks, the cairn and the trunks hold a walker (not
   one who flies over them); the two floors and the pier's deck are stood on. Not solid:
   boulders, the pier's sides, the yair, the skerry, stumps. The stair is not climbed.
-- **The afternoon's legs are as short as they go** (`skerry`'s turns 33 degrees a second of
-  the 35 allowed). A stop after `ridge` takes time of its own: add it to `DAY` and run
-  the tests (`grist`'s 19.5 s wanted `TURNED` a tenth of a degree on, to keep sunrise's
-  second and the starlings off the brae). One before `ridge` moves the morning.
+- **The afternoon's legs are as short as they go** (`skerry`'s and `burn`'s turn 33
+  degrees a second of 35). A stop after `ridge` takes time of its own: add it to `DAY`
+  and run the tests. One before `ridge` moves the morning.
 - Nothing knows a tree is there but the boulders. The crowns are lit as if half turned
   to the sky (`SKYWARD` in `wood/timber.ts`), and throw no dappled shade.
 
-- `diff` and setup's reference build trust the local `origin/main`: fetch it first.
 - The tour's flown legs keep five units over the ground but do not know what stands on it:
-  look at the legs into and out of a new view. A leg that turns too fast fails a test
-  (35 degrees a second): give it time.
+  look at the legs into and out of a new view.
 - Two views do not follow the path: `landing` and `climb` are typed in at its foot and 68
   units up it. Reshape the land or move `LANDING_BEARING` (`shared/path.ts`) and move them.
 - The shelter's site (`shared/shelter.ts`) and its postcard are typed in; how it sits is read
@@ -101,6 +94,12 @@ lamp lit at dusk and not all day, a shoe that shakes, rain kept off the floors.
   gulls (`boat/followers.ts`) are a mesh of their own, none at anchor.
 - **Cloth lets light through** (`letThrough` in `shared/lit.ts`): the sail and the washing,
   not the pennant or the nets. Tuned on `boat` at second ten.
+- **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
+  `shared/noost.ts`) on the west beach, left of the tower, on a bank of 0.7. The böd's
+  floor is 0.9 over the land at its sea wall, its back dug in; its door stays shut, its
+  roof is tarred boards. The noost is the land left out (`openTheFloor`), a floor and a
+  lining of its own; the old boat is the hull at 0.72, greyed. All in the pier's two
+  meshes: no draw call. In `hero` the noost is under the bank.
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`), on the
   contour between the house and the field. The flock is told (`clutter`); a visitor is not.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
@@ -205,8 +204,9 @@ lamp lit at dusk and not all day, a shoe that shakes, rain kept off the floors.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 79.5%, mobile 79.3%; draws 125 of 160 and 86 of 100: nothing
-  left to merge cheaply on a phone, so a day's cost there must be paid for (the insides
+- Triangles: desktop 77.3%, mobile 82.6% (the böd's stones; the house's walls went to
+  20 facets on desktop to pay there); draws 125 of 160 and 86 of 100: a phone's next
+  day must pay first, nothing is left to merge cheaply there (the insides
   are one mesh, the sea's birds the gulls'). Programs 34 of 40. The sea gives the
   clouds back from a 20-facet copy (`showOnlyInMirror`); the next room on desktop is the
   land, drawn three times. What is lit only at night is not drawn by day. On a phone no
