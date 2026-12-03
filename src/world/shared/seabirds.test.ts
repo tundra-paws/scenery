@@ -29,7 +29,7 @@ describe('the birds the sea sends', () => {
     const phone = createSeabirds(createSkerry(ground, WORLD_SEED, 'mobile'), wind.direction, WORLD_SEED, 'mobile')
 
     expect(createSeabirds(skerry, wind.direction, WORLD_SEED, 'desktop')).toMatchObject({ scarfs: birds.scarfs, eiders: birds.eiders })
-    expect(birds.scarfs.length).toBe(5)
+    expect(birds.scarfs.length).toBe(7)
     expect(birds.eiders.length).toBe(7)
     expect(phone.scarfs.length).toBeGreaterThanOrEqual(3)
     expect(phone.scarfs.length).toBeLessThan(birds.scarfs.length)

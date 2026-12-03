@@ -14,7 +14,7 @@ const SCARF = 6
 const EIDER = 3
 
 /** How big each is against the measures below: larger than life, as the gulls and the heron are, to be seen at all. */
-const TALL = 1.22
+const TALL = 1.3
 const BIG  = 1.3
 
 /**
@@ -145,6 +145,6 @@ export function createSeabirdGuests (birds: Seabirds, wind: readonly [number, nu
   }
 }
 
-// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 400
-// on a desktop, 240 on a phone. A step is a dozen sines and six matrices a
+// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 500
+// on a desktop, 290 on a phone. A step is a dozen sines and six matrices a
 // scarf, one question to the swell and three matrices an eider.

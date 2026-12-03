@@ -12,7 +12,7 @@ import type { Opening, Tower } from '../pier/tower.ts'
 const THROUGH = 0.5
 
 /** The lantern left on its hook part way up, for whoever comes down in the dark: how far round from the door, and how high. */
-const LANTERN = { round: 2.85, up: 2.3 } as const
+const LANTERN = { round: 2.85, up: 3 } as const
 
 /** How high the well is, from the deck to the underside of the lantern's floor. */
 const HIGH = TOWER.courses * COURSE
@@ -43,7 +43,7 @@ function face (well: Interior, corners: readonly [Triple, Triple, Triple, Triple
 /**
  * The inside of the light's tower, in the world's frame: the well, a round
  * of the pier's stone narrowing as it rises, open at the doorway and at
- * the window; and the stair, a dozen wedges of stone wound once and a bit
+ * the window; and the stair, sixteen wedges of stone wound once and a half
  * round a newel, from the deck to under the lantern, where somebody goes
  * up at sunset with a light. Nobody is on it.
  *
@@ -121,5 +121,5 @@ export function createTowerStair (tower: Tower, phone: boolean): THREE.BufferGeo
   return well.build()
 }
 
-// perf: built once: some 250 triangles on desktop, 190 on a phone, in the
+// perf: built once: some 330 triangles on desktop, 250 on a phone, in the
 // hearth's one draw call.

@@ -5,7 +5,7 @@ import { createSeededRng, smoothstep } from 'threejs-scenes/primitives'
 import type { Skerry } from './skerry.ts'
 
 /** How many scarfs stand on the skerry, and how many eiders ride the bay. A phone gets the idea of them. */
-const SCARFS: Record<QualityTier, number> = { mobile: 3, desktop: 5, highEnd: 6 }
+const SCARFS: Record<QualityTier, number> = { mobile: 4, desktop: 7, highEnd: 7 }
 const EIDERS: Record<QualityTier, number> = { mobile: 4, desktop: 7, highEnd: 9 }
 
 /**

@@ -64,11 +64,12 @@ export const CREELS = [
 
 /**
  * The light at the pier's head: a round tower of the pier's own stone, its
- * middle this far in from the head, so many courses tall, its outer line
+ * middle this far in from the head, so many courses tall (three more than
+ * it was first built, since it has a stair to carry them), its outer line
  * this far from its middle at the foot and at the top. Its door looks back
  * along the pier, this much of the round wide and this many courses high.
  */
-export const TOWER = { back: 1.38, courses: 8, foot: 1.12, top: 0.94, door: 0.44, doorway: 4 } as const
+export const TOWER = { back: 1.38, courses: 11, foot: 1.12, top: 0.92, door: 0.44, doorway: 4 } as const
 
 /**
  * Inside the tower: the well the stair winds up, as its radius at the foot
@@ -78,10 +79,10 @@ export const TOWER = { back: 1.38, courses: 8, foot: 1.12, top: 0.94, door: 0.44
  * is this much of the round each side of its middle.
  */
 export const WELL   = { foot: 0.6, top: 0.47, dark: 0.07 } as const
-export const WINDOW = { from: 5, to: 7, half: 0.27 } as const
+export const WINDOW = { from: 7, to: 9, half: 0.27 } as const
 
 /** The stair: so many steps round a newel this thick, each this much of the round, the first this far round from the door, the way the tower's own angles run. */
-export const STAIR = { steps: 12, turn: 0.62, from: 1, newel: 0.07, slab: 0.34 } as const
+export const STAIR = { steps: 16, turn: 0.62, from: 1, newel: 0.07, slab: 0.34 } as const
 
 /**
  * The lantern on the tower: a glazed room of eight sides this far from its
