@@ -20,7 +20,7 @@ import type { HourName } from './palette.ts'
  * `rig/tour.test.ts` holds the two together: add a view, or change how long
  * a leg takes, and this is the number to change with it.
  */
-export const DAY = 398.73
+export const DAY = 418.23
 
 /** How far north the island lies, and how far north of the equator the sun is: a summer's day, with a low sun and a short night. */
 const LATITUDE    = THREE.MathUtils.degToRad(58)
@@ -48,7 +48,7 @@ export const POLE = new THREE.Vector3(Math.sin(NORTH) * Math.cos(LATITUDE), Math
  * every stop before `ridge` keeps its hour, and noon gives up the time.
  */
 const NIGHT  = 177.65
-const TURNED = THREE.MathUtils.degToRad(144.3)
+const TURNED = THREE.MathUtils.degToRad(144.4)
 
 /**
  * The day's pace, as multiples of an even turn. `EDGE` is how far from noon,

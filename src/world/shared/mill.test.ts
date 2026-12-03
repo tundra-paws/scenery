@@ -25,6 +25,9 @@ describe('the mill', () => {
   const wood    = createWood({ ground, summit, path, shelter }, WORLD_SEED)
   const mill    = createMill(ground, path, burn, infield)
 
+  /** A place in the world, in the mill's own frame: down the burn, and along the ridge. */
+  const inFrame = (x: number, z: number): readonly [number, number] => [ (x - mill.x) * mill.fall[0] + (z - mill.z) * mill.fall[1], (x - mill.x) * mill.ridge[0] + (z - mill.z) * mill.ridge[1] ]
+
   /** Height of the land over the floor, at a place in the mill's own frame. */
   const land = (across: number, along: number): number => {
     const { x, z } = mill.place(across, along)
@@ -70,11 +73,29 @@ describe('the mill', () => {
         expect(wood.distanceTo(x, z)).toBeGreaterThan(4)
       }
 
+    // Every camera but the one that looks in at its door.
     for (const view of VIEWS) {
       const [ x, , z ] = resolveView(view, ground).position
 
-      expect(mill.distanceTo(x, z)).toBeGreaterThan(6)
+      if (view.name !== 'grist')
+        expect(mill.distanceTo(x, z)).toBeGreaterThan(6)
     }
+  })
+
+  test('has a postcard at its door: up the burn from it, off the walls, and looking in', () => {
+    const { position, target } = resolveView(VIEWS.find(view => view.name === 'grist')!, ground)
+
+    expect(inFrame(position[0], position[2])[0]).toBeLessThan(-MILL_DEEP / 2 - 1.2)
+    expect(mill.distanceTo(position[0], position[2])).toBeGreaterThan(1.4)
+    expect(mill.distanceTo(position[0], position[2])).toBeLessThan(3)
+    expect(mill.distanceTo(target[0], target[2])).toBe(0)
+
+    // The line from the eye to what it looks at goes through the doorway, not the wall.
+    const [ across, along ]         = inFrame(position[0], position[2])
+    const [ lookAcross, lookAlong ] = inFrame(target[0], target[2])
+    const through                   = (-MILL_DEEP / 2 - across) / (lookAcross - across)
+
+    expect(Math.abs(along + (lookAlong - along) * through - MILL_DOOR)).toBeLessThan(0.4)
   })
 
   test('is reached from the path, dry-shod: the way to its door crosses the burn on the bridge', () => {
@@ -124,11 +145,29 @@ describe('the mill', () => {
   test('is never flown through: the tour keeps over its roof or off its walls', () => {
     const tour       = createWorldTour(ground, path)
     const pose: Pose = { position: [ 0, 0, 0 ], target: [ 0, 0, 0 ]}
+    const door       = VIEWS.findIndex(view => view.name === 'grist')
+
+    /**
+     * How far a place is from the mill's stones and its turf: a block to
+     * the eaves, and over it the roof, oversailing the walls by half a
+     * unit, its ridge 3.9 over the floor and its eaves 2.4.
+     */
+    const clear = (x: number, y: number, z: number): number => {
+      const [ across, along ] = inFrame(x, z)
+      const turf              = 3.9 - 1.5 * Math.min(1, Math.abs(across) / (MILL_DEEP / 2 + 0.45))
+
+      return Math.hypot(Math.max(0, Math.abs(across) - MILL_DEEP / 2 - 0.45), Math.max(0, Math.abs(along) - MILL_LONG / 2 - 0.4), Math.max(0, y - mill.floor - turf))
+    }
 
     for (let t = 0; t < tourDuration(tour); t += 0.05) {
       const [ x, y, z ] = tourPose(tour, t, pose).position
+      const coming      = t > tour.starts[door - 1]! && t < tour.starts[door + 1]!
 
-      if (y < mill.floor + 6)
+      // To its door and away again the camera goes over the roof, and stands
+      // off the wall the door is in: never within arm's reach of stone or turf.
+      if (coming)
+        expect(clear(x, y, z)).toBeGreaterThan(0.7)
+      else if (y < mill.floor + 6)
         expect(mill.distanceTo(x, z)).toBeGreaterThan(2)
     }
   })

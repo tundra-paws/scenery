@@ -27,7 +27,9 @@ import type { Ground } from './shared/ground.ts'
  * the fire on its hearth, back and
  * in over the field's dyke to the kiln on its shelf and the stacks
  * before the house's door, the path going up between them to the cairn,
- * up over the fold to the mill astride the burn, with the cairn
+ * west over the fold and the mill's own roof and down to its door, which
+ * stands open on the stones turning under their hopper, back
+ * over the roof to look at the mill astride the burn, with the cairn
  * over it, down to the inbye, low among the sheep, looking up over
  * the head-dyke to the brae and the cairn, across to the foot of the burn,
  * looking up its water past the birch and the dyke to the spring under the
@@ -100,6 +102,14 @@ import type { Ground } from './shared/ground.ts'
  * `boat` moved out to seaward of her way home: it looks up the line from
  * where she is at second ten, coming in, to where she lies at her anchor
  * when the tour stops there.
+ * `grist` stands between `yard` and `mill` on time of its own, nineteen and
+ * a half seconds: its stop, and two slow legs, since the camera comes over
+ * the mill's roof to its door and goes back over it, passing over what it
+ * looks at each time. Before `mill`, not after: the door looks up a steep
+ * brae, and at this second of the round the tour's sway carries a camera
+ * that low down the brae, not into it. The night turns a tenth of a degree
+ * further (`TURNED`), so sunrise is at its second and the starlings rise
+ * as they did.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -122,7 +132,8 @@ export const VIEWS: readonly View[] = [
   { name: 'boat', at: [ 79.5, 96.5 ], height: 2.4, look: [ 57.5, 84 ], lookHeight: 6, travel: 4.4 },
   { name: 'infield', at: [ 65.5, 81.5 ], height: 4, look: [ 54.5, 68.5 ], lookHeight: 4, travel: 7.6 },
   { name: 'hearth', at: [ 54.2, 65.5 ], height: 1.6, look: [ 56.5, 56.1 ], lookHeight: 1.2, travel: 6.5 },
-  { name: 'yard', at: [ 55, 77 ], height: 5, look: [ 46.4, 64.7 ], lookHeight: 1.6, travel: 3.5 },
+  { name: 'yard', at: [ 55, 77 ], height: 5, look: [ 46.4, 64.7 ], lookHeight: 1.6, travel: 9 },
+  { name: 'grist', at: [ 24.71, 68.09 ], height: 1, look: [ 30.08, 68.47 ], lookHeight: 2.47, travel: 9 },
   { name: 'mill', at: [ 43.5, 74.5 ], height: 7.5, look: [ 29, 68 ], lookHeight: 4.5, travel: 4.5 },
   { name: 'flock', at: [ 27, 99 ], height: 3, look: [ 17, 72 ], lookHeight: 3.5, travel: 3 },
   { name: 'burn', at: [ 30.5, 100.5 ], height: 3, look: [ 29.5, 76 ], lookHeight: 4, travel: 3.5 },
