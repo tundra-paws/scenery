@@ -1,6 +1,7 @@
 // src/rig/step.test.ts
 import { describe, expect, test } from 'bun:test'
 import { createGround } from '../world/shared/ground.ts'
+import { BODY, createSolids } from '../world/shared/solid.ts'
 import type { Pose } from '../world/views.ts'
 import { EYE, ORBIT_IDLE, RETURN_TIME, createRigState, stepRig } from './step.ts'
 import type { RigEnv, RigInput, RigState } from './step.ts'
@@ -166,6 +167,52 @@ describe('stepRig', () => {
     }
 
     expect(lowest).toBeLessThan(ground.waterLevel + EYE - 1)
+  })
+
+  test('a wall holds a walker at its face, and a floor is stepped up onto, not leapt', () => {
+    const state = createRigState()
+    const world = env(true)
+
+    // Down onto the ground first, wherever the tour had the camera.
+    for (let frame = 1; frame <= 900; frame += 1)
+      stepRig(state, quiet(), frame * STEP, STEP, world)
+
+    const [ x, , z ] = state.pose.position
+    const ahead      = [ Math.sin(state.yaw), Math.cos(state.yaw) ] as const
+    const aside      = [ -ahead[1], ahead[0] ] as const
+    const at         = (far: number, off: number): readonly [number, number] => [ x + ahead[0] * far + aside[0] * off, z + ahead[1] * far + aside[1] * off ]
+    const deck       = Math.max(ground.heightAt(...at(2, 0)), ground.waterLevel) + 1
+
+    // A deck from one to three units ahead, a stride over the land, and a wall across the way at four.
+    world.solids = createSolids({
+      walls:  [{ ax: at(4, -30)[0], az: at(4, -30)[1], bx: at(4, 30)[0], bz: at(4, 30)[1], half: 0.25, top: Infinity }],
+      rings:  [],
+      posts:  [],
+      floors: [{ x: at(2, 0)[0], z: at(2, 0)[1], along: ahead, halfAlong: 1, halfAcross: 30, height: deck, dug: true }],
+    })
+
+    let highest = -Infinity
+    let last    = state.pose.position[1]
+
+    for (let frame = 901; frame <= 1500; frame += 1) {
+      const input = quiet()
+
+      input.moveZ = 1
+      stepRig(state, input, frame * STEP, STEP, world)
+
+      // Onto the deck at six units a second up, and never faster: a step, not a jump.
+      if (world.solids.floorAt(state.pose.position[0], state.pose.position[2], 0) !== undefined) {
+        expect(state.pose.position[1] - last).toBeLessThan(6 * STEP + 1e-9)
+        highest = Math.max(highest, state.pose.position[1])
+      }
+
+      last = state.pose.position[1]
+    }
+
+    const gone = (state.pose.position[0] - x) * ahead[0] + (state.pose.position[2] - z) * ahead[1]
+
+    expect(gone).toBeCloseTo(4 - 0.25 - BODY, 6)
+    expect(highest).toBeCloseTo(deck + EYE, 6)
   })
 
   test('leaving explore eases back onto the tour', () => {

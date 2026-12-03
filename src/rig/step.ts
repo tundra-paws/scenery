@@ -1,5 +1,6 @@
 // src/rig/step.ts
 import type { Ground } from '../world/shared/ground.ts'
+import type { Solids, Stood } from '../world/shared/solid.ts'
 import type { Pose } from '../world/views.ts'
 import { smootherstep, tourPose } from './tour.ts'
 import type { Tour } from './tour.ts'
@@ -28,6 +29,12 @@ const RISE       = 0.7
 const SINK       = 5
 
 const CLEARANCE  = 1.2
+
+/** How fast a walker gets up onto a floor that stands over where they were: a step up, not a leap. */
+const CLIMB = 6
+
+/** Scratch for where a step ends once the walls have had their say. */
+const stood: Stood = { x: 0, z: 0 }
 
 /** Scratch for the tour pose, so a step allocates nothing. */
 const onTour: Pose = { position: [ 0, 0, 0 ], target: [ 0, 0, 0 ]}
@@ -90,6 +97,9 @@ export interface RigEnv {
 
   /** Where the sea stands now, as the tide has it: the ground's own water level until told. A visitor walks the strand the ebb has bared. */
   sea?: number
+
+  /** What is solid to a visitor on foot, and the floors indoors: nothing, until told. */
+  solids?: Solids
 
   /** Whether the visitor has asked to walk or fly. */
   explore: boolean
@@ -198,16 +208,32 @@ function stepExplore (state: RigState, input: RigInput, dt: number, env: RigEnv)
     z *= limit / reach
   }
 
+  // A wall is a wall: the step ends at its face, slid along it, unless the
+  // visitor is flying over its top. A door is a way through.
+  if (env.solids) {
+    env.solids.keepOut(position[0], position[2], x, z, position[1] - EYE, stood)
+    x = stood.x
+    z = stood.z
+  }
+
   // Walking and flying are one motion: rising is a key, and letting go sinks
-  // gently back to eye height, where the camera then follows the ground.
-  const floor = surfaceAt(env, x, z) + EYE
+  // gently back to eye height, where the camera then follows the ground, or
+  // the floor of whatever it has come into.
+  const laid  = env.solids?.floorAt(x, z, surfaceAt(env, x, z))
+  const floor = (laid ?? surfaceAt(env, x, z)) + EYE
   let y       = position[1] + input.lift * speed * RISE * dt
 
   if (input.lift <= 0)
     y -= SINK * dt
 
+  // Up onto a floor is a step taken, not a jump: the land lifts the eye at once, a deck or a doorstep over a few frames.
+  if (laid !== undefined && y < floor)
+    y = Math.min(floor, Math.max(y, position[1] + CLIMB * dt))
+  else
+    y = Math.max(y, floor)
+
   position[0] = x
-  position[1] = Math.max(y, floor)
+  position[1] = y
   position[2] = z
 
   const level = Math.cos(state.pitch)

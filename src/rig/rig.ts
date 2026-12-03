@@ -57,7 +57,7 @@ export function createRig ({ world, canvas, stick = null, interactive, onMove }:
   const tour        = createWorldTour(ground, world.path)
   const state       = createRigState()
   const input       = createInput()
-  const env: RigEnv = { tour, ground, explore: false }
+  const env: RigEnv = { tour, ground, solids: world.solids, explore: false }
   const lookAt      = new THREE.Vector3()
 
   let pinned: Pose | null         = null
