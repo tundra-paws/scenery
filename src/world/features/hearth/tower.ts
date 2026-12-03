@@ -61,9 +61,11 @@ export function createTowerStair (tower: Tower, phone: boolean): THREE.BufferGeo
   const well     = new Interior([{ at: lantern, gain: 1.5, reach: 1.25 }], openings.map(mouth))
 
   // The wall, in bands a course or two high, each piece a shade of its own, left out where an opening is.
+  // A band's edges are the courses' (every other one, on a phone), the openings' own, and the top.
   const cuts  = cutRound(openings)
   const rows  = phone ? 2 : 1
-  const bands = Array.from({ length: TOWER.courses / rows + 1 }, (_, band) => band * COURSE * rows)
+  const edges = [ ...Array.from({ length: Math.ceil(TOWER.courses / rows) }, (_, band) => band * COURSE * rows), ...openings.flatMap(({ foot, head }) => [ foot, head ]), HIGH ]
+  const bands = [ ...new Set(edges.map(edge => Math.round(edge * 1000) / 1000)) ].sort((a, b) => a - b)
 
   for (let cut = 0; cut + 1 < cuts.length; cut += 1)
     for (let band = 0; band + 1 < bands.length; band += 1) {

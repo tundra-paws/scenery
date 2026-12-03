@@ -178,6 +178,10 @@ describe('the stair inside the light\'s tower', () => {
   test('is plainer on a phone, and still a stair', () => {
     const phone = createTowerStair(tower, true)
 
+    // Its wall goes all the way up on both, to the lid under the lantern.
+    for (const each of [ stair, phone ])
+      expect(corners(each).filter(corner => Math.abs(corner.y - tower.top) < 1e-3 && Math.hypot(corner.x - tower.x, corner.z - tower.z) > WELL.top - 0.01).length).toBeGreaterThan(20)
+
     expect(phone.getAttribute('position').count).toBeLessThan(stair.getAttribute('position').count)
     expect(phone.getAttribute('position').count).toBeGreaterThan(STAIR.steps * 12)
   })
