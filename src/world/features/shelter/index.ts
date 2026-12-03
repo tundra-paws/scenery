@@ -64,12 +64,10 @@ export function createShelterFeature (world: World): Feature {
       stone.finish(stonework(inWorld(world.quality.tier)))
       built.finish(turf(inWorld(world.quality.tier)))
 
-      // A phone gets the same stones with fewer facets, as the dykes do:
-      // two hundred of them, drawn for the sun's shadow and the sea's mirror
-      // as well as for the eye.
-      const detail = world.quality.tier === 'mobile' ? 0 : 1
-
-      walls = layWalls(createStoneGeometry(rng.fork('shelter:shape').int(1, 1_000_000), detail), stone, rng.fork('shelter:lay'), land)
+      // Twenty facets a stone on every tier, as the dykes, the mill, the
+      // pier and the böd have: two hundred of them, drawn for the sun's
+      // shadow as well as for the eye, and the grain carries them.
+      walls = layWalls(createStoneGeometry(rng.fork('shelter:shape').int(1, 1_000_000), 0), stone, rng.fork('shelter:lay'), land)
 
       // And leaves them out of the sea's mirror, as it does the dykes': the
       // house it gives back is its dark body under its roof. Nor do they
@@ -147,7 +145,7 @@ export function createShelterFeature (world: World): Feature {
   }
 }
 
-// perf: cheap — four draw calls and two shadow passes: the stones (17k
+// perf: cheap — four draw calls and two shadow passes: the stones (4k
 // triangles), the body, the lamp's flame and the smoke. One point light
 // without a shadow. A step moves the smoke's puffs (`smoke.ts`) and sets two
 // numbers on the lamp.

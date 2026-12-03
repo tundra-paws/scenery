@@ -24,6 +24,7 @@ import { createTender } from './tender.ts'
 import { createSeabirdGuests } from '../skerry/birds.ts'
 import { createBirds } from '../yair/birds.ts'
 import { yairGear } from '../yair/gear.ts'
+import { noostGear } from '../noost/gear.ts'
 import { placeTower } from './tower.ts'
 import type { Tender } from './tender.ts'
 
@@ -41,8 +42,9 @@ import type { Tender } from './tender.ts'
  * the wind in rounds over the water off the pier and a couple standing on a
  * post and a pole, all of them down on a perch by dark. Everything is built
  * in the world's own frame; only the nets, the small boat and the gulls move.
- * The yair's wall and its stakes (`features/yair`) are this stone and this
- * timber, and are laid into these two meshes, and the birds that wait on it
+ * The yair's wall and its stakes (`features/yair`), and the böd, the
+ * noost and the old boat in it across the bay (`features/noost`), are this
+ * stone and this timber, and are laid into these two meshes, and the birds that wait on it
  * are drawn with these gulls, and so are the scarfs on the skerry and the
  * eiders on the bay (`features/skerry/birds.ts`): one draw where one will do.
  */
@@ -74,9 +76,9 @@ export function createPierFeature (world: World): Feature {
 
       const tower = placeTower(pier)
 
-      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay') })
+      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay') })
 
-      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, yairGear(world.yair, rng.fork('yair:gear'), phone)), sawn)
+      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone) ]), sawn)
       gear.name          = 'pier-gear'
       gear.castShadow    = true
       gear.receiveShadow = true
@@ -150,7 +152,8 @@ export function createPierFeature (world: World): Feature {
 }
 
 // perf: cheap — five draw calls, three shadow passes and four more in the
-// sea's mirror (a phone: five, one and one): some 460 stones of 20
-// triangles, 3k of gear, 130 of net, 450 of boat and 370 of birds, the
-// yair's wall, stakes, gulls and heron among them. A step moves the nets'
+// sea's mirror (a phone: five, one and one): some 860 stones of 20
+// triangles, 4k of gear, 130 of net, 450 of boat and 370 of birds, the
+// yair's wall, stakes, gulls and heron among them, and the böd, the noost
+// and the old boat in it (`features/noost`). A step moves the nets'
 // hundred vertices, the small boat, and four lumps a gull.

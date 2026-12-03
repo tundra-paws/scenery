@@ -24,6 +24,8 @@ import { createMill } from './shared/mill.ts'
 import type { Mill } from './shared/mill.ts'
 import { createMoor } from './shared/moor.ts'
 import type { Moor } from './shared/moor.ts'
+import { createNoost } from './shared/noost.ts'
+import type { Noost } from './shared/noost.ts'
 import { createPath, findSummit } from './shared/path.ts'
 import type { Path, Waypoint } from './shared/path.ts'
 import { createPeats } from './shared/peats.ts'
@@ -104,6 +106,7 @@ export type Feature = AppModule<WorldState>
  * And for what the house burns: the peat banks on the moss and the stack.
  * And for the fishing the tide does: the yair across the burn's mouth.
  * And for what the sea sends: the scarfs on the skerry and the eiders.
+ * And for where the boats are kept: the böd and the noost on the west beach.
  * And for what all of that is to somebody walking: solid, but for its doors.
  */
 export interface World {
@@ -145,6 +148,9 @@ export interface World {
 
   /** The pier beside the landing, the small boat in its lee, the net poles along the beach and the fish rack. */
   pier: Pier
+
+  /** The böd on the west beach, the noost beside it with the old boat in it, and the slip below. */
+  noost: Noost
 
   /** The yair on the strand at the burn's mouth: its wall, the eye the burn goes out by, and the stakes of the fence on it. */
   yair: Yair
@@ -198,6 +204,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const skerry  = createSkerry(ground, seed, quality.tier)
   const mill    = createMill(ground, path, burn, infield)
   const pier    = createPier(ground, path, wind)
+  const noost   = createNoost(ground)
 
   return {
     seed,
@@ -218,6 +225,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     yard,
     peats:    createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
     pier,
+    noost,
     yair:     createYair(ground, burn),
     infield,
     washing:  createWashing(ground),
@@ -226,7 +234,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
     skerry,
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
-    solids:   raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood }),
+    solids:   raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood, noost }),
     wash:     createWash(),
     clutter:  createClutter(),
   }

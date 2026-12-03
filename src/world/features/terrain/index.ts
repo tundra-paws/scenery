@@ -6,6 +6,7 @@ import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { DEEP_WATER } from '../../shared/ground.ts'
 import { BANK, INSIDE } from '../../shared/peats.ts'
+import type { Noost } from '../../shared/noost.ts'
 import type { Peats } from '../../shared/peats.ts'
 import { ROOM_HALF_DEEP, ROOM_HALF_LONG } from '../../shared/shelter.ts'
 import type { Shelter } from '../../shared/shelter.ts'
@@ -56,7 +57,8 @@ function cellsAbove (geometry: THREE.BufferGeometry, floor: number): number[] {
 }
 
 /**
- * Leave the land out under the house's floor, and where the peat is cut.
+ * Leave the land out under the house's floor, where the peat is cut, and
+ * in the noost, whose floor and lining (`features/noost`) are the land there.
  * The house is dug into the hill at its back and built up at its front, so
  * the hill's own surface runs through the room at a slope: no fragment of it
  * is drawn inside the room's walls, and the room's floor (`features/hearth`)
@@ -64,10 +66,17 @@ function cellsAbove (geometry: THREE.BufferGeometry, floor: number): number[] {
  * where its floor meets the moss again, the cutting (`features/peats`) is the
  * land, a hair inside its edges so they stand proud over the land's.
  */
-function openTheFloor (material: LitMaterial, { x, z, fall, door }: Shelter, { banks }: Peats): void {
+function openTheFloor (material: LitMaterial, { x, z, fall, door }: Shelter, { banks }: Peats, { noost }: Noost): void {
   const off    = positionWorld.xz.sub(vec2(x, z))
   const across = off.dot(vec2(fall[0], fall[1])).abs()
   const along  = off.dot(vec2(door[0], door[1])).abs()
+
+  // The noost's hollow, from its mouth to its head and out to its lining's face.
+  const dug    = positionWorld.xz.sub(vec2(noost.x, noost.z))
+  const up     = dug.dot(vec2(noost.up[0], noost.up[1]))
+  const hollow = up.lessThan(0).or(up.greaterThan(noost.length + CUT))
+    .or(dug.dot(vec2(noost.aside[0], noost.aside[1])).abs()
+      .greaterThan(noost.half + CUT))
 
   material.maskNode = banks.reduce((kept, bank) => {
     const from = positionWorld.xz.sub(vec2(bank.x, bank.z))
@@ -76,7 +85,8 @@ function openTheFloor (material: LitMaterial, { x, z, fall, door }: Shelter, { b
     return kept.and(out.lessThan(INSIDE).or(out.greaterThan(BANK.floor - INSIDE))
       .or(from.dot(vec2(bank.along[0], bank.along[1])).abs()
         .greaterThan(bank.half - INSIDE)))
-  }, across.greaterThan(ROOM_HALF_DEEP + CUT).or(along.greaterThan(ROOM_HALF_LONG + CUT)))
+  }, across.greaterThan(ROOM_HALF_DEEP + CUT).or(along.greaterThan(ROOM_HALF_LONG + CUT))
+    .and(hollow))
 }
 
 /** The land: one heightfield mesh, textured a fragment (`land.ts`), shaded flat under its relief, its crags pushed out of true, the birches' leaves lying under them (`aLitter`), with the path and the ways to the shelter's door and the field gate worn into it, its foot wet where the sea runs up it, and its foreshore, bared by the ebb, wet and weedy from the last tide's mark down, the yair's pool lying on it. */
@@ -122,12 +132,12 @@ export function createTerrain (world: World): Feature {
       material.finish(land.surface)
       material.positionNode = land.position
 
-      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road ], traceTrods(world, world.seed))
+      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way ], traceTrods(world, world.seed))
 
       shore = wetTheShore(material, world.wind, world.tide)
 
       poolTheRain(material, world.weather, world.day.nodes, wearPath(material, wear, land.grit), land.stony, shore.strand, heldByTheYair(world.yair, world.tide))
-      openTheFloor(material, world.shelter, world.peats)
+      openTheFloor(material, world.shelter, world.peats, world.noost)
 
       mesh               = new THREE.Mesh(geometry, material)
       mesh.name          = 'terrain'

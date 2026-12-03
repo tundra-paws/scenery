@@ -10,13 +10,15 @@ import type { Pier } from '../../shared/pier.ts'
 import { RANGE } from '../../shared/tide.ts'
 import type { Wash } from '../../shared/wash.ts'
 import type { Yair } from '../../shared/yair.ts'
+import type { Noost } from '../../shared/noost.ts'
+import { raiseNoost } from '../noost/stones.ts'
 import { raiseYair } from '../yair/stones.ts'
 import { COURSE, DECK, WALL } from './plan.ts'
 import { raiseTower } from './tower.ts'
 import type { Tower } from './tower.ts'
 
-/** Stones the mesh has room for. A fifth as many again as this pier, its light and the yair lay on this shore. */
-const ROOM = 800
+/** Stones the mesh has room for. A fifth as many again as this pier, its light, the yair, the böd and the noost lay on this shore. */
+const ROOM = 1150
 
 /** Courses between high water and low, which the ebb shows. */
 const TIDAL = Math.ceil(RANGE / COURSE)
@@ -36,6 +38,10 @@ interface Site {
   /** The yair along the strand, whose stones are the pier's own and laid into its mesh, by a hand of its own. */
   yair:    Yair
   yairLay: SeededRng
+
+  /** The böd and the noost across the bay, their stones the pier's own too, by a hand of their own. */
+  noost:    Noost
+  noostLay: SeededRng
 }
 
 /**
@@ -137,7 +143,7 @@ function wedge (mason: Mason, pier: Pier, ground: Ground): void {
  * The house's stone, the cairn's paler grey, twenty facets a stone on every
  * tier as the dykes are.
  */
-export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower, yair, yairLay }: Site): THREE.InstancedMesh {
+export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower, yair, yairLay, noost, noostLay }: Site): THREE.InstancedMesh {
   const mesh  = new THREE.InstancedMesh(geometry, material, ROOM)
   const mason = { mesh, laid: 0, lay, course: COURSE, ground: (x: number, z: number): number => ground.heightAt(x, z) }
 
@@ -149,6 +155,10 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
   // The yair last, by its own hand, so no stone of the pier is laid otherwise for it.
   mason.lay = yairLay
   raiseYair(mason, ground, yair, wash)
+
+  // The böd and the noost after it, by a hand of their own too.
+  mason.lay = noostLay
+  raiseNoost(mason, ground, noost)
 
   for (let along = 0; along <= pier.jetty.length; along += TOLD) {
     const { x, z } = pier.place(along, 0)
@@ -170,5 +180,5 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
 }
 
 // perf: cheap — one draw call (two with its shadow pass, three in the
-// mirror). Some 460 stones of 20 triangles, the yair's among them: 9k on
-// every tier. Laid once; nothing per frame.
+// mirror). Some 860 stones of 20 triangles, the yair's, the böd's and the
+// noost's among them: 17k on every tier. Laid once; nothing per frame.

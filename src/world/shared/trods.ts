@@ -7,6 +7,7 @@ import type { Infield } from './infield.ts'
 import type { Mill } from './mill.ts'
 import type { Path, Waypoint } from './path.ts'
 import type { Shelter } from './shelter.ts'
+import type { Noost } from './noost.ts'
 import type { Peats } from './peats.ts'
 import type { Yard } from './yard.ts'
 
@@ -52,10 +53,13 @@ interface Site {
 
   /** The peat banks and the stack, where there are any: no trod runs through a cutting. */
   peats?: Peats
+
+  /** The böd and the noost, where there are any: no trod runs through them. */
+  noost?: Noost
 }
 
 /** Whether a trod may run through a place. */
-function open ({ ground, summit, path, shelter, infield, mill, yard, peats }: Site, x: number, z: number): boolean {
+function open ({ ground, summit, path, shelter, infield, mill, yard, peats, noost }: Site, x: number, z: number): boolean {
   const { fold } = infield
 
   return ground.heightAt(x, z) > ground.waterLevel + SHORE &&
@@ -65,7 +69,7 @@ function open ({ ground, summit, path, shelter, infield, mill, yard, peats }: Si
     path.distanceTo(x, z) > OFF.path &&
     shelter.distanceTo(x, z) > OFF.shelter &&
     shelter.distanceToSpur(x, z) > OFF.spur &&
-    [ mill, yard, peats ].every(built => built === undefined || built.distanceTo(x, z) > OFF.shelter && built.distanceToSpur(x, z) > OFF.spur) &&
+    [ mill, yard, peats, noost ].every(built => built === undefined || built.distanceTo(x, z) > OFF.shelter && built.distanceToSpur(x, z) > OFF.spur) &&
     Math.hypot(x - summit.x, z - summit.z) > OFF.summit &&
     Math.hypot(x - fold.x, z - fold.z) > fold.radius + OFF.fold
 }

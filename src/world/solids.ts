@@ -7,6 +7,8 @@ import type { Ground } from './shared/ground.ts'
 import type { Infield } from './shared/infield.ts'
 import { MILL_DEEP, MILL_DOOR, MILL_LONG, MILL_ROOM_HALF_DEEP, MILL_ROOM_HALF_LONG } from './shared/mill.ts'
 import type { Mill } from './shared/mill.ts'
+import { BOD_DEEP, BOD_LONG, BOD_RIDGE } from './shared/noost.ts'
+import type { Noost } from './shared/noost.ts'
 import type { Waypoint } from './shared/path.ts'
 import type { Pier } from './shared/pier.ts'
 import { ROOM_HALF_DEEP, ROOM_HALF_LONG, SHELTER_DEEP, SHELTER_LONG } from './shared/shelter.ts'
@@ -57,6 +59,7 @@ export interface Site {
   infield: Infield
   yard:    Yard
   wood:    Wood
+  noost:   Noost
 }
 
 /** A straight wall between two places in a building's own frame. */
@@ -92,10 +95,23 @@ function fourWalls (frame: Framed, deep: number, long: number, door: Doorway, to
   return [ ...upstream, ...gable, span(frame, [ d, -long ], [ d, long ], top), span(frame, [ -deep, -l ], [ deep, -l ], top) ]
 }
 
+/** Four walls round a rectangle whose door is kept shut: the böd's. */
+function shutIn (frame: Framed, deep: number, long: number, top: number): Wall[] {
+  const d = deep - HOUSE.inset
+  const l = long - HOUSE.inset
+
+  return [
+    span(frame, [ -d, -long ], [ -d, long ], top),
+    span(frame, [ d, -long ], [ d, long ], top),
+    span(frame, [ -deep, -l ], [ deep, -l ], top),
+    span(frame, [ -deep, l ], [ deep, l ], top),
+  ]
+}
+
 /**
  * Everything built on the island that a visitor on foot is stopped by, and
  * the floors they stand on indoors, from the layouts that say where it all
- * is: the house and the mill, each four walls and a doorway; the light's
+ * is: the house and the mill, each four walls and a doorway; the böd, its door shut; the light's
  * tower, a round with a doorway; the pier's deck; the field's dykes, their
  * gates left open; the kiln, the stacks, the cairn and every birch.
  *
@@ -103,8 +119,9 @@ function fourWalls (frame: Framed, deep: number, long: number, door: Doorway, to
  * reads the plans the features build from, so a door moved there is a door
  * moved here.
  */
-export function raiseSolids ({ ground, summit, shelter, mill, pier, infield, yard, wood }: Site): Solids {
+export function raiseSolids ({ ground, summit, shelter, mill, pier, infield, yard, wood, noost }: Site): Solids {
   const tower = placeTower(pier)
+  const bod   = { place: (across: number, along: number): Waypoint => noost.bod.place(across, along) }
   const deep  = SHELTER_DEEP / 2
   const long  = SHELTER_LONG / 2
   const high  = (at: Waypoint): number => ground.heightAt(at.x, at.z)
@@ -112,6 +129,7 @@ export function raiseSolids ({ ground, summit, shelter, mill, pier, infield, yar
   const walls: Wall[] = [
     ...fourWalls(shelter, deep, long, { wall: 'gable', at: 0, half: DOOR_HALF }, shelter.floor + RIDGE),
     ...fourWalls(mill, MILL_DEEP / 2, MILL_LONG / 2, { wall: 'upstream', at: MILL_DOOR, half: MILL_DOOR_HALF }, mill.floor + MILL_RIDGE),
+    ...shutIn(bod, BOD_DEEP / 2, BOD_LONG / 2, noost.bod.floor + BOD_RIDGE),
   ]
 
   // The dykes ride the land: each span's top is that much over the ground at its middle.

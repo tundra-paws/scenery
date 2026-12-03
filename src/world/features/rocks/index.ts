@@ -46,7 +46,7 @@ export function createRocks (world: World): Feature {
 
     build ({ scene, rng }) {
       const { ground, summit, path, wood, infield, burn } = world
-      const built                                         = [ world.shelter, world.mill, world.yard, world.pier, world.peats ]
+      const built                                         = [ world.shelter, world.mill, world.yard, world.pier, world.peats, world.noost ]
 
       const place = rng.fork('rocks:place')
       const shape = rng.fork('rocks:shape')

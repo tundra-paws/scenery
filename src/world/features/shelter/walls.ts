@@ -97,5 +97,5 @@ export function layWalls (geometry: THREE.BufferGeometry, material: THREE.Materi
   return mesh
 }
 
-// perf: cheap — one draw call (two with its shadow pass). 209 stones of 80
-// triangles: 17k on every tier. Laid once; nothing per frame.
+// perf: cheap — one draw call (two with its shadow pass). 209 stones of 20
+// triangles: 4k on every tier. Laid once; nothing per frame.

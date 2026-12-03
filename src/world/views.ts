@@ -34,7 +34,9 @@ import type { Ground } from './shared/ground.ts'
  * the head-dyke to the brae and the cairn, across to the foot of the burn,
  * looking up its water past the birch and the dyke to the spring under the
  * cairn, out onto the water under the brae, looking up at the starlings
- * wheeling over it, in beside the yair, looking west over its wall into the
+ * wheeling over it, in over the burn's mouth to look down into the
+ * noost on the west beach, the old boat in it and the böd beside it,
+ * on beside the yair, looking west over its wall into the
  * pool the ebb has left, the heron in it and the gulls over it, on to the
  * lip of the strand, low, looking along the
  * tide's edge into the sun: the waders at it, the burn fanned out over the
@@ -110,6 +112,10 @@ import type { Ground } from './shared/ground.ts'
  * that low down the brae, not into it. The night turns a tenth of a degree
  * further (`TURNED`), so sunrise is at its second and the starlings rise
  * as they did.
+ * `noost` stands between `starlings` and `yair` on time of its own, ten
+ * seconds: its stop and its leg. It looks down over the burn's mouth into
+ * the noost, the old boat in it, the böd behind and the brae over them.
+ * Not after `burn`, two strides off: the camera would whip round.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -135,9 +141,10 @@ export const VIEWS: readonly View[] = [
   { name: 'yard', at: [ 55, 77 ], height: 5, look: [ 46.4, 64.7 ], lookHeight: 1.6, travel: 9 },
   { name: 'grist', at: [ 24.71, 68.09 ], height: 1, look: [ 30.08, 68.47 ], lookHeight: 2.47, travel: 9 },
   { name: 'mill', at: [ 43.5, 74.5 ], height: 7.5, look: [ 29, 68 ], lookHeight: 4.5, travel: 4.5 },
-  { name: 'flock', at: [ 27, 99 ], height: 3, look: [ 17, 72 ], lookHeight: 3.5, travel: 3 },
+  { name: 'flock', at: [ 27.5, 99 ], height: 3, look: [ 23.5, 72 ], lookHeight: 3.5, travel: 3 },
   { name: 'burn', at: [ 30.5, 100.5 ], height: 3, look: [ 29.5, 76 ], lookHeight: 4, travel: 3.5 },
   { name: 'starlings', at: [ 40, 112 ], height: 2.5, look: [ -11, 62 ], lookHeight: 22, travel: 5 },
+  { name: 'noost', at: [ 29, 102 ], height: 6.5, look: [ 18.5, 91.5 ], lookHeight: 0.6, travel: 5 },
   { name: 'yair', at: [ 46.2, 98.6 ], height: 3.1, look: [ 35.5, 96.4 ], lookHeight: 0.9, travel: 6 },
   { name: 'strand', at: [ 46.5, 105 ], height: 1.6, look: [ 20, 101.5 ], lookHeight: -0.4, travel: 7 },
   { name: 'pier', at: [ 66.5, 101.5 ], height: 3.4, look: [ 47.5, 87 ], lookHeight: 5.5, travel: 4 },

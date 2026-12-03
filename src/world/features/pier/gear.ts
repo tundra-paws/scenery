@@ -96,7 +96,7 @@ function ladder (pier: Pier, level: number): THREE.BufferGeometry[] {
  * A creel, about the middle of its base: a slatted bottom, a tunnel of net
  * over three hoops, turned by `turn` and set down at `at`.
  */
-function creel (at: THREE.Vector3, turn: number): THREE.BufferGeometry[] {
+export function creel (at: THREE.Vector3, turn: number): THREE.BufferGeometry[] {
   const { long, wide, high } = CREEL
   const radius               = wide / 2
   const base                 = dyed(new THREE.BoxGeometry(long + 0.05, 0.045, wide + 0.05).translate(0, 0.022, 0), TIMBER)
@@ -118,7 +118,7 @@ function creel (at: THREE.Vector3, turn: number): THREE.BufferGeometry[] {
 }
 
 /** A barrel on its end: staves bound with two tarred hoops, and its head let in a little. */
-function barrel (at: THREE.Vector3): THREE.BufferGeometry {
+export function barrel (at: THREE.Vector3): THREE.BufferGeometry {
   const { radius, tall } = BARREL
   const profile          = [[ 0.001, 0.02 ], [ radius * 0.82, 0 ], [ radius * 0.95, tall * 0.16 ], [ radius, tall * 0.5 ], [ radius * 0.95, tall * 0.84 ], [ radius * 0.82, tall ], [ radius * 0.74, tall - 0.05 ], [ 0.001, tall - 0.05 ]] as const
   const turned           = new THREE.LatheGeometry(profile.map(([ out, up ]) => new THREE.Vector2(out, up)), 8)
