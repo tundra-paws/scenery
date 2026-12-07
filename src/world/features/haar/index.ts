@@ -4,6 +4,7 @@ import { createNoise3D } from 'threejs-scenes/primitives'
 
 import { haarAt, layOutHaar, layOutMist, mistAt } from '../../shared/haar.ts'
 import { disposeInstances } from '../../shared/instances.ts'
+import { keepOutOfMirror, showOnlyInMirror } from '../../shared/mirror.ts'
 import { heldFloat } from '../../shared/nodes.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
@@ -17,8 +18,8 @@ const dummy = new THREE.Object3D()
  * One puff of fog: an icosahedron, a little lumpy. The clouds' recipe
  * (`features/clouds`) without the flat cut: the water is the bank's floor.
  */
-function createFogGeometry (seed: number): THREE.BufferGeometry {
-  const geometry = new THREE.IcosahedronGeometry(1, 1)
+function createFogGeometry (seed: number, detail: number = 1): THREE.BufferGeometry {
+  const geometry = new THREE.IcosahedronGeometry(1, detail)
   const noise    = createNoise3D(seed)
   const position = geometry.getAttribute('position')
 
@@ -36,6 +37,22 @@ function createFogGeometry (seed: number): THREE.BufferGeometry {
   return geometry
 }
 
+/** The same puffs in the same places from a coarser puff, with the haar's own material: what the sea gives back. */
+function createCoarseCopy (haar: THREE.InstancedMesh, puff: THREE.BufferGeometry): THREE.InstancedMesh {
+  const copy = new THREE.InstancedMesh(puff, haar.material, haar.count)
+
+  copy.name          = 'haar, in the sea'
+  copy.frustumCulled = false
+
+  for (const name of [ 'aHaar', 'aLow' ])
+    puff.setAttribute(name, haar.geometry.getAttribute(name).clone())
+
+  copy.instanceMatrix.copyArray(haar.instanceMatrix.array)
+  copy.instanceMatrix.needsUpdate = true
+
+  return copy
+}
+
 /**
  * The haar: banks of sea fog lying off the island (`shared/haar.ts`). They
  * gather as the sun goes down, lie deepest through the night and the first
@@ -51,6 +68,7 @@ function createFogGeometry (seed: number): THREE.BufferGeometry {
  */
 export function createHaar (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
+  let far: THREE.InstancedMesh | null  = null
 
   const time      = { value: 0 }
   const thickness = { value: haarAt(0) }
@@ -62,7 +80,8 @@ export function createHaar (world: World): Feature {
     build ({ scene, rng }) {
       const { tier } = world.quality
       const puffs    = [ ...layOutHaar(rng.fork('haar:banks'), tier), ...layOutMist(world.ground, rng.fork('haar:mist'), tier) ]
-      const geometry = createFogGeometry(rng.fork('haar:puff').int(1, 1_000_000))
+      const seed     = rng.fork('haar:puff').int(1, 1_000_000)
+      const geometry = createFogGeometry(seed)
       const material = createHaarMaterial(world.day.nodes, { time: heldFloat(time), thickness: heldFloat(thickness), mist: heldFloat(mist) })
       const haar     = new Float32Array(puffs.length * 4)
       const low      = new Float32Array(puffs.length * 4)
@@ -90,6 +109,17 @@ export function createHaar (world: World): Feature {
       mesh.instanceMatrix.needsUpdate = true
 
       scene.add(mesh)
+
+      // The sea gives back a coarser copy, a quarter of the facets in the
+      // same places, as it does the clouds': the ripples take the rest.
+      // Only the largest tier's sea is given every facet.
+      if (tier !== 'highEnd') {
+        far = createCoarseCopy(mesh, createFogGeometry(seed, 0))
+
+        keepOutOfMirror(mesh)
+        showOnlyInMirror(far)
+        scene.add(far)
+      }
     },
 
     update (_state, frame) {
@@ -99,12 +129,18 @@ export function createHaar (world: World): Feature {
     },
 
     dispose () {
+      // The copy in the sea shares the haar's material: only its facets are its own.
+      far?.geometry.dispose()
+      far?.removeFromParent()
+      far?.dispose()
       disposeInstances(mesh)
       mesh = null
+      far  = null
     },
   }
 }
 
 // perf: cheap — one draw call, and one more in the sea's mirror; no shadow.
-// Some 90 puffs of 80 triangles, 7k (5k on a phone). Placed once; per step
-// two numbers and one look at the sun's height.
+// Some 140 puffs of 80 triangles, 11k (7k on a phone), and the coarse copy
+// in the sea a quarter of that. Placed once; per step three numbers and two
+// looks at the sun's height.

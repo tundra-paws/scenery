@@ -1,24 +1,21 @@
 # Roadmap
 
 The curator's own rolling plan. Each run removes what it did, adds what it learned, and keeps
-this short: a plan nobody can read in a minute is not a plan.
+this short.
 
 ## Next
 
-Each item is one day: a whole chapter, built complete (both tiers, a postcard, the tour)
-and plain in `hero`, which has little room left: its water is a strip along the bottom,
-the boat across half of it at second ten.
+Each item is one day: a whole chapter, complete, plain in `hero` (little room left: the
+water is a strip along the bottom, the headland's foot is the haar's).
 
 1. **The sea's birds, flying.** Scarfs in a string low over the water to the skerry and
    back (clear of the boat's round), eiders that dive, terns over the stacks.
 2. **The catch.** Fish in the small boat, the rack filling by the hour, a way and
    stepping stones from the böd over the burn's mouth to the landing.
 
-Leftovers, for a day that has room: the window's light on the grass, a meteor, a
-moonbow; water standing in the peat floors; worm casts, waders that rise and wheel, sand
-that reads as sand in `hero` (dulling `SAND_FILM` and `STAINED` did nothing: it is the
-haze toward the sun); a wake that outlasts her way; a stair that is climbed, a lamp lit
-at dusk and not all day, rain kept off the floors; a lamp in the böd.
+Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
+floors; waders that rise and wheel; sand that reads as sand in `hero`; dew where the haar
+lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in the böd.
 
 ## Known problems
 
@@ -69,16 +66,15 @@ at dusk and not all day, rain kept off the floors; a lamp in the böd.
   the tower, the dykes, the kiln, the stacks, the cairn and the trunks hold a walker (not
   one who flies over them); the two floors and the pier's deck are stood on. Not solid:
   boulders, the pier's sides, the yair, the skerry, stumps. The stair is not climbed.
-- **The afternoon's legs are as short as they go** (`skerry`'s and `burn`'s turn 33
-  degrees a second of 35). A stop after `ridge` takes time of its own: add it to `DAY`
-  and run the tests. One before `ridge` moves the morning.
+- **The afternoon's legs are as short as they go** (33 degrees a second of 35). A stop
+  after `ridge` adds its time to `DAY` (`haar` did); one before it moves the morning. A
+  far look-point bends the leg before it into a whip: keep it near, on the same line.
 - Nothing knows a tree is there but the boulders. The crowns are lit as if half turned
   to the sky (`SKYWARD` in `wood/timber.ts`), and throw no dappled shade.
 
-- The tour's flown legs keep five units over the ground but do not know what stands on it:
-  look at the legs into and out of a new view.
-- Two views do not follow the path: `landing` and `climb` are typed in at its foot and 68
-  units up it. Reshape the land or move `LANDING_BEARING` (`shared/path.ts`) and move them.
+- Flown legs keep five units over the ground, blind to what stands on it.
+- `landing` and `climb` are typed in at the path's foot and 68 units up it: move them with
+  `LANDING_BEARING` (`shared/path.ts`).
 - The shelter's site (`shared/shelter.ts`) and its postcard are typed in; how it sits is read
   from the land. The lamp casts no shadow.
 - **The room is the house's** (`features/hearth`; `ROOM_*` in `shared/shelter.ts`): one
@@ -113,6 +109,12 @@ at dusk and not all day, rain kept off the floors; a lamp in the böd.
   that burns all day, are in the hearth's mesh (`hearth/tower.ts`). The lamp is a second
   point light (`pier/beacon.ts`), out by day; every lit material pays for it. Its road
   on the water is a column with dashes. The lamps' hours are `shared/lamps.ts`.
+- **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks of flattened puffs
+  on the sea, `sound` across the headland's foot, its tops just over it in `hero` at second
+  ten (a test). Its height is `haarAt` of the sun's (near all in by second ten, thinnest at
+  noon); the mist on the bay's low ground (`LOW_GROUND`, a square) is `mistAt`, night only.
+  Tests keep every camera of the tour out of both. Opaque, lights nothing, casts no shadow;
+  the sea gives back a 20-facet copy. Not in the land's haze: the far coast is.
 - **The aurora is drawn round the camera like the stars** (`features/aurora`): a curtain
   in the north, on the darkest of the night (`DARK`). It lights nothing.
 - The clouds' shadow and the sun's shadow map do not know each other. The clouds' is laid
@@ -138,8 +140,7 @@ at dusk and not all day, rain kept off the floors; a lamp in the böd.
 - **The mirror draws the world twice** (`water/mirror.ts`), at half the picture's size (a
   third on a phone). What is many and small is kept out (`keepOutOfMirror`), more on a
   phone. It draws even when little water is on screen.
-- `main.ts` reaches into three's backend to keep instance matrices out of uniform arrays:
-  look at it again when three is bumped.
+- `main.ts` reaches into three's backend (instance matrices): look again on a bump.
 - The sea is a flat plane: the swell tilts its light and the reflection, not the surface.
   The land beyond has no surf.
 - What stands in the sea is told at build (`world.wash.stand`): `water` stays last in
@@ -204,13 +205,12 @@ at dusk and not all day, rain kept off the floors; a lamp in the böd.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 77.3%, mobile 82.6% (the böd's stones; the house's walls went to
-  20 facets on desktop to pay there); draws 125 of 160 and 86 of 100: a phone's next
-  day must pay first, nothing is left to merge cheaply there (the insides
-  are one mesh, the sea's birds the gulls'). Programs 34 of 40. The sea gives the
-  clouds back from a 20-facet copy (`showOnlyInMirror`); the next room on desktop is the
-  land, drawn three times. What is lit only at night is not drawn by day. On a phone no
-  building's stones or dyke's cope throw a shadow, and none is in the mirror.
+- Triangles: desktop 79%, mobile 86% (the haar: 10k on a phone, half its first cost);
+  draws 127 of 160 and 88 of 100: a phone's next day must pay first, nothing is left to
+  merge cheaply there (the insides are one mesh, the sea's birds the gulls'). Programs 35
+  of 40. The next room on desktop is the land, drawn three times. What is lit only at
+  night is not drawn by day. On a phone no building's stones or dyke's cope throw a
+  shadow, and none is in the mirror.
 
 ## Ideas
 

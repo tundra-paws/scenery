@@ -49,16 +49,16 @@ running down into the sea. Its sheep are on the hill; four are penned in the fol
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
 Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a small mark on it, seals on its slabs,
-never nearer than that, and scarfs drying their wings; eiders raft under it. It lies off a mountain coast in the haze to the north-west, which
-the sun goes down behind.
+never nearer than that, and scarfs drying their wings; eiders raft under it. It lies off a mountain coast to the north-west, which
+the sun goes down behind into the haar lying in the sound.
 
 **Mood and light.** One day at the summer's end in the north, turning once in the time the tour takes, so
 every stop has its hour. The visit opens on the last of a clear, cool afternoon: a low sun over
 the western shoulder, the land in long shadow under an apricot sky. It sets as the tour comes in
-to the landing; the walk up is dusk, and the lamp and the window come into their own; the cairn
+to the landing; the walk up is dusk, the lamp and the window lit; the cairn
 stands under the first stars; a full moon, never high, lays its path on the sea, and the
 merry dancers come and go low in the north; then first
-light, a rose sunrise, the morning, and round by a short bright noon to the gold again. The
+light, a rose sunrise, and round by a short bright noon to the gold again. The
 air is moving but gentle: things sway, nothing thrashes. Calm, a little lonely, never bleak:
 the night is blue, not black, and there is always a light to see by.
 
@@ -70,7 +70,7 @@ only where feet have worn the grass away. Two warm notes, both reserved for ligh
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the shelter's lamp, the
 light at the pier's head and the boat's riding light, and the roads they lay on the water.
 One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, only where the tide covers. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own: the sun's cream where they are
-lit, the sky's blues where they are not. Rain is the same; smoke is a little sky, the peat's reek blue.
+lit, the sky's blues where they are not. Rain and the haar are the same; smoke is a little sky, the peat's reek blue.
 One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
 came by sea and did not grow here: the boat, its oars, its mast; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
@@ -99,16 +99,14 @@ The sky's roles (zenith, horizon, light, fill, ground) are blended over five hou
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, blankets
   and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun comes through it.
-- *What grows.* Grass, and birch. One wood, where the ground is low and gentle, thinning to
-  scrub at its edge. A tree is a pale
-  trunk and a few faceted lumps of leaves, never a model of a tree.
+- *What grows.* Grass, and birch: one wood on low gentle ground. A tree is a pale trunk and
+  a few faceted lumps of leaves, never a model of a tree.
 - *The high air.* Over the low clouds a thin mackerel sky, combed into streaks by a wind
   aloft that turns from the one below; it thins at night so the stars show between.
   Its ice rings a low sun, and the moon, with a mock sun at either hand.
 - *Showers.* A few heavier clouds trail rain. One is in the sound as the visit opens;
-  another has just gone over. What they leave is one signal (`world.weather`): stone and
-  turf dark and shining with the sky, puddles on the path, threads in the furrows, white
-  run-off down the steep faces, the burn in spate, the sea pocked under them. Opposite a
+  another has just gone over. What they leave (`world.weather`): stone and turf
+  shining with the sky, puddles, threads in the furrows, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
 - *The moor.* Above the worked ground the hill is heather, in patches, thickest on the
   tops: low faceted bushes on a mauve ground.
@@ -130,8 +128,11 @@ The sky's roles (zenith, horizon, light, fill, ground) are blended over five hou
   Their trods are worn into the turf.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. Into the walls at sunset, away at first light.
-- *The geese.* A ragged chevron out of the north.
+- *The geese.* A ragged chevron.
 - *The seals.* Pale lumps on dark rock; one shows its head and is gone.
+- *The haar.* Sea fog in long banks, the clouds' stuff lying on the water, its foot lost
+  in the air. In as the sun goes down, the headland's tops over it; over the bay's low
+  ground at night; burnt off by noon.
 - *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
   stir, a boat to row out in; the yair, which fishes by itself; an old boat roped down.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
@@ -151,9 +152,8 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it found it. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the noost. Next: what the sea sends, flying.
+the last was the haar. Next: what the sea sends, flying.
 
 ## Where it starts
 
-A small island in open water under a clear sky: grass, sand, rock, boulders, tufts.
-Deliberately plain: a place to begin from, not a style to keep.
+An island in open water under a clear sky: grass, sand, rock. A place to begin from.
