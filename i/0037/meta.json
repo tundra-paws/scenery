@@ -1,0 +1,48 @@
+{
+  "id": 37,
+  "dir": "i/0037/",
+  "date": "2026-12-07",
+  "sha": "2f6d2a9a9940695343a388d7efd8ca1a40c55cce",
+  "title": "The haar",
+  "summary": "Sea fog lies off the island in long banks. As the sun goes down the headland sinks into it to its tops; in the night it comes in over the bay's low ground, and by noon it has burnt off to low lines.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-07-the-haar.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 127,
+      "triangles": 632182,
+      "live": {
+        "buffers": 658,
+        "textures": 10,
+        "programs": 35,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 148
+      }
+    },
+    "mobile": {
+      "draws": 88,
+      "triangles": 258221,
+      "live": {
+        "buffers": 436,
+        "textures": 10,
+        "programs": 35,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 88
+      }
+    }
+  },
+  "bytes": {
+    "new": 453263,
+    "site": 11274216
+  },
+  "three": "0.184.0",
+  "distHash": "9f860ac31bd1c70de2a94fac75015694749e43cd421e474fb4204a0410dfc8e9",
+  "withdrawn": false
+}
