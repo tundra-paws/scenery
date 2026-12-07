@@ -21,7 +21,7 @@ import type { Ground } from './ground.ts'
  * one is clear of every camera the tour has (a test).
  */
 export const BANKS: readonly Bank[] = [
-  { name: 'sound', bearing: -102, distance: 310, length: 320, height: 60 },
+  { name: 'sound', bearing: -102, distance: 300, length: 340, height: 60 },
   { name: 'firth', bearing: -64, distance: 340, length: 300, height: 36 },
   { name: 'north', bearing: 6, distance: 330, length: 280, height: 30 },
   { name: 'east', bearing: 72, distance: 310, length: 240, height: 26 },
@@ -68,7 +68,7 @@ const MIST_HALF = [ 1.1, 1.9 ] as const
  * the morning to a few low lines by noon.
  */
 const THINNEST = 0.2
-const EVENING  = { from: 36, to: -6 } as const
+const EVENING  = { from: 36, to: 6 } as const
 const MORNING  = { from: 3, to: 24 } as const
 
 /**

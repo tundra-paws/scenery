@@ -65,8 +65,9 @@ describe('the haar', () => {
     const ten   = haarAt(10)
 
     expect(night).toBeCloseTo(1, 2)
-    expect(ten).toBeGreaterThan(0.6)
-    expect(ten).toBeLessThan(0.9)
+    // Nearly all in by second ten, as the sun goes down into it.
+    expect(ten).toBeGreaterThan(0.85)
+    expect(ten).toBeLessThan(night)
 
     let thinnest = Infinity
 

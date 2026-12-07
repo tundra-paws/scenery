@@ -62,6 +62,9 @@ const BEARING = [ -1.75, -1.05 ] as const
 /** How high over the wall's foot a bird goes into it. */
 const LEDGE = 0.8
 
+/** How high a bird climbs out of the wall at first light before it makes off: enough to clear the brae on its way west. */
+const CLIMB = 20
+
 /**
  * Where they roost: the stretch of the head-dyke under the brae, within
  * `REACH` of this place, which `hero` looks across. The cloud comes over it
@@ -271,7 +274,7 @@ function place (bird: Starling, hour: Hour, time: number, roost: Point, out: Poi
   const off = smoothstep(0.1, 1, leave) ** 2
 
   out.x = bird.roost.x + (bird.away.x - bird.roost.x) * off
-  out.y = bird.roost.y + 18 * up + (bird.away.y - bird.roost.y - 18) * off
+  out.y = bird.roost.y + CLIMB * up + (bird.away.y - bird.roost.y - CLIMB) * off
   out.z = bird.roost.z + (bird.away.z - bird.roost.z) * off
 
   return true

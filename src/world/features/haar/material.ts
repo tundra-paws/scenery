@@ -10,13 +10,13 @@ import { printed } from '../../shared/output.ts'
 
 
 /** Distance through the air at which half of what reaches the eye from a bank is the sky's: nearer than the land beyond, which is seen through more of it. */
-const HALF_HAZE = 700
+const HALF_HAZE = 1100
 
 /** How high over the water a bank's foot melts into the air on the sea, in world units. */
 const MIST = 7
 
 /** How much of a bank's own colour its foot keeps at the water: a little, so the foot is still fog. */
-const FOOT = 0.25
+const FOOT = 0.45
 
 /** How much of its light a bank keeps at night: moonlit fog is a pale dark, not a lit wall. */
 const NIGHT = 0.5
