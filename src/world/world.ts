@@ -32,6 +32,10 @@ import { createPeats } from './shared/peats.ts'
 import type { Peats } from './shared/peats.ts'
 import { createPier } from './shared/pier.ts'
 import type { Pier } from './shared/pier.ts'
+import { createGannets } from './shared/gannets.ts'
+import type { Gannets } from './shared/gannets.ts'
+import { createScarfString } from './shared/scarf-string.ts'
+import type { ScarfString } from './shared/scarf-string.ts'
 import { createSeabirds } from './shared/seabirds.ts'
 import type { Seabirds } from './shared/seabirds.ts'
 import { createShelter } from './shared/shelter.ts'
@@ -174,6 +178,12 @@ export interface World {
   /** The scarfs that dry their wings on the skerry, and the eiders rafted on the bay. */
   seabirds: Seabirds
 
+  /** The gannets that fish the bay, going round high over it and dropping into it. */
+  gannets: Gannets
+
+  /** A string of scarfs that goes over low across the bay, so many times a day. */
+  string: ScarfString
+
   /** What is solid to a visitor on foot: the walls, with their doors, and the floors indoors. */
   solids: Solids
 
@@ -234,6 +244,8 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
     skerry,
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
+    gannets:  createGannets(ground.waterLevel, seed, quality.tier),
+    string:   createScarfString(ground.waterLevel, quality.tier),
     solids:   raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood, noost }),
     wash:     createWash(),
     clutter:  createClutter(),

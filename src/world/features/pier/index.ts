@@ -22,11 +22,16 @@ import { WALL } from './plan.ts'
 import { layStones } from './stones.ts'
 import { createTender } from './tender.ts'
 import { createSeabirdGuests } from '../skerry/birds.ts'
+import { createGannetGuests } from '../skerry/gannets.ts'
+import { createStringGuests } from '../skerry/string.ts'
 import { createBirds } from '../yair/birds.ts'
 import { yairGear } from '../yair/gear.ts'
 import { noostGear } from '../noost/gear.ts'
 import { placeTower } from './tower.ts'
 import type { Tender } from './tender.ts'
+
+/** The share of a low sun behind a bird that comes through its wings: a white one glows. */
+const FEATHERS = 0.85
 
 /**
  * The fishing: what the sea is worked from.
@@ -103,14 +108,17 @@ export function createPierFeature (world: World): Feature {
       }
 
       // The gulls are lit as the starlings are, a plain material with a
-      // colour to each lump, and so are drawn with their program.
+      // colour to each lump; but a wing is thin, and a white one between the
+      // eye and a low sun glows as the sail does (`letThrough`, which takes
+      // the colour twice: a black wing lets nothing through).
       const feathers = createLitMaterial(world, { name: 'pier-gulls' })
 
       feathers.sheds()
+      feathers.letThrough(FEATHERS)
 
       const level = (): number => world.tide.level.value
 
-      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level)))
+      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
 
       if (phone)
         keepOutOfMirror(gulls.mesh)
