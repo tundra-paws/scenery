@@ -23,7 +23,7 @@ The curator works within these and does not rewrite this section.
 
 **What this place is.** A small northern island that someone walked before you. Nobody is ever
 seen on it, only what they left: stones stacked on the summit, later a path, a shelter, a light.
-A stranger should know it as "the island with the cairn"; under it now is a house, its
+A stranger should know it as "the island with the cairn"; under it a house, its
 door open on the fire, a boat at anchor or under sail, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head, a stair in it up to a lantern somebody lights at sunset: a small boat in its lee, aground
@@ -49,7 +49,7 @@ running down into the sea. Its sheep are on the hill; four are penned in the fol
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
 Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a small mark on it, seals on its slabs,
-never nearer than that, and scarfs drying their wings; eiders raft under it. It lies off a mountain coast to the north-west, which
+never nearer than that, and scarfs drying their wings; eiders raft under it. Gannets fish the bay; scarfs go over low. It lies off a mountain coast to the north-west, which
 the sun goes down behind into the haar lying in the sound.
 
 **Mood and light.** One day at the summer's end in the north, turning once in the time the tour takes, so
@@ -65,7 +65,7 @@ the night is blue, not black, and there is always a light to see by.
 **Palette.** A handful, all in `src/world/shared/palette.ts`. Cool sky blues and a pale horizon
 for distance. Moss and dry-straw greens for the living ground. Warm sand at the edge. Grey stone:
 darker for what lies where it fell (`rock`), paler for what a hand has placed (`cairn`). One cold
-white (`foam`), where the sea runs out on the land, as first snow on the far tops, and on the gulls. Bare earth (`path`), sand's duller kin,
+white (`foam`), where the sea runs out on the land, as first snow on the far tops, and on the gulls and gannets. Bare earth (`path`), sand's duller kin,
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the shelter's lamp, the
 light at the pier's head and the boat's riding light, and the roads they lay on the water.
@@ -86,8 +86,8 @@ the near black of their faces and legs (`face`), which a black sheep is all over
 starlings and the scarfs are too. And one dyed
 thing, a worn red (`pennant`): cloth made only to be seen
 from the water, and never more than a scrap of it. A new colour needs a job none of these does.
-The sky's roles (zenith, horizon, light, fill, ground) are blended over five hours
-(`HOURS`) by the sun's height; at night the light is the moon's cold blue-white.
+The sky's roles are blended over five hours (`HOURS`) by the sun's height; at
+night the light is the moon's cold blue-white.
 
 **Motifs.**
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
@@ -122,14 +122,14 @@ The sky's roles (zenith, horizon, light, fill, ground) are blended over five hou
 - *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
   island and the sky lie upside down in it. It breaks white round
   whatever stands in it, and wets the sand it runs back off.
-- *Distance.* What is far is seen through air: fainter, bluer, into the sky on that side.
+- *Distance.* What is far is seen through air: fainter, bluer, into the sky.
 - *The flock.* Sheep, never people: grazing, looking round, walking a few strides;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
-  Their trods are worn into the turf.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. Into the walls at sunset, away at first light.
 - *The geese.* A ragged chevron.
 - *The seals.* Pale lumps on dark rock; one shows its head and is gone.
+- *The gannets.* White, black-handed, high; one folds and slants into the sea, in white.
 - *The haar.* Sea fog in long banks, the clouds' stuff lying on the water, its foot lost
   in the air. In as the sun goes down, the headland's tops over it; over the bay's low
   ground at night; burnt off by noon.
@@ -144,15 +144,15 @@ The sky's roles (zenith, horizon, light, fill, ground) are blended over five hou
   stops whoever walks; a door lets them in.
 - *The year.* Its back end, turning with the work: harvest, the birches gold from the
   outside in, their leaves down under them, the bracken gone to rust.
-- *Facets for form, grain for surface.* Low-poly and flat-shaded, few colours; a texture on
-  every surface: noise in the shader, never a photograph, grain and relief and no colour.
+- *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
+  surface a texture of noise, never a photograph: grain and relief, no colour.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture as quiet
-as it found it. Not photoreal: its textures stop at grain.
+as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the haar. Next: what the sea sends, flying.
+the last was the sea's birds flying. Next: the catch.
 
 ## Where it starts
 

@@ -8,14 +8,14 @@ this short.
 Each item is one day: a whole chapter, complete, plain in `hero` (little room left: the
 water is a strip along the bottom, the headland's foot is the haar's).
 
-1. **The sea's birds, flying.** Scarfs in a string low over the water to the skerry and
-   back (clear of the boat's round), eiders that dive, terns over the stacks.
-2. **The catch.** Fish in the small boat, the rack filling by the hour, a way and
+1. **The catch.** Fish in the small boat, the rack filling by the hour, a way and
    stepping stones from the böd over the burn's mouth to the landing.
+2. **What `hero` cannot hold.** Its frame is full; the next big things want their own
+   postcard and a thumbnail of their own (a framework day: a second picture).
 
 Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
-floors; waders that rise and wheel; sand that reads as sand in `hero`; dew where the haar
-lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in the böd.
+floors; waders that rise and wheel; eiders that dive; terns; sand that reads as sand in
+`hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd.
 
 ## Known problems
 
@@ -86,10 +86,9 @@ lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in 
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
   `boat/voyage.ts`): away 105 seconds of the afternoon, home at second 17.5, in the one
   pocket of water `hero` shows. Tests hold her off the skerry, the pier, the bottom and
-  the tour's camera. Her wake is the last nine seconds of her way (`wash.trail`); her
-  gulls (`boat/followers.ts`) are a mesh of their own, none at anchor.
-- **Cloth lets light through** (`letThrough` in `shared/lit.ts`): the sail and the washing,
-  not the pennant or the nets. Tuned on `boat` at second ten.
+  the tour's camera. Her wake is the last nine seconds of her way (`wash.trail`).
+- **Cloth and feathers let light through** (`letThrough` in `shared/lit.ts`): the sail,
+  the washing and every bird of the gulls' mesh, not the pennant or the nets.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`) on the west beach, left of the tower, on a bank of 0.7. The böd's
   floor is 0.9 over the land at its sea wall, its back dug in; its door stays shut, its
@@ -108,7 +107,7 @@ lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in 
   mesh, its lantern in the gear; eleven courses now. Its stair, and a lantern on a hook
   that burns all day, are in the hearth's mesh (`hearth/tower.ts`). The lamp is a second
   point light (`pier/beacon.ts`), out by day; every lit material pays for it. Its road
-  on the water is a column with dashes. The lamps' hours are `shared/lamps.ts`.
+  on the water is a column with dashes.
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks of flattened puffs
   on the sea, `sound` across the headland's foot, its tops just over it in `hero` at second
   ten (a test). Its height is `haarAt` of the sun's (near all in by second ten, thinnest at
@@ -157,6 +156,11 @@ lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in 
   every wing out at second ten (a test); they and the eiders (`shared/seabirds.ts`) are
   drawn with the pier's gulls. The raft is typed (`RAFT`) inshore of the boat's way home:
   in `hero` she and a rock hide it at second ten.
+- **The gannets are typed in to fit `hero`** (`WHEEL`, `SHOAL` in `shared/gannets.ts`):
+  round over the berth, over her mast; every dive slants into one shoal off the pier's
+  head, none while she goes out (`QUIET`). East of the berth the tour's legs and her way
+  home leave no room (tests). The string of scarfs (`WAY` in `shared/scarf-string.ts`)
+  keeps south of every camera. Both are the gulls' guests; feathers let a low sun through.
 
 - **The heather is a rule, not a map** (`shared/moor.ts`): above a fifth of the relief, off
   slopes over 0.3, in noise patches. The land's colour and the bushes read it.
@@ -178,13 +182,10 @@ lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in 
 - **The burn's course is the land's** (`shared/burn.ts`): it falls from `SPRING` (typed in to
   fit `hero`) and turns aside from the path and the landing's slip (`SHY`, `NEAR`). Its
   water lies on the land, which is not cut for it. The pool is a slow reach, not level.
-- **The mill is typed in to fit `hero`** (`ABOVE_POOL`, `MILL_RACE` in `shared/mill.ts`):
-  astride the burn on the one gentle shelf. The wheel and the stone over it turn at one
-  pace (`aSpin`, in the insides' material). Its room is in the hearth's mesh
-  (`hearth/mill.ts`); the lamp burns all day, and the slit (`WINDOW`) is typed so `hero`
-  sees the lamp through it (a test). `grist` stands at its door, between `yard` and
-  `mill`: the brae there is steep and the view low, and at that second the tour's sway
-  carries it downhill: a stop added before it moves that (`tour.test.ts` will say).
+- **The mill is typed in to fit `hero`** (`ABOVE_POOL`, `MILL_RACE` in `shared/mill.ts`),
+  astride the burn. Wheel and stone turn at one pace (`aSpin`). Its room is in the
+  hearth's mesh; the slit (`WINDOW`) is typed so `hero` sees its lamp (a test). `grist`
+  is low on a steep brae: a stop added before it moves the tour's sway there.
 - **The harvest is a rule** (`CARRIED`, `STANDING` in `infield/rigs.ts`): of a plot of barley
   the first two rigs are stubble, the last stands, the rest are in stooks.
 - **The yard is typed in to fit `hero`** (`KILN`, `STACKS` in `shared/yard.ts`): four
@@ -205,10 +206,9 @@ lay; a lasting wake; a stair climbed; lamps lit at dusk, not all day; a lamp in 
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 79%, mobile 86% (the haar: 10k on a phone, half its first cost);
-  draws 127 of 160 and 88 of 100: a phone's next day must pay first, nothing is left to
-  merge cheaply there (the insides are one mesh, the sea's birds the gulls'). Programs 35
-  of 40. The next room on desktop is the land, drawn three times. What is lit only at
+- Triangles: desktop 79%, mobile 86%; draws 127 of 160 and 88 of 100: a phone's next
+  day must pay first, nothing is left to merge cheaply there (the insides are one mesh,
+  the sea's birds the gulls'). Programs 36 of 40 (feathers let light through). The next room on desktop is the land, drawn three times. What is lit only at
   night is not drawn by day. On a phone no building's stones or dyke's cope throw a
   shadow, and none is in the mirror.
 
