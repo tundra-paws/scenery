@@ -1,0 +1,48 @@
+{
+  "id": 38,
+  "dir": "i/0038/",
+  "date": "2026-12-09",
+  "sha": "9dbbad7c0f8f665afb6d49fbebbd434bf8d0b34e",
+  "title": "The gannets, and a string of scarfs",
+  "summary": "Gannets go round high over the bay against the hill's foot and slant one by one into the deep water off the pier's head in a burst of white; scarfs go over low in a string; a postcard of the gannets.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-09-the-sea-s-birds-flying.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 127,
+      "triangles": 634822,
+      "live": {
+        "buffers": 658,
+        "textures": 10,
+        "programs": 36,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 148
+      }
+    },
+    "mobile": {
+      "draws": 88,
+      "triangles": 258997,
+      "live": {
+        "buffers": 436,
+        "textures": 10,
+        "programs": 36,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 88
+      }
+    }
+  },
+  "bytes": {
+    "new": 468384,
+    "site": 11742624
+  },
+  "three": "0.184.0",
+  "distHash": "89f338f23c74c374042e5f71654a34de0b5f9a7cc62a8e881729cac36919dc1d",
+  "withdrawn": false
+}
