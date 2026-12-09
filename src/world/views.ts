@@ -44,7 +44,9 @@ import type { Ground } from './shared/ground.ts'
  * across the sound and the headland stands up out of it, and last low off
  * the pier's head, on the way back out:
  * the pier, the small boat in its lee, the nets along the beach and the
- * cairn over them all, until `hero` again.
+ * cairn over them all; out a little onto the water, looking back in at
+ * the gannets going round over the bay and dropping into it, until `hero`
+ * again.
  *
  * The loop is also a day (`shared/daylight.ts`), so the order is the hours
  * too. `hero` is the last of the afternoon, the landing is sunset, the walk
@@ -125,6 +127,12 @@ import type { Ground } from './shared/ground.ts'
  * one it means: a far one bends the leg in from `yair` into a whip. The
  * longer day showed the starlings' climb out of the wall at first light
  * came within two units of the brae: they climb higher now (`CLIMB`).
+ * `gannets` stands between `pier` and `hero` on time of its own, twelve
+ * seconds: its stop, its leg, and a second more on the leg in from `pier`,
+ * which turned the camera a shade too fast in five. Low on the water south
+ * of the boat's berth, it looks in up the line of the gannets' round
+ * (`shared/gannets.ts`) to the hill: its look-point is far, past them, on
+ * the line `hero`'s own lies along, or the leg in bends into a whip.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -157,7 +165,8 @@ export const VIEWS: readonly View[] = [
   { name: 'yair', at: [ 46.2, 98.6 ], height: 3.1, look: [ 35.5, 96.4 ], lookHeight: 0.9, travel: 6 },
   { name: 'strand', at: [ 46.5, 105 ], height: 1.6, look: [ 20, 101.5 ], lookHeight: -0.4, travel: 7 },
   { name: 'haar', at: [ -26, 106 ], height: 3, look: [ -86, 107 ], lookHeight: 10, travel: 8 },
-  { name: 'pier', at: [ 66.5, 101.5 ], height: 3.4, look: [ 47.5, 87 ], lookHeight: 5.5, travel: 4 },
+  { name: 'pier', at: [ 66.5, 101.5 ], height: 3.4, look: [ 47.5, 87 ], lookHeight: 5.5, travel: 5 },
+  { name: 'gannets', at: [ 70.5, 104.5 ], height: 2.4, look: [ 52, 81 ], lookHeight: 14, travel: 6 },
 ]
 
 /**
