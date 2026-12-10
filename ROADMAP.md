@@ -19,8 +19,7 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
 
 ## Known problems
 
-- **The ring is the sky's** (`shared/halo.ts`): one function of the angle from the sun,
-  or the moon. Tuned on `hero` at second ten (a test). It lights nothing.
+- **The ring is the sky's** (`shared/halo.ts`), tuned on `hero` at second ten. It lights nothing.
 - **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`), in the rain
   of two typed showers (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in
   `seaward` and `ridge` at second ten, all of it over the cairn from `east` and
@@ -81,8 +80,7 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
   unlit mesh for every inside, its light worked out a corner (`Interior`). No shadow
   inside; no fire lights anything past its door. The land is left out under the house's
   floor (`openTheFloor`). Rain and leaves fall through roofs. `hearth`'s legs are slow.
-- **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`): the first
-  comes at the camera at second ten (a test). They never land and keep no hours.
+- **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`). They never land.
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
   `boat/voyage.ts`): away 105 seconds of the afternoon, home at second 17.5, in the one
   pocket of water `hero` shows. Tests hold her off the skerry, the pier, the bottom and
@@ -90,40 +88,39 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
 - **Cloth and feathers let light through** (`letThrough` in `shared/lit.ts`): the sail,
   the washing and every bird of the gulls' mesh, not the pennant or the nets.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
-  `shared/noost.ts`) on the west beach, left of the tower, on a bank of 0.7. The böd's
-  floor is 0.9 over the land at its sea wall, its back dug in; its door stays shut, its
-  roof is tarred boards. The noost is the land left out (`openTheFloor`), a floor and a
-  lining of its own; the old boat is the hull at 0.72, greyed. All in the pier's two
-  meshes: no draw call. In `hero` the noost is under the bank.
+  `shared/noost.ts`) on the west beach, left of the tower. The böd's door stays shut. The
+  noost is the land left out (`openTheFloor`); the old boat is the hull at 0.72. All in
+  the pier's two meshes. In `hero` the noost is under the bank.
+- **The kelp is typed in to fit `hero`** (`KILNS` in `shared/kelp.ts`): three kilns at the
+  top of the west beach, at the land's 0.8, the two west ones burning. Their stones and
+  weed are the pier's meshes, their glow the hearth's. The smoke is the island's one mesh
+  (`features/smoke`, a colour a puff) and rolls up the brae over the land (`floor`,
+  `CLEAR`): too far east and it lies under `summit`, too far west and the leg from
+  `island` to `shore` flies into it (tests). In `hero` it is the bank on the west flank;
+  the kilns are behind the böd. Not solid; nothing lights the smoke from below.
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`), on the
   contour between the house and the field. The flock is told (`clutter`); a visitor is not.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`). Tests
   hold it off the tour and every camera.
-- The beach nets are opaque folds, moved on the CPU.
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
-  no boulder, pennant, smoke or waymark.
-- **The light's tower is the pier's** (`pier/tower.ts`): its stones are in the pier's
-  mesh, its lantern in the gear; eleven courses now. Its stair, and a lantern on a hook
-  that burns all day, are in the hearth's mesh (`hearth/tower.ts`). The lamp is a second
-  point light (`pier/beacon.ts`), out by day; every lit material pays for it. Its road
-  on the water is a column with dashes.
-- **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks of flattened puffs
-  on the sea, `sound` across the headland's foot, its tops just over it in `hero` at second
-  ten (a test). Its height is `haarAt` of the sun's (near all in by second ten, thinnest at
-  noon); the mist on the bay's low ground (`LOW_GROUND`, a square) is `mistAt`, night only.
-  Tests keep every camera of the tour out of both. Opaque, lights nothing, casts no shadow;
-  the sea gives back a 20-facet copy. Not in the land's haze: the far coast is.
-- **The aurora is drawn round the camera like the stars** (`features/aurora`): a curtain
-  in the north, on the darkest of the night (`DARK`). It lights nothing.
-- The clouds' shadow and the sun's shadow map do not know each other. The clouds' is laid
-  as if the light never stood under 24 degrees (`REACH`).
+  no boulder, pennant, smoke or waymark. A phone's puffs are dodecahedra. Its draws are at
+  87 of 100 and its triangles 266k of 300k in `hero`: the next day there gives back first.
+- **The light's tower is the pier's** (`pier/tower.ts`); its stair and a lantern that
+  burns all day are in the hearth's mesh. The lamp is a second point light
+  (`pier/beacon.ts`), out by day; every lit material pays for it.
+- **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks of flattened puffs,
+  `sound` across the headland's foot in `hero` at second ten (a test); `haarAt` of the
+  sun's height, and the night's mist on the bay's low ground (`mistAt`). Tests keep the
+  tour out of both. Opaque; the sea gives back a 20-facet copy.
+- **The aurora is drawn round the camera like the stars** (`features/aurora`). It lights nothing.
+- The clouds' shadow and the sun's shadow map do not know each other (`REACH`).
 - `HEAD_START` in `shared/wind.ts` was picked by looking at second ten: the low sun stands
   clear of the clouds in `hero`. Change the clouds, the wind or the sun's place then and
   pick it again, and the first shower's `OPENING` with it.
 
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
-  (418 s; the tide is half of it). `NIGHT` and `TURNED` (the slow part's seconds and its
+  (464 s; the tide is half of it). The gannets' `QUIET` counts back from its end. `NIGHT` and `TURNED` (the slow part's seconds and its
   turn) hold the stops from `landing` to `ridge` at their hours, and `TEN` holds second ten's
   sun; `EDGE`, `SLOW`, `NOON` and `OPENING` follow. `ridge` is half a degree after sunrise.
 - Every thumbnail is taken at second ten: the gallery never shows the night. A second

@@ -31,7 +31,8 @@ when the tide is out, creels, nets drying on poles, fish on a rack. The bay shel
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
-gear, its roof tarred boards, and an old boat in a noost dug into the bank. A
+gear, its roof tarred boards, and an old boat in a noost dug into the bank; past
+it the kelp burns in kilns at the beach's top, its smoke rolling up the brae. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
 fold it goes under a mill no bigger than a byre, and turns the wheel under its floor and
@@ -67,12 +68,12 @@ for distance. Moss and dry-straw greens for the living ground. Warm sand at the 
 darker for what lies where it fell (`rock`), paler for what a hand has placed (`cairn`). One cold
 white (`foam`), where the sea runs out on the land, as first snow on the far tops, and on the gulls and gannets. Bare earth (`path`), sand's duller kin,
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
-sun's cream, and the deeper amber of a flame someone lit (`lamp`): the shelter's lamp, the
-light at the pier's head and the boat's riding light, and the roads they lay on the water.
-One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, only where the tide covers. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own: the sun's cream where they are
-lit, the sky's blues where they are not. Rain and the haar are the same; smoke is a little sky, the peat's reek blue.
+sun's cream, and the deeper amber of a flame someone lit (`lamp`): the lamps, the fires, and the roads
+they lay on the water.
+One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, where the tide covers or carried up to dry and burn. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own: the sun's cream where they are
+lit, the sky's blues where they are not. Rain and the haar are the same; smoke is a little sky, the peat's reek blue, the kelp's white.
 One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
-came by sea and did not grow here: the boat, its oars, its mast; tarred near black where it
+came by sea and did not grow here; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
 wool, undyed, greyed by salt in the sail; linen is the same cream gone toward stone. One pale thing that grows: birch `bark`, near white, scarred with the
 rock's grey taken almost to black; its leaves are the meadow's own two greens, going over to the barley's gold made riper (`leaf`), and its cut
@@ -93,16 +94,15 @@ night the light is the moon's cold blue-white.
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
   wall is laid in level courses with its corners locked; a roof is the hill's own turf. A field
   dyke rides the land, three courses and a cope set on edge.
-- *Wind.* One shared signal that grass, water, clouds, smoke, a boat at its anchor, every
-  birch and the barley all read. Steady and gentle; what shows it is that everything
-  answers to it together.
+- *Wind.* One shared signal that grass, water, clouds, smoke, the boats, the birches and
+  the barley all read. Steady and gentle; everything answers to it together.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, blankets
   and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun comes through it.
 - *What grows.* Grass, and birch: one wood on low gentle ground. A tree is a pale trunk and
   a few faceted lumps of leaves, never a model of a tree.
 - *The high air.* Over the low clouds a thin mackerel sky, combed into streaks by a wind
-  aloft that turns from the one below; it thins at night so the stars show between.
+  aloft that turns from the one below; it thins at night.
   Its ice rings a low sun, and the moon, with a mock sun at either hand.
 - *Showers.* A few heavier clouds trail rain. One is in the sound as the visit opens;
   another has just gone over. What they leave (`world.weather`): stone and turf
@@ -137,7 +137,7 @@ night the light is the moon's cold blue-white.
   stir, a boat to row out in; the yair, which fishes by itself; an old boat roped down.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
-- *Work left running.* The mill turns, the kiln smokes, the spade stands in the bank, a stack is
+- *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank, a stack is
   half built with the sledge beside it: somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
   the sun: amber within, cooler by the door. What is in it is what somebody uses. A wall
@@ -152,7 +152,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the sea's birds flying. Next: the catch.
+the last was the kelp burning. Next: the catch.
 
 ## Where it starts
 
