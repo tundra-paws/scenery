@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-09T06:07:50.776Z",
+  "updated": "2026-12-10T06:04:18.541Z",
   "iterations": [
     {
       "id": 1,
@@ -1825,6 +1825,54 @@
       },
       "three": "0.184.0",
       "distHash": "89f338f23c74c374042e5f71654a34de0b5f9a7cc62a8e881729cac36919dc1d",
+      "withdrawn": false
+    },
+    {
+      "id": 39,
+      "dir": "i/0039/",
+      "date": "2026-12-10",
+      "sha": "36caae9e726b4a3afe96d9d8210c2cd095437ec6",
+      "title": "The kelp burning on the west beach",
+      "summary": "Past the böd, three stone-lined kilns at the top of the west beach burn the weed the sea threw up; their thick white smoke rolls up the brae; tangles stand in stooks and lie over stances; a postcard.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-10-the-kelp.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 125,
+          "triangles": 665705,
+          "live": {
+            "buffers": 653,
+            "textures": 10,
+            "programs": 36,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 145
+          }
+        },
+        "mobile": {
+          "draws": 87,
+          "triangles": 265876,
+          "live": {
+            "buffers": 433,
+            "textures": 10,
+            "programs": 36,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 87
+          }
+        }
+      },
+      "bytes": {
+        "new": 474053,
+        "site": 12216701
+      },
+      "three": "0.184.0",
+      "distHash": "1e78fdcb750341872bed28b3a66c2238e103b4ab2ec8ca2f9764e383d5e256c1",
       "withdrawn": false
     }
   ]
