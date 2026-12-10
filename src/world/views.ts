@@ -40,7 +40,8 @@ import type { Ground } from './shared/ground.ts'
  * pool the ebb has left, the heron in it and the gulls over it, on to the
  * lip of the strand, low, looking along the
  * tide's edge into the sun: the waders at it, the burn fanned out over the
- * sand, out onto the water off the west beach, low, where the haar lies
+ * sand, on past the böd to the kelp burning at the top of the west beach,
+ * its smoke rolling up the brae, out onto the water off the west beach, low, where the haar lies
  * across the sound and the headland stands up out of it, and last low off
  * the pier's head, on the way back out:
  * the pier, the small boat in its lee, the nets along the beach and the
@@ -133,6 +134,11 @@ import type { Ground } from './shared/ground.ts'
  * of the boat's berth, it looks in up the line of the gannets' round
  * (`shared/gannets.ts`) to the hill: its look-point is far, past them, on
  * the line `hero`'s own lies along, or the leg in bends into a whip.
+ * `kelp` stands between `strand` and `haar` on time of its own, eleven
+ * seconds: its stop and its leg. Over the shallows off the west beach, it
+ * looks along the top of the beach at the kilns and up the brae their smoke
+ * rolls up; `haar` is a short turn on from it. The gannets keep quiet while
+ * the boat goes out, which is counted back from the day's end (`QUIET`).
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -164,6 +170,7 @@ export const VIEWS: readonly View[] = [
   { name: 'noost', at: [ 29, 102 ], height: 6.5, look: [ 18.5, 91.5 ], lookHeight: 0.6, travel: 5 },
   { name: 'yair', at: [ 46.2, 98.6 ], height: 3.1, look: [ 35.5, 96.4 ], lookHeight: 0.9, travel: 6 },
   { name: 'strand', at: [ 46.5, 105 ], height: 1.6, look: [ 20, 101.5 ], lookHeight: -0.4, travel: 7 },
+  { name: 'kelp', at: [ -6, 101 ], height: 2.6, look: [ -24, 89 ], lookHeight: 2.5, travel: 6 },
   { name: 'haar', at: [ -26, 106 ], height: 3, look: [ -86, 107 ], lookHeight: 10, travel: 8 },
   { name: 'pier', at: [ 66.5, 101.5 ], height: 3.4, look: [ 47.5, 87 ], lookHeight: 5.5, travel: 5 },
   { name: 'gannets', at: [ 70.5, 104.5 ], height: 2.4, look: [ 52, 81 ], lookHeight: 14, travel: 6 },

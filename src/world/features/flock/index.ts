@@ -174,10 +174,10 @@ export function createFlockFeature (world: World): Feature {
     name: 'flock',
 
     build ({ scene, rng }) {
-      const { ground, summit, path, shelter, infield, wood, burn, mill, yard, peats, noost, clutter, quality } = world
-      const flock                                                                                              = createFlock({ ground, summit, path, shelter, infield, wood, burn, mill, yard, peats, noost }, world.seed, quality.tier, clutter.distanceTo)
-      const count                                                                                              = flock.sheep.length
-      const seed                                                                                               = rng.fork('flock:fleece').int(1, 1_000_000)
+      const { ground, summit, path, shelter, infield, wood, burn, mill, yard, peats, noost, kelp, clutter, quality } = world
+      const flock                                                                                                    = createFlock({ ground, summit, path, shelter, infield, wood, burn, mill, yard, peats, noost, kelp }, world.seed, quality.tier, clutter.distanceTo)
+      const count                                                                                                    = flock.sheep.length
+      const seed                                                                                                     = rng.fork('flock:fleece').int(1, 1_000_000)
 
       herd = {
         flock,

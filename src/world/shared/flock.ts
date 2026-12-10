@@ -11,6 +11,7 @@ import type { Mill } from './mill.ts'
 import type { Path, Waypoint } from './path.ts'
 import type { Shelter } from './shelter.ts'
 import type { Wood } from './wood.ts'
+import type { Kelp } from './kelp.ts'
 import type { Noost } from './noost.ts'
 import type { Peats } from './peats.ts'
 import type { Yard } from './yard.ts'
@@ -184,6 +185,9 @@ interface Site {
 
   /** The böd and the noost on the west beach, where there are any. */
   noost?: Noost
+
+  /** The kilns on the beach beyond them, and the weed drying by them, where there are any. */
+  kelp?: Kelp
 }
 
 /** Whether a sheep may stand at a place: penned in the fold, or out on the island. */
@@ -202,13 +206,13 @@ export interface Flock {
 
 /** The rule for a place a sheep may graze: on the island's open grass, clear of everything that stands on it. */
 function makeRule (site: Site, clear: (x: number, z: number) => number): Rule {
-  const { ground, summit, path, shelter, infield, wood, burn, mill, yard, peats, noost } = site
-  const cameras                                                                          = VIEWS.map(view => resolveView(view, ground).position)
-  const fold                                                                             = infield.fold
-  const dry                                                                              = (x: number, z: number): boolean => burn === undefined || burn.distanceTo(x, z) > OFF_BURN
+  const { ground, summit, path, shelter, infield, wood, burn, mill, yard, peats, noost, kelp } = site
+  const cameras                                                                                = VIEWS.map(view => resolveView(view, ground).position)
+  const fold                                                                                   = infield.fold
+  const dry                                                                                    = (x: number, z: number): boolean => burn === undefined || burn.distanceTo(x, z) > OFF_BURN
 
   /** Off everything built and the ways to it. */
-  const open = (x: number, z: number): boolean => [ shelter, mill, yard, peats, noost ].every(house => house === undefined || house.distanceTo(x, z) > OFF_SHELTER && house.distanceToSpur(x, z) > OFF_SPUR)
+  const open = (x: number, z: number): boolean => [ shelter, mill, yard, peats, noost, kelp ].every(house => house === undefined || house.distanceTo(x, z) > OFF_SHELTER && house.distanceToSpur(x, z) > OFF_SPUR)
 
   return (x, z, penned) => {
     const height = ground.heightAt(x, z)

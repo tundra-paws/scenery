@@ -10,6 +10,7 @@ import { placeTower } from '../pier/tower.ts'
 import type { Feature, World } from '../../world.ts'
 import { createRoom } from './house.ts'
 import { createKilnFire } from './kiln.ts'
+import { createKelpFires } from '../kelp/fire.ts'
 import { createMillRoom } from './mill.ts'
 import { createTowerStair } from './tower.ts'
 
@@ -61,12 +62,14 @@ export function createHearthFeature (world: World): Feature {
       }, quality.tier === 'mobile', stood)
 
       const stair   = createTowerStair(placeTower(world.pier), quality.tier === 'mobile')
-      const insides = mergeGeometries([ room, kiln, grist, stair ])
+      const kelp    = createKelpFires(world.kelp)
+      const insides = mergeGeometries([ room, kiln, grist, stair, kelp ])
 
       room.dispose()
       kiln.dispose()
       grist.dispose()
       stair.dispose()
+      kelp.dispose()
       insides.computeBoundingBox()
       insides.computeBoundingSphere()
 

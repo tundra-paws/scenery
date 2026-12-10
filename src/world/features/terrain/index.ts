@@ -132,7 +132,7 @@ export function createTerrain (world: World): Feature {
       material.finish(land.surface)
       material.positionNode = land.position
 
-      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way ], traceTrods(world, world.seed))
+      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way, world.kelp.way ], traceTrods(world, world.seed))
 
       shore = wetTheShore(material, world.wind, world.tide)
 

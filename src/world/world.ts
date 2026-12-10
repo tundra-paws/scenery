@@ -20,6 +20,8 @@ import { GRID_SEGMENTS, createHeightGrid } from './shared/height-grid.ts'
 import type { HeightGrid } from './shared/height-grid.ts'
 import { createInfield } from './shared/infield.ts'
 import type { Infield } from './shared/infield.ts'
+import { createKelp } from './shared/kelp.ts'
+import type { Kelp } from './shared/kelp.ts'
 import { createMill } from './shared/mill.ts'
 import type { Mill } from './shared/mill.ts'
 import { createMoor } from './shared/moor.ts'
@@ -111,6 +113,7 @@ export type Feature = AppModule<WorldState>
  * And for the fishing the tide does: the yair across the burn's mouth.
  * And for what the sea sends: the scarfs on the skerry and the eiders.
  * And for where the boats are kept: the böd and the noost on the west beach.
+ * And for what is burnt beyond them: the kelp, in its kilns at the beach's top.
  * And for what all of that is to somebody walking: solid, but for its doors.
  */
 export interface World {
@@ -155,6 +158,9 @@ export interface World {
 
   /** The böd on the west beach, the noost beside it with the old boat in it, and the slip below. */
   noost: Noost
+
+  /** The kilns at the top of the west beach the weed is burnt in, the stances and stooks it dries on, and the way along to them. */
+  kelp: Kelp
 
   /** The yair on the strand at the burn's mouth: its wall, the eye the burn goes out by, and the stakes of the fence on it. */
   yair: Yair
@@ -236,6 +242,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     peats:    createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
     pier,
     noost,
+    kelp:     createKelp(ground, noost),
     yair:     createYair(ground, burn),
     infield,
     washing:  createWashing(ground),

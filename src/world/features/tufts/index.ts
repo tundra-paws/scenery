@@ -82,7 +82,7 @@ function createTuftGeometry (): THREE.BufferGeometry {
 
 /** Whether feet go here, a wall stands here or the ground was dug: off every way, house, wall and bank, and out of the field. */
 function trodden (world: World, x: number, z: number): boolean {
-  const built = [ world.shelter, world.mill, world.yard, world.pier, world.peats, world.noost ]
+  const built = [ world.shelter, world.mill, world.yard, world.pier, world.peats, world.noost, world.kelp ]
 
   return world.path.distanceTo(x, z) < OFF_PATH ||
     built.some(place => place.distanceTo(x, z) < OFF_SHELTER || place.distanceToSpur(x, z) < OFF_SPUR) ||

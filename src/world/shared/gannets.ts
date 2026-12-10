@@ -28,9 +28,11 @@ export const SHOAL = { x: 62.5, z: 98.5, spread: 1.2 } as const
 /**
  * The part of the day, in seconds of `DAY`, when none folds: the boat goes
  * out past the shoal then. A bird whose fold falls in it goes on round
- * instead.
+ * instead. Counted back from the day's end, as her going out is: she is
+ * home at a second of the next day (`HOME_AT` in `boat/voyage.ts`), so a
+ * longer day sends her out that much later.
  */
-export const QUIET = [[ 345, 382 ]] as const
+export const QUIET = [[ DAY - 108.23, DAY - 71.23 ]] as const
 
 /** Seconds a round takes, the least and the most: slow, a bird looking down for fish. */
 const ROUND = [ 9, 14 ] as const

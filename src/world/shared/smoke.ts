@@ -42,13 +42,38 @@ const THIN = 0.42
  * Smoke has no colour of its own, but what peat sends up is fine enough to
  * turn the light blue, as the far hills are: so it is a little sky.
  */
-const REEK = new THREE.Color(PALETTE.skyFill).lerp(new THREE.Color(PALETTE.zenith), 0.3)
+export const REEK = new THREE.Color(PALETTE.skyFill).lerp(new THREE.Color(PALETTE.zenith), 0.3)
 
 /** What the reek does to the haze that shows through it: takes the warmth out, and keeps the blue. */
 const COOLS = [ 0.62, 0.8, 1.08 ] as const
 
+/** How far over the land a puff carried along it keeps its middle, as a part of its size: so it rolls on the land, its foot a little in it. */
+const CLEAR = 0.45
+
+/** What a plume of no colour of its own takes from the material: all of it. */
+const WHITE = new THREE.Color(1, 1, 1)
+
 /** Module-scope scratch, so moving a puff allocates nothing. */
 const dummy = new THREE.Object3D()
+
+/**
+ * One fire's smoke among several in the one mesh: where it leaves the fire,
+ * how big a fire it is, how many puffs it has to the house's one, how much
+ * of the time a fire that size would keep a puff it keeps it, and how much
+ * of a chimney's lift it has: a smoke that is heavy with wet and salt is
+ * held down, and rolls along the land, kept over it (`rolls`, by the
+ * smoke's `floor`). And its colour, where smokes of more than one kind of
+ * fire share a mesh: the material's own, if not said.
+ */
+export interface Plume {
+  from:    THREE.Vector3
+  fire:    number
+  thick:   number
+  last:    number
+  rise:    number
+  rolls?:  true
+  colour?: THREE.Color
+}
 
 /** The smoke: its mesh, and the one thing done to it every step. */
 export interface Smoke {
@@ -63,8 +88,8 @@ interface SmokeOptions {
   seed: number
   wind: Wind
 
-  /** The top of the chimney, in the world. */
-  from: THREE.Vector3
+  /** The top of the chimney, in the world; or every fire this smoke is the smoke of. */
+  from: THREE.Vector3 | readonly Plume[]
 
   /** What the puffs are drawn with (`createSmokeMaterial`). */
   material: THREE.Material
@@ -78,11 +103,22 @@ interface SmokeOptions {
    * its plume is thinner and shorter and still one thing.
    */
   fire?: number
+
+  /**
+   * The land under the smoke, where it may be carried over rising ground: a
+   * puff of a plume that rolls is kept over it, so the plume climbs a brae
+   * and does not go into it.
+   */
+  floor?: (x: number, z: number) => number
 }
 
-/** One puff: the clouds' own shape in small, all the way round. */
-function createPuffGeometry (seed: number): THREE.BufferGeometry {
-  const geometry = new THREE.IcosahedronGeometry(1, 1)
+/**
+ * One puff: the clouds' own shape in small, all the way round. A phone's is
+ * cut coarser, twelve faces and not twenty split in four: smoke is soft and
+ * small on its screen, and it is most of the island's puffs that move.
+ */
+function createPuffGeometry (seed: number, tier: QualityTier): THREE.BufferGeometry {
+  const geometry = tier === 'mobile' ? new THREE.DodecahedronGeometry(1, 0) : new THREE.IcosahedronGeometry(1, 1)
   const noise    = createNoise3D(seed)
   const position = geometry.getAttribute('position')
 
@@ -108,8 +144,8 @@ function createPuffGeometry (seed: number): THREE.BufferGeometry {
  * so smoke at night is not lit from within by the day's sky, and peat smoke
  * at sunset is still blue.
  */
-export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color): THREE.Material {
-  const material = createLitMaterial(air, { name: 'smoke', color: REEK })
+export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color, colour: THREE.Color = REEK): THREE.Material {
+  const material = createLitMaterial(air, { name: 'smoke', color: colour })
 
   material.emissiveNode = heldColour({ value: haze }).mul(vec3(...COOLS))
     .mul(THIN)
@@ -132,59 +168,85 @@ export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0
  * whenever it is asked for. Puffs are opaque, like the clouds: they come from
  * nothing and thin to nothing by size, not by fading.
  */
-export function createSmoke ({ tier, seed, wind, from, material, name = 'shelter-smoke', fire = 1 }: SmokeOptions): Smoke {
-  const count = PUFFS[tier]
-  const life  = LIFE * fire
+export function createSmoke ({ tier, seed, wind, from, material, name = 'shelter-smoke', fire = 1, floor }: SmokeOptions): Smoke {
+  const plumes = from instanceof THREE.Vector3 ? [{ from, fire, thick: 1, last: 1, rise: 1 }] : from
+  const counts = plumes.map(plume => Math.round(PUFFS[tier] * plume.thick))
+  const firsts = counts.map((_, index) => counts.slice(0, index).reduce((sum, count) => sum + count, 0))
+  const count  = counts.reduce((sum, each) => sum + each, 0)
 
-  const mesh  = new THREE.InstancedMesh(createPuffGeometry(seed), material, count)
-  const reach = life * (RISE + wind.speed * (CARRY + GUST))
+  const mesh = new THREE.InstancedMesh(createPuffGeometry(seed, tier), material, count)
 
   mesh.name = name
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
 
+  // A colour a puff, where the plumes are of more than one kind: the same puff is always the same fire's.
+  if (plumes.some(plume => plume.colour))
+    plumes.forEach((plume, index) => {
+      for (let puff = 0; puff < counts[index]!; puff += 1)
+        mesh.setColorAt(firsts[index]! + puff, plume.colour ?? WHITE)
+    })
+
   // The puffs move every step, so the sphere three culls by is given once,
-  // wide enough for the plume wherever the wind lays it.
-  mesh.boundingSphere = new THREE.Sphere(from.clone(), reach)
+  // wide enough for every plume wherever the wind lays it.
+  const middle = plumes.reduce((sum, plume) => sum.add(plume.from), new THREE.Vector3()).divideScalar(plumes.length)
+  const reach  = Math.max(...plumes.map(plume => middle.distanceTo(plume.from) + LIFE * plume.fire * plume.last * (RISE * plume.rise + wind.speed * (CARRY + GUST)) + (plume.rolls && floor ? FULL * plume.fire : 0)))
+
+  mesh.boundingSphere = new THREE.Sphere(middle, reach)
 
   return {
     mesh,
 
     drift (time) {
-      for (let puff = 0; puff < count; puff += 1) {
-        const turn = time / life + puff / count
-        const born = Math.floor(turn)
-        const age  = turn - born
-        const gone = age * life
-
-        // How hard it was blowing over the chimney when this puff left it.
-        const gust  = wind.gustAt(from.x, from.z, time - gone)
-        const speed = wind.speed * (CARRY + GUST * gust)
-
-        // Every puff that has ever left has its own shape and its own way of
-        // wandering, from which puff it is and how many times it has left.
-        // It swells as it leaves, and only near the end does it thin away, so
-        // the plume is one thing for most of its length and crumbs at its tip.
-        const size  = fire * (BORN + (FULL - BORN) * smoothstep(0, 0.35, age)) * smoothstep(0, 0.03, age) * (1 - smoothstep(0.62, 1, age))
-        const far   = speed * (gone - CATCH * (1 - Math.exp(-gone / CATCH)))
-        const stray = STRAY * fire * Math.sqrt(age)
-
-        dummy.position.set(
-          from.x + wind.direction[0] * far + (hash2(born, puff + 0.3) - 0.5) * stray,
-          from.y + RISE * gone * (1 - TIRE * age) + (hash2(born + 0.7, puff) - 0.5) * stray,
-          from.z + wind.direction[1] * far + (hash2(puff + 0.6, born + 0.2) - 0.5) * stray,
-        )
-        dummy.rotation.set(hash2(puff, born + 0.4) * 6.28 + gone * 0.21, hash2(born, puff + 0.9) * 6.28 + gone * 0.13, 0)
-        dummy.scale.set(size * (0.8 + 0.6 * hash2(puff, born)), size * (0.7 + 0.4 * hash2(born + 0.5, puff)), size * (0.8 + 0.6 * hash2(puff + 0.5, born)))
-        dummy.updateMatrix()
-
-        mesh.setMatrixAt(puff, dummy.matrix)
-      }
+      plumes.forEach((plume, index) => {
+        drift(mesh, plume, firsts[index]!, counts[index]!, wind, time, floor)
+      })
 
       mesh.instanceMatrix.needsUpdate = true
     },
   }
 }
 
-// perf: cheap — one draw call, no shadow pass, 80 triangles a puff: 1.3k on
-// the mobile tier, 2k on desktop. A step is three sines, one exponential and
+/** Put the puffs of one plume where they are at `time`: `first` is its first puff in the mesh, and it has `count`. */
+function drift (mesh: THREE.InstancedMesh, { from, fire, last, rise, rolls }: Plume, first: number, count: number, wind: Wind, time: number, floor?: (x: number, z: number) => number): void {
+  const life = LIFE * fire * last
+
+  for (let each = 0; each < count; each += 1) {
+    const puff = first + each
+    const turn = time / life + each / count
+    const born = Math.floor(turn)
+    const age  = turn - born
+    const gone = age * life
+
+    // How hard it was blowing over the chimney when this puff left it.
+    const gust  = wind.gustAt(from.x, from.z, time - gone)
+    const speed = wind.speed * (CARRY + GUST * gust)
+
+    // Every puff that has ever left has its own shape and its own way of
+    // wandering, from which puff it is and how many times it has left.
+    // It swells as it leaves, and only near the end does it thin away, so
+    // the plume is one thing for most of its length and crumbs at its tip.
+    const size  = fire * (BORN + (FULL - BORN) * smoothstep(0, 0.35, age)) * smoothstep(0, 0.03, age) * (1 - smoothstep(0.62, 1, age))
+    const far   = speed * (gone - CATCH * (1 - Math.exp(-gone / CATCH)))
+    const stray = STRAY * fire * Math.sqrt(age)
+
+    dummy.position.set(
+      from.x + wind.direction[0] * far + (hash2(born, puff + 0.3) - 0.5) * stray,
+      from.y + RISE * rise * gone * (1 - TIRE * age) + (hash2(born + 0.7, puff) - 0.5) * stray,
+      from.z + wind.direction[1] * far + (hash2(puff + 0.6, born + 0.2) - 0.5) * stray,
+    )
+
+    if (rolls && floor)
+      dummy.position.y = Math.max(dummy.position.y, floor(dummy.position.x, dummy.position.z) + size * CLEAR)
+
+    dummy.rotation.set(hash2(puff, born + 0.4) * 6.28 + gone * 0.21, hash2(born, puff + 0.9) * 6.28 + gone * 0.13, 0)
+    dummy.scale.set(size * (0.8 + 0.6 * hash2(puff, born)), size * (0.7 + 0.4 * hash2(born + 0.5, puff)), size * (0.8 + 0.6 * hash2(puff + 0.5, born)))
+    dummy.updateMatrix()
+
+    mesh.setMatrixAt(puff, dummy.matrix)
+  }
+}
+
+// perf: cheap — one draw call, no shadow pass, 80 triangles a puff (36 on a
+// phone): 580 on the mobile tier, 2k on desktop, for each plume as thick as
+// the house's. A step is three sines, one exponential and
 // six hashes a puff on the CPU, and one small buffer sent to the GPU.

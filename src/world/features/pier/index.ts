@@ -26,6 +26,7 @@ import { createGannetGuests } from '../skerry/gannets.ts'
 import { createStringGuests } from '../skerry/string.ts'
 import { createBirds } from '../yair/birds.ts'
 import { yairGear } from '../yair/gear.ts'
+import { kelpGear } from '../kelp/gear.ts'
 import { noostGear } from '../noost/gear.ts'
 import { placeTower } from './tower.ts'
 import type { Tender } from './tender.ts'
@@ -81,9 +82,9 @@ export function createPierFeature (world: World): Feature {
 
       const tower = placeTower(pier)
 
-      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay') })
+      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay'), kelp: world.kelp, kelpLay: rng.fork('kelp:lay') })
 
-      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone) ]), sawn)
+      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone), ...kelpGear(world.kelp, ground, rng.fork('kelp:gear'), phone) ]), sawn)
       gear.name          = 'pier-gear'
       gear.castShadow    = true
       gear.receiveShadow = true

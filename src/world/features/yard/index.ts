@@ -5,19 +5,12 @@ import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
-import { createSmoke, createSmokeMaterial } from '../../shared/smoke.ts'
-import type { Smoke } from '../../shared/smoke.ts'
 import { createStoneGeometry } from '../../shared/stone.ts'
 import { inItself, inWorld, stone as stonework, timber, turf } from '../../shared/surface.ts'
-import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
-import { KILN } from './plan.ts'
 import { layStones } from './stones.ts'
 import { createTimber } from './timber.ts'
-
-/** How much of the house's fire the kiln's is: a slow one, banked under the grain. */
-const FIRE = 0.62
 
 /** A mesh that owns its geometry and its one material, unhooked. */
 function free (mesh: THREE.Mesh | null): void {
@@ -38,14 +31,14 @@ function free (mesh: THREE.Mesh | null): void {
  * the one thatched before it. On the shelf by the fold stands the kiln the
  * grain is dried in on its way to the mill: a round tower of the house's
  * stone under a cone of turf, its fire-hole on the low side, and a thin
- * smoke out of its top that leans with the house's. Still nobody. Everything
- * is built in the world's own frame: nothing here moves but the smoke.
+ * smoke out of its top that leans with the house's (`features/smoke`).
+ * Still nobody. Everything is built in the world's own frame, and nothing
+ * here moves.
  */
 export function createYardFeature (world: World): Feature {
   let stones: THREE.InstancedMesh | null = null
   let body: THREE.Mesh | null            = null
   let boards: THREE.Mesh | null          = null
-  let smoke: Smoke | null                = null
 
   return {
     name: 'yard',
@@ -91,44 +84,22 @@ export function createYardFeature (world: World): Feature {
       if (quality.tier === 'mobile')
         stones.castShadow = false
 
-      smoke = createSmoke({
-        tier:     quality.tier,
-        seed:     rng.fork('yard:smoke').int(1, 1_000_000),
-        wind:     world.wind,
-        from:     new THREE.Vector3(yard.kiln.x, yard.kiln.floor + KILN.apex, yard.kiln.z),
-        material: createSmokeMaterial(world, world.day.haze),
-        name:     'yard-smoke',
-        fire:     FIRE,
-      })
-
-      smoke.drift(0)
-
-      // The kiln's thin smoke, far up the hill, is not in a phone's sea either.
-      if (quality.tier === 'mobile')
-        keepOutOfMirror(smoke.mesh)
-
-      scene.add(stones, body, boards, smoke.mesh)
-    },
-
-    update (_state, frame) {
-      smoke?.drift(frame.frame * STEP)
+      scene.add(stones, body, boards)
     },
 
     dispose () {
       disposeInstances(stones)
-      disposeInstances(smoke?.mesh ?? null)
       free(body)
       free(boards)
 
       stones = null
       body   = null
       boards = null
-      smoke  = null
     },
   }
 }
 
-// perf: cheap — four draw calls and two shadow passes (three on desktop,
+// perf: cheap — three draw calls and two shadow passes (three on desktop,
 // with the boards'), and one more in the sea's mirror, for the body: some
 // 250 stones of 20 triangles, under 2k of stacks, thatch, ropes and roof,
-// 400 of boards and the smoke's 1.6k. A step moves the smoke's puffs.
+// and 400 of boards. Nothing per frame.

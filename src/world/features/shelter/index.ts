@@ -4,15 +4,13 @@ import * as THREE from 'three'
 import { createLitMaterial, createUnlitMaterial } from '../../shared/lit.ts'
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { createSmoke, createSmokeMaterial } from '../../shared/smoke.ts'
-import type { Smoke } from '../../shared/smoke.ts'
 import { createStoneGeometry } from '../../shared/stone.ts'
 import { inWorld, stone as stonework, turf } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
 import { createLamp, createLightGeometry, lampGlow, lampReach } from './light.ts'
-import { CHIMNEY, HALF_DEEP, HALF_LONG, RIDGE } from './plan.ts'
+import { HALF_DEEP, HALF_LONG } from './plan.ts'
 import { layWalls } from './walls.ts'
 
 
@@ -33,8 +31,8 @@ function free (mesh: THREE.Mesh | null): void {
  * The first built thing on the island, and still nobody is seen: only the
  * light they left burning and the smoke of their fire, which leans with the
  * same wind as the grass. Everything is built in the shelter's own frame
- * inside one group that `world.shelter` places and turns; only the smoke,
- * which belongs to the air, lives in the world's.
+ * inside one group that `world.shelter` places and turns; the smoke, which
+ * belongs to the air, is the island's (`features/smoke`).
  */
 export function createShelterFeature (world: World): Feature {
   let house: THREE.Group | null         = null
@@ -42,7 +40,6 @@ export function createShelterFeature (world: World): Feature {
   let body: THREE.Mesh | null           = null
   let light: THREE.Mesh | null          = null
   let lamp: THREE.PointLight | null     = null
-  let smoke: Smoke | null               = null
 
   return {
     name: 'shelter',
@@ -97,29 +94,11 @@ export function createShelterFeature (world: World): Feature {
       house.rotation.y = shelter.yaw
       house.add(walls, body, light, lamp)
 
-      const top = shelter.place(0, CHIMNEY.along)
-
-      smoke = createSmoke({
-        tier:     world.quality.tier,
-        seed:     rng.fork('shelter:smoke').int(1, 1_000_000),
-        wind:     world.wind,
-        from:     new THREE.Vector3(top.x, shelter.floor + RIDGE + CHIMNEY.over, top.z),
-        material: createSmokeMaterial(world, world.day.haze),
-      })
-
-      smoke.drift(0)
-
-      // Its smoke, up the hill, is not in a phone's sea, as the kiln's is not.
-      if (world.quality.tier === 'mobile')
-        keepOutOfMirror(smoke.mesh)
-
-      scene.add(house, smoke.mesh)
+      scene.add(house)
     },
 
     update (_state, frame) {
       const time = frame.frame * STEP
-
-      smoke?.drift(time)
 
       if (lamp) {
         lamp.intensity = lampGlow(time, world.day.night)
@@ -129,7 +108,6 @@ export function createShelterFeature (world: World): Feature {
 
     dispose () {
       disposeInstances(walls)
-      disposeInstances(smoke?.mesh ?? null)
       free(body)
       free(light)
       lamp?.dispose()
@@ -140,12 +118,10 @@ export function createShelterFeature (world: World): Feature {
       body  = null
       light = null
       lamp  = null
-      smoke = null
     },
   }
 }
 
-// perf: cheap — four draw calls and two shadow passes: the stones (4k
-// triangles), the body, the lamp's flame and the smoke. One point light
-// without a shadow. A step moves the smoke's puffs (`smoke.ts`) and sets two
-// numbers on the lamp.
+// perf: cheap — three draw calls and two shadow passes: the stones (4k
+// triangles), the body and the lamp's flame. One point light without a
+// shadow. A step sets two numbers on the lamp.
