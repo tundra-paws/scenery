@@ -11,7 +11,8 @@ import type { Waypoint } from './path.ts'
  * brae. Typed in, like the böd's site, because it was chosen by looking: from
  * `hero` the beach is edge-on at the frame's left, and the smoke the wind
  * takes from it lies up the brae in front of the hill's dark west flank.
- * Which of them is burning: the first, furthest from the böd, is laid and waiting.
+ * Which of them is burning: the two west ones. The last, nearest the böd, is
+ * laid and waiting: burning, its smoke would climb to lie under `summit`.
  */
 const KILNS = [
   { x: -26, burning: true },
