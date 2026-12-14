@@ -22,10 +22,11 @@ export const AFLOAT = 1
 const SWING = [ 0.15, 0.05 ] as const
 
 /**
- * How much of the swell the boat takes: a boat half a swell long sits across
- * its backs and does not follow every one of them up and down.
+ * How much of the swell the boat takes: a boat a third of the long swell's
+ * length, lying to her anchor, sits across its backs and is checked by her
+ * cable; she does not follow every one of them up and down.
  */
-const RIDE = 0.75
+const RIDE = 0.38
 
 /** Module-scope scratch, so a step allocates nothing. */
 const sea: Swell = { height: 0, slopeX: 0, slopeZ: 0 }

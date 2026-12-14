@@ -9,11 +9,9 @@ import type { Feature, World } from '../../world.ts'
 import { createMirror } from './mirror.ts'
 import type { Mirror } from './mirror.ts'
 import { createSeaMaterial } from './shader.ts'
+import { createSheet } from './sheet.ts'
 import { createWashMap } from './wash.ts'
 
-
-/** Edge length of the water plane. Far wider than the land, so the fog hides its edge. */
-const EXTENT = 3200
 
 /** The reflection's size against the picture's, on each axis. A phone draws a quarter as many of its pixels as it would at half. */
 const MIRROR_SCALE: Record<QualityTier, number> = { mobile: 0.35, desktop: 0.5, highEnd: 0.6 }
@@ -53,13 +51,12 @@ export function createWater (world: World): Feature {
       mirror   = createMirror({ level: world.tide.level, scale: MIRROR_SCALE[world.quality.tier] })
       material = createSeaMaterial({ wind: world.wind, clouds: world.clouds, day: world.day, wash: world.wash, weather: world.weather, tide: world.tide, ground: heights, standing: washMap, mirror, time })
 
-      const geometry = new THREE.PlaneGeometry(EXTENT, EXTENT)
-
-      geometry.rotateX(-Math.PI / 2)
-
-      mesh            = new THREE.Mesh(geometry, material)
-      mesh.name       = 'water'
-      mesh.position.y = world.tide.level.value
+      // The sheet goes about under whoever looks at it (`sheet.ts`), so
+      // three cannot know where it is to cull it: it is always in sight.
+      mesh               = new THREE.Mesh(createSheet(world.quality.tier), material)
+      mesh.name          = 'water'
+      mesh.position.y    = world.tide.level.value
+      mesh.frustumCulled = false
 
       // The reflection is drawn just before the sea, for the camera that is
       // about to draw it, whichever that is.

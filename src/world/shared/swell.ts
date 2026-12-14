@@ -16,12 +16,19 @@ import type { Node } from 'three/webgpu'
  * it: one swell, on the CPU and the GPU alike, as the wind is.
  */
 const TRAINS: readonly Train[] = [
-  { turn: 0, length: 16, height: 0.07, phase: 0 },
-  { turn: 0.5, length: 9.5, height: 0.035, phase: 2.2 },
+  { turn: 0, length: 21, height: 0.15, phase: 0 },
+  { turn: 0.5, length: 11.5, height: 0.06, phase: 2.2 },
 ]
+
 
 /** Gravity, for how fast a wave of a given length runs in deep water. */
 const GRAVITY = 9.8
+
+/** The most the swell stands over the water's level in deep water: every train's crest at once. */
+export const HIGHEST = TRAINS.reduce((sum, train) => sum + train.height, 0)
+
+/** Seconds from one crest of the long train to the next, at a place. */
+export const PERIOD = Math.PI * 2 / Math.sqrt(GRAVITY * Math.PI * 2 / TRAINS[0]!.length)
 
 /** One train of waves, as `TRAINS` lists them. */
 interface Train {
@@ -35,6 +42,12 @@ interface Train {
 interface Motion {
   k:     number
   omega: number
+}
+
+/** The long train's last crest at a place: how many seconds ago it passed, and which it was (a whole number, one more each crest). */
+export interface Crest {
+  ago:   number
+  crest: number
 }
 
 /** The sea's surface at one place and moment. */
@@ -100,6 +113,34 @@ export function swellNode (wind: readonly [number, number], at: Node<'vec2'>, ti
   }
 
   return swell
+}
+
+/**
+ * Where the long train is in its round at a place and moment, in radians:
+ * its crest is at a quarter turn (`sin` is 1), and the turn grows the way
+ * the swell runs, so the face it breaks on is just past a quarter.
+ */
+export function leadNode (wind: readonly [number, number], at: Node<'vec2'>, time: Node<'float'>): Node<'float'> {
+  const train        = TRAINS[0]!
+  const { k, omega } = motion(train)
+
+  return dot(at, vec2(wind[0], wind[1])).mul(k)
+    .sub(time.mul(omega))
+    .add(train.phase)
+}
+
+/**
+ * How long ago the long train's last crest passed a place, in seconds, and
+ * which crest that was (a whole number, growing): what a rock the swell
+ * breaks on times its spray by. The same phase as `leadNode`.
+ */
+export function lastCrest (wind: readonly [number, number], x: number, z: number, time: number): Crest {
+  const train        = TRAINS[0]!
+  const { k, omega } = motion(train)
+  const turns        = ((x * wind[0] + z * wind[1]) * k - time * omega + train.phase - Math.PI / 2) / (Math.PI * 2)
+  const crest        = Math.ceil(turns)
+
+  return { ago: (crest - turns) * Math.PI * 2 / omega, crest: -crest }
 }
 
 // perf: trivial — two sines and two cosines a call. The boat asks three

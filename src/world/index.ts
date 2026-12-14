@@ -21,6 +21,7 @@ import { createRocks } from './features/rocks/index.ts'
 import { createShelterFeature } from './features/shelter/index.ts'
 import { createSkerryFeature } from './features/skerry/index.ts'
 import { createSmokeFeature } from './features/smoke/index.ts'
+import { createSprayFeature } from './features/spray/index.ts'
 import { createStarlingsFeature } from './features/starlings/index.ts'
 import { createTerrain } from './features/terrain/index.ts'
 import { createTufts } from './features/tufts/index.ts'
@@ -41,7 +42,8 @@ import type { Feature, World } from './world.ts'
  * this list, and it is built, updated and disposed in this order. `environment`
  * stays first because it settles the renderer's shadow configuration before any
  * other feature creates a material. `water` comes last: it breaks round what
- * the others stood in it (`world.wash`), so it is built once they have.
+ * the others stood in it (`world.wash`), so it is built once they have,
+ * and `spray` just before it, which is thrown up off the same stones.
  * `washing` comes before `flock`, which grazes round what is laid on the
  * land before it (`world.clutter`), as `rocks` does.
  *
@@ -81,6 +83,7 @@ export function createFeatures (world: World): Feature[] {
     createWadersFeature(world),
     createStarlingsFeature(world),
     createGeeseFeature(world),
+    createSprayFeature(world),
     createWater(world),
   ]
 }

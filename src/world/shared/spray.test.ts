@@ -1,0 +1,73 @@
+// src/world/shared/spray.test.ts
+import { describe, expect, test } from 'bun:test'
+
+import { PERIOD } from './swell.ts'
+import { findSites, sprayAt } from './spray.ts'
+import type { Puff, Site } from './spray.ts'
+import { RANGE } from './tide.ts'
+import { createWind } from './wind.ts'
+
+
+describe('the spray', () => {
+  const wind = createWind()
+
+  /** A sea floor that falls away to the south-east, deeper the further out. */
+  const depth = (x: number, z: number): number => (x + z) * 0.05
+
+  const footings = [
+    { x: 40, z: 40, radius: 1.6, ebbed: 1.8 },
+    { x: 41, z: 41, radius: 1.2, ebbed: 1.4 },
+    { x: 60, z: 60, radius: 0.8, ebbed: 1 },
+    { x: 0, z: 0, radius: 2, ebbed: 2 },
+    { x: 80, z: 80, radius: 1, ebbed: 0 },
+  ]
+
+  test('is thrown off stones in open water, no two together, and none that the ebb leaves dry', () => {
+    const sites = findSites(footings, depth, wind.direction, 8)
+
+    expect(sites.length).toBeGreaterThan(0)
+    expect(sites.some(site => site.x === 0)).toBe(false)
+    expect(sites.some(site => site.x === 80)).toBe(false)
+
+    for (const one of sites)
+      for (const two of sites)
+        if (one !== two)
+          expect(Math.hypot(one.x - two.x, one.z - two.z)).toBeGreaterThanOrEqual(3.2)
+
+    expect(findSites(footings, depth, wind.direction, 1)).toHaveLength(1)
+  })
+
+  test('stays near its stone, over the sea, and is the same at the same moment', () => {
+    const site: Site  = { x: 50, z: 50, radius: 1.8, ebbed: 2, open: 1 }
+    const out: Puff   = { x: 0, y: 0, z: 0, size: 0, turn: 0 }
+    const again: Puff = { ...out }
+
+    let thrown = 0
+
+    for (let time = 0; time < PERIOD * 12; time += 0.05)
+      for (let which = 0; which < 30; which += 1) {
+        sprayAt(site, which, 30, wind, time, RANGE, -RANGE, out)
+        sprayAt(site, which, 30, wind, time, RANGE, -RANGE, again)
+
+        expect(again).toEqual(out)
+
+        if (out.size === 0)
+          continue
+
+        thrown += 1
+        expect(Math.hypot(out.x - site.x, out.z - site.z) + out.size).toBeLessThan(6)
+        expect(out.y).toBeGreaterThanOrEqual(-RANGE)
+        expect(out.y).toBeLessThan(-RANGE + 5)
+      }
+
+    expect(thrown).toBeGreaterThan(0)
+  })
+
+  test('throws nothing off a stone the sea has left', () => {
+    const dry: Site = { x: 50, z: 50, radius: 1, ebbed: 0, open: 1 }
+    const out: Puff = { x: 0, y: 0, z: 0, size: 0, turn: 0 }
+
+    for (let time = 0; time < PERIOD * 4; time += 0.1)
+      expect(sprayAt(dry, 0, 10, wind, time, RANGE, -RANGE, out).size).toBe(0)
+  })
+})

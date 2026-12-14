@@ -113,12 +113,13 @@ interface SmokeOptions {
 }
 
 /**
- * One puff: the clouds' own shape in small, all the way round. A phone's is
- * cut coarser, twelve faces and not twenty split in four: smoke is soft and
- * small on its screen, and it is most of the island's puffs that move.
+ * One puff: the clouds' own shape in small, all the way round. Cut coarse,
+ * twelve faces and not twenty split in four, but on the largest tier:
+ * smoke and spray are soft and small on the screen, and they are most of
+ * the island's puffs that move.
  */
-function createPuffGeometry (seed: number, tier: QualityTier): THREE.BufferGeometry {
-  const geometry = tier === 'mobile' ? new THREE.DodecahedronGeometry(1, 0) : new THREE.IcosahedronGeometry(1, 1)
+export function createPuffGeometry (seed: number, tier: QualityTier): THREE.BufferGeometry {
+  const geometry = tier === 'highEnd' ? new THREE.IcosahedronGeometry(1, 1) : new THREE.DodecahedronGeometry(1, 0)
   const noise    = createNoise3D(seed)
   const position = geometry.getAttribute('position')
 
@@ -246,7 +247,7 @@ function drift (mesh: THREE.InstancedMesh, { from, fire, last, rise, rolls }: Pl
   }
 }
 
-// perf: cheap — one draw call, no shadow pass, 80 triangles a puff (36 on a
-// phone): 580 on the mobile tier, 2k on desktop, for each plume as thick as
+// perf: cheap — one draw call, no shadow pass, 36 triangles a puff (80 on
+// the largest tier): 580 on the mobile tier, 2k on desktop, for each plume as thick as
 // the house's. A step is three sines, one exponential and
 // six hashes a puff on the CPU, and one small buffer sent to the GPU.

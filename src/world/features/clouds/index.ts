@@ -34,18 +34,22 @@ const POSTCARD = 10
 /** Texels a side of the picture the clouds' shadow is drawn from: eight world units each on a phone, four above. */
 const SHADOW_SIDE: Record<QualityTier, number> = { mobile: 256, desktop: 512, highEnd: 512 }
 
+/** What a phone's puff is cut as: twelve faces, not twenty split in four. Its clouds were 30k of its 264k triangles. */
+const COARSE = -1
+
 /** Module-scope scratch, so placing an instance allocates nothing. */
 const dummy = new THREE.Object3D()
 
 /**
- * One puff: an icosahedron, barely lumpy, cut flat underneath.
+ * One puff: an icosahedron, barely lumpy, cut flat underneath (a
+ * dodecahedron, for `detail` under nought: a phone's).
  *
  * The stone's recipe with the noise turned down. A cloud should read as soft
  * from the same facets a boulder reads as hard from, and the flat cut is what
  * makes a heap of them a cumulus and not a rock in the sky.
  */
 function createPuffGeometry (seed: number, detail: number = 1): THREE.BufferGeometry {
-  const geometry = new THREE.IcosahedronGeometry(1, detail)
+  const geometry = detail < 0 ? new THREE.DodecahedronGeometry(1, 0) : new THREE.IcosahedronGeometry(1, detail)
   const noise    = createNoise3D(seed)
   const position = geometry.getAttribute('position')
 
@@ -115,7 +119,7 @@ export function createClouds (world: World): Feature {
       const puffs  = clouds.reduce((sum, cloud) => sum + cloud.puffs.length, 0)
 
       const seed     = rng.fork('clouds:puff').int(1, 1_000_000)
-      const geometry = createPuffGeometry(seed)
+      const geometry = createPuffGeometry(seed, world.quality.tier === 'mobile' ? COARSE : 1)
       const homes    = new Float32Array(puffs * 3)
 
       // The lit face is the light's own colour and the far side the sky's,
@@ -213,7 +217,7 @@ export function createClouds (world: World): Feature {
 }
 
 // perf: cheap — two draw calls and no shadow pass (the shadow is a texture).
-// Some 370 puffs of 80 triangles, 30k on every tier, and 6k of rain
+// Some 370 puffs of 80 triangles, 30k (36 and 13k on a phone), and 6k of rain
 // (`rain.ts`): the sky is one thing, like the cairn. The sea draws them
 // again: 7k of them (the coarser copy), all 30k on the largest tier. Placed
 // once; the drift is a uniform the environment writes.

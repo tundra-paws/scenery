@@ -30,8 +30,8 @@ const WING = {
   thick:  0.035,
 } as const
 
-/** How much of the swell an eider rides: the sea is drawn level, so only a little of it. */
-const RIDES = 0.6
+/** How much of the swell an eider rides: all of it, as the sea's sheet is lifted by it near whoever looks (`water/sheet.ts`). */
+const RIDES = 1
 
 /** The scarf is the flock's near black all over; the drake eider that and the sea's white, the duck the moorit's brown. */
 const BLACK = new THREE.Color(PALETTE.face)

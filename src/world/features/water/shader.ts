@@ -1,6 +1,6 @@
 // src/world/features/water/shader.ts
 import * as THREE from 'three'
-import { Fn, If, abs, cameraPosition, clamp, distance, dot, exp, float, fract, fwidth, length, max, min, mix, mx_noise_float, normalize, positionWorld, pow, select, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } from 'three/tsl'
+import { Discard, Fn, If, abs, cameraPosition, clamp, distance, dot, exp, float, fract, fwidth, length, max, min, mix, mx_noise_float, normalize, positionWorld, pow, select, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } from 'three/tsl'
 import { NodeMaterial } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
 
@@ -13,13 +13,15 @@ import type { Held } from '../../shared/nodes.ts'
 import { developed, hazed } from '../../shared/output.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { TANGLE_SHADE, tangleOn, wrack } from '../../shared/shore.ts'
-import { swellNode } from '../../shared/swell.ts'
+import { leadNode, swellNode } from '../../shared/swell.ts'
 import type { Wash } from '../../shared/wash.ts'
 import type { Weather } from '../../shared/weather.ts'
 import type { Wind } from '../../shared/wind.ts'
 import { RANGE } from '../../shared/tide.ts'
 import type { Tide } from '../../shared/tide.ts'
+import { breakersOn } from './breakers.ts'
 import type { Mirror } from './mirror.ts'
+import { BREAKS, FEELS, GROWS, heaveSheet, riseOf } from './sheet.ts'
 import { sailShadeOn, wakeOn } from './wake.ts'
 import type { WashMap } from './wash.ts'
 
@@ -48,6 +50,13 @@ const AWASH = { under: 0.85, dulls: 0.88 } as const
 const MIRROR = 1
 const WOBBLE = 0.25
 const BREAK  = 0.3
+
+/**
+ * How much more the swell tilts the light than it tilts the sheet: its
+ * backs are long and low, and a picture of them wants the face of each one
+ * to show as a band of the sky's light and the next as the land's dark.
+ */
+const TILT = 2.6
 
 /** Depth the foam on the waterline reaches out to when the swell is level. */
 const RIM = 0.18
@@ -139,9 +148,10 @@ export interface SeaOptions {
   time: Held<number>
 }
 
-/** What the foam is worked out from: the place, the water over the land there and how fast that changes a pixel, the place in the boat's frame, the gust, the swell's height and the ripples' sum. */
+/** What the foam is worked out from: the place, the still water's depth there and the depth with the swell on it, how fast that changes a pixel, the place in the boat's frame, the gust, the swell's height and the ripples' sum. */
 interface Sea {
   at:    Node<'vec2'>
+  still: Node<'float'>
   depth: Node<'float'>
   pixel: Node<'float'>
   local: Node<'vec2'>
@@ -205,7 +215,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
    * it, and round whatever stands in the water. Called from inside the
    * surface's own function, where its branches belong.
    */
-  const foamOn = ({ at, depth, pixel, local, gust, swell, chop }: Sea): Node<'float'> => {
+  const foamOn = ({ at, still, depth, pixel, local, gust, swell, chop }: Sea): Node<'float'> => {
     // Which shore this is. Where the bottom is deeper upwind, the wind is
     // bringing the sea in; where it is shallower, the land is in the way and
     // the water lies in its lee. Looked up only near the land.
@@ -225,7 +235,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     // the island still has a drawn shoreline all the way round.
     const rise  = chop.mul(0.25)
       .add(gust.sub(0.5).mul(0.5))
-      .add(swell.mul(4))
+      .add(swell.mul(1.6))
     const reach = rise.mul(0.6).add(1)
       .mul(RIM)
       .mul(mix(0.6, 1.5, windward))
@@ -239,7 +249,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     // than the gap between two lines there is nothing to draw but moire, so
     // it fades out with distance.
     const surge   = fract(depth.mul(SURF_DENSITY).add(now.mul(SURF_SPEED))
-      .add(swell.mul(6))
+      .add(swell.mul(2.5))
       .add(rise)
       .div(6.2832))
     const breaker = smoothstep(0, 0.04, surge).mul(fade(0.04, SURF_TRAIL, surge))
@@ -248,7 +258,8 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .mul(smoothstep(RIM * 0.5, RIM * 2, depth))
       .mul(fade(0.4, 1.6, pixel.mul(SURF_DENSITY)))
 
-    const foam = max(rim, surf.mul(mix(0.3, 0.9, windward))).toVar()
+    const broken = breakersOn({ at, still, lead: leadNode(wind.direction, at, now), gust, windward })
+    const foam   = max(max(rim, broken), surf.mul(mix(0.3, 0.9, windward))).toVar()
 
     // What stands in the sea breaks it: a stone, the dyke's foot, the boat.
     // The map holds how far each point is from the nearest thing standing in
@@ -316,8 +327,33 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .div(short.div(LAMP_HALF).add(1))
   }
 
+  /**
+   * Where the sheet is drawn it may stand over the true surface (held up
+   * where the sea might run up the land, or flat far off): over the shelf
+   * the place looked at is followed down the line of sight to the height the
+   * sea stands at there, once, which is near enough for so gentle a surface.
+   * The place, and the still water's depth there.
+   */
+  type FollowDownReturnType = { at: Node<'vec2'>, still: Node<'float'> }
+
+  const followDown = (): FollowDownReturnType => {
+    const at    = positionWorld.xz.toVar()
+    const still = depthAt(at).toVar()
+
+    If(still.lessThan(FEELS), () => {
+      const ray   = normalize(positionWorld.sub(cameraPosition))
+      const above = positionWorld.y.sub(tide.nodes.level).sub(riseOf(swellNode(wind.direction, at, now).x, still))
+      const along = clamp(above.div(max(ray.y.negate(), 0.04)), -4, 12)
+
+      at.assign(at.add(ray.xz.mul(along)))
+      still.assign(depthAt(at))
+    })
+
+    return { at, still }
+  }
+
   const surface = Fn(() => {
-    const at = positionWorld.xz
+    const { at, still } = followDown()
 
     // Four travelling sines stand in for a normal map: cheap, endless, and a
     // pure function of position and time. All four run before the wind, two
@@ -348,10 +384,15 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     const pelted = weather.nodes.rainOn(at)
     const gust   = max(even.mul(slick.mul(-0.8).add(1)), pelted.mul(PELT))
 
-    // How much water lies over the land here.
-    const depth = texture(ground.texture, at.mul(ground.scale).add(0.5)).r.negate()
-      .sub(ebb)
+    // How much water lies over the land here: the still water's depth and
+    // the swell's height over it, grown over the shelf and run up the beach
+    // (`sheet.ts`). Where that leaves none, the sand is dry and nothing is
+    // drawn.
+    const swell = swellNode(wind.direction, at, now)
+    const depth = still.add(riseOf(swell.x, still))
     const pixel = fwidth(depth)
+
+    Discard(depth.lessThan(0))
 
     // Far away a ripple is smaller than a pixel and turns into a moire of the
     // sampling grid, so the waves flatten out with distance.
@@ -364,9 +405,9 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     // picture in the water one way and then the other as they pass. It
     // stands up and is spent in the shallows, and far off it is finer than a
     // pixel and lies flat.
-    const swell = swellNode(wind.direction, at, now)
-    const heave = smoothstep(0, SURF_START * 1.5, depth).mul(fade(1.5, 4, length(fwidth(at))))
-    const slope = swell.yz.mul(heave)
+    const slope = swell.yz.mul(TILT).mul(smoothstep(BREAKS * 0.15, BREAKS, still))
+      .mul(mix(GROWS, 1, smoothstep(BREAKS, FEELS, still)))
+      .mul(fade(1.5, 4, length(fwidth(at))))
 
     const normal = normalize(vec3(
       along.mul(windX).sub(aside.mul(windZ))
@@ -445,7 +486,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .mul(fade(0.04, 0.25, length(fwidth(at)).mul(POCK)))
       .mul(pelted)
       .mul(POCK_WHITE)
-    const foam  = max(foamOn({ at, depth, pixel, local, gust, swell: swell.x, chop: along.add(aside) }), max(pocks, wake))
+    const foam  = max(foamOn({ at, still, depth, pixel, local, gust, swell: swell.x, chop: along.add(aside) }), max(pocks, wake))
 
     // Developed like the land, then the haze by hand: the same fog as the
     // land's, but into the sky's colour in the direction looked in, so toward
@@ -460,8 +501,13 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
 
   material.name         = 'water'
   material.fragmentNode = surface()
-  material.transparent  = true
-  material.fog          = false
+  material.positionNode = heaveSheet(place => {
+    const depth = depthAt(place)
+
+    return { rise: riseOf(swellNode(wind.direction, place, now).x, depth), depth }
+  })
+  material.transparent = true
+  material.fog         = false
 
   return material
 }
