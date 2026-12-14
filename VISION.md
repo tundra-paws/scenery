@@ -94,18 +94,18 @@ night the light is the moon's cold blue-white.
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
   wall is laid in level courses with its corners locked; a roof is the hill's own turf. A field
   dyke rides the land, three courses and a cope set on edge.
-- *Wind.* One shared signal that grass, water, clouds, smoke, the boats, the birches and
-  the barley all read. Steady and gentle; everything answers to it together.
+- *Wind.* One shared signal grass, water, clouds, smoke, boats, birches and barley
+  read. Steady and gentle; everything answers to it together.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, blankets
   and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun comes through it.
-- *What grows.* Grass, and birch: one wood on low gentle ground. A tree is a pale trunk and
-  a few faceted lumps of leaves, never a model of a tree.
-- *The high air.* Over the low clouds a thin mackerel sky, combed into streaks by a wind
-  aloft that turns from the one below; it thins at night.
+- *What grows.* Grass, and birch: one wood on low ground. A tree is a pale trunk and a
+  few faceted lumps of leaves.
+- *The high air.* A thin mackerel sky over the low clouds, combed by a wind aloft
+  that turns from the one below; it thins at night.
   Its ice rings a low sun, and the moon, with a mock sun at either hand.
-- *Showers.* A few heavier clouds trail rain. One is in the sound as the visit opens;
-  another has just gone over. What they leave (`world.weather`): stone and turf
+- *Showers.* A few heavier clouds trail rain: one in the sound as the visit opens,
+  one just gone over. What they leave (`world.weather`): stone and turf
   shining with the sky, puddles, threads in the furrows, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
 - *The moor.* Above the worked ground the hill is heather, in patches, thickest on the
@@ -119,9 +119,9 @@ night the light is the moon's cold blue-white.
 - *The waders.* Small grey birds in parties at the tide's edge: down the sand after it,
   back before it, at roost at high water.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
-- *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
-  island and the sky lie upside down in it. It breaks white round
-  whatever stands in it.
+- *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
+- *The ground swell.* Long backs from a far storm: they bend the mirror, break white
+  over the shelf, run up the sand, throw spray off the skerry and the pier's foot.
 - *Distance.* What is far is seen through air: fainter, bluer.
 - *The flock.* Sheep, never people: grazing, looking round, walking a few strides;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
@@ -151,7 +151,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the catch. Next: the sea's surface.
+the last was the ground swell. Next: what `hero` cannot hold.
 
 ## Where it starts
 

@@ -8,10 +8,10 @@ this short.
 Each item is one day: a whole chapter, complete, plain in `hero` (little room left: the
 water is a strip along the bottom, the headland's foot is the haar's).
 
-1. **The sea's surface.** A swell that lifts the water, surf up the strand, whitecaps
-   under a gust: what `hero`'s foot and most postcards share.
-2. **What `hero` cannot hold.** Its frame is full; the next big things want their own
+1. **What `hero` cannot hold.** Its frame is full; the next big things want their own
    postcard and a thumbnail of their own (a framework day: a second picture).
+2. **The swell's own postcard**, low off the skerry into the spray; surf on the land
+   beyond; spray off the island's own rocky shore (no footing tells of it).
 
 Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
 floors; waders that rise and wheel; eiders that dive; terns; sand that reads as sand in
@@ -102,7 +102,6 @@ dried fish stacked under sailcloth.
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
   no boulder, pennant, smoke or waymark. A phone's puffs (smoke, haar) are dodecahedra.
-  Its clouds are still 80 triangles a puff, 30k of its 264k: the next give-back.
 - **The catch is typed in to fit `hero`** (`FLAKES` in `shared/catch.ts`): three flakes
   on the brae right of the tower, in the hill's shadow at second ten: in `hero` a pale
   patch, not a landmark (1.3% moved); see it from `catch`, `landing`, `burn`. Timber,
@@ -110,14 +109,13 @@ dried fish stacked under sailcloth.
   mesh in the sail's program, drawn to the hour's count (`hungAt`). Not solid. The flock
   and the trods are not told of the way. The yair's gulls fly lower (`HEIGHT`), under
   the leg from `catch` to `flock`.
-- **The light's tower is the pier's** (`pier/tower.ts`); its stair and a lantern that
-  burns all day are in the hearth's mesh. The lamp is a second point light
-  (`pier/beacon.ts`), out by day; every lit material pays for it.
+- **The light's tower is the pier's** (`pier/tower.ts`); stair and lantern are the
+  hearth's mesh. The lamp is a second point light (`pier/beacon.ts`).
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks of flattened puffs,
   `sound` across the headland's foot in `hero` at second ten (a test); `haarAt` of the
   sun's height, and the night's mist on the bay's low ground (`mistAt`). Tests keep the
   tour out of both. Opaque; the sea gives back a 20-facet copy.
-- **The aurora is drawn round the camera like the stars** (`features/aurora`). It lights nothing.
+- The aurora is drawn round the camera like the stars. It lights nothing.
 - The clouds' shadow and the sun's shadow map do not know each other (`REACH`).
 - `HEAD_START` in `shared/wind.ts` was picked by looking at second ten: the low sun stands
   clear of the clouds in `hero`. Change the clouds, the wind or the sun's place then and
@@ -137,12 +135,15 @@ dried fish stacked under sailcloth.
   headland's shoulder stops just short of the sun at second ten (a test): move the sun's
   place then, or `hero`, and retune it by printing the skyline as the test does.
 
-- **The mirror draws the world twice** (`water/mirror.ts`), at half the picture's size (a
-  third on a phone). What is many and small is kept out (`keepOutOfMirror`), more on a
-  phone. It draws even when little water is on screen.
+- **The mirror draws the world twice** (`water/mirror.ts`), at half size (a third on a
+  phone); what is many and small is kept out (`keepOutOfMirror`).
 - `main.ts` reaches into three's backend (instance matrices): look again on a bump.
-- The sea is a flat plane: the swell tilts its light and the reflection, not the surface.
-  The land beyond has no surf.
+- **The sea is a sheet under the camera** (`water/sheet.ts`), lifted near it, held up
+  `LIFT` over the shelf for the wash; the shader follows the sight line down once.
+  The swell (`swell.ts`) is 0.21 at most, `TILT` shows it; the boat takes 0.38 (a
+  test). Breakers are straight crests (`breakers.ts`), not bent to the shore.
+- **The spray is the footings'** (`shared/spray.ts`): five stones (the pier's head,
+  the skerry), a burst a crest, in the smoke's puffs and material.
 - What stands in the sea is told at build (`world.wash.stand`): `water` stays last in
   `index.ts` to hear it. The boat is three uniforms a step; the small boat is not told.
 
@@ -165,9 +166,8 @@ dried fish stacked under sailcloth.
 
 - **The heather is a rule, not a map** (`shared/moor.ts`): above a fifth of the relief, off
   slopes over 0.3, in noise patches. The land's colour and the bushes read it.
-- **The high cloud lies on the dome** (`shared/cirrus.ts`): it never parallaxes, casts no
-  shadow, and the low clouds' shadow map does not know it. `COVER` and `OPACITY` were tuned
-  on `hero` at second ten; the night thins it (`NIGHT_THINS` in `sky.ts`).
+- **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
+  `COVER` and `OPACITY` tuned on `hero` at second ten; the night thins it.
 
 - **The starlings are typed in to fit `hero`** (`OVER`, `LIE`, `ROOST_AT` in
   `shared/starlings.ts`): broadside to it at second ten (a test). Its round is its own
@@ -207,8 +207,8 @@ dried fish stacked under sailcloth.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 84%, mobile 88%; draws 128 of 160 and 88 of 100: a phone's next
-  day must pay first (its clouds). Programs 37 of 40 (the fish). The next room on desktop is the
+- Triangles: desktop 84%, mobile 86% (a phone's clouds and every small puff are
+  dodecahedra now); draws 129 of 160 and 89 of 100. Programs 37 of 40 (the fish). The next room on desktop is the
   land, drawn three times. On a phone no building's stones or dyke's cope throw a
   shadow, and none is in the mirror.
 
@@ -217,5 +217,5 @@ dried fish stacked under sailcloth.
 Parts for a chapter, never a day by themselves.
 
 - A second colour of dawn: morning and evening are the same sky, by the sun's height.
-- Whitecaps far out under a gust. Fronds of tangle that sway.
+- Fronds of tangle that sway.
 - The last rig cut, a scythe on the dyke, a kailyard. Ripples where a seal dives.
