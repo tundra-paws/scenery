@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-10T06:04:18.541Z",
+  "updated": "2026-12-14T04:04:56.212Z",
   "iterations": [
     {
       "id": 1,
@@ -1873,6 +1873,54 @@
       },
       "three": "0.184.0",
       "distHash": "1e78fdcb750341872bed28b3a66c2238e103b4ab2ec8ca2f9764e383d5e256c1",
+      "withdrawn": false
+    },
+    {
+      "id": 40,
+      "dir": "i/0040/",
+      "date": "2026-12-14",
+      "sha": "55b6fac0e1b3f7a95610844a0d55c4b482ab1cc6",
+      "title": "The catch",
+      "summary": "Three flakes of split fish dry on the brae over the landing, emptied by noon and full by dusk, gulls over them; a way from the böd crosses the burn on stepping stones; a postcard.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-14-the-catch.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 128,
+          "triangles": 671898,
+          "live": {
+            "buffers": 664,
+            "textures": 10,
+            "programs": 37,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 147
+          }
+        },
+        "mobile": {
+          "draws": 88,
+          "triangles": 264489,
+          "live": {
+            "buffers": 438,
+            "textures": 10,
+            "programs": 37,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 88
+          }
+        }
+      },
+      "bytes": {
+        "new": 485466,
+        "site": 12702191
+      },
+      "three": "0.184.0",
+      "distHash": "f39c44f406346a8011fbd2cebe4e11ae018857694f91248f443f303bb0c4784e",
       "withdrawn": false
     }
   ]
