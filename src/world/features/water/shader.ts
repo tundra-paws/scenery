@@ -342,11 +342,18 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
 
     If(still.lessThan(FEELS), () => {
       const ray   = normalize(positionWorld.sub(cameraPosition))
-      const above = positionWorld.y.sub(tide.nodes.level).sub(riseOf(swellNode(wind.direction, at, now).x, still))
-      const along = clamp(above.div(max(ray.y.negate(), 0.04)), -4, 12)
+      const over  = positionWorld.y.sub(tide.nodes.level)
+      const above = over.sub(riseOf(swellNode(wind.direction, at, now).x, still))
+      const along = clamp(above.div(max(ray.y.negate(), 0.04)), -3, 6)
+      const half  = at.add(ray.xz.mul(along.mul(0.5)))
+
+      // Halfway there the land may already stand over the line: then the
+      // line meets the land first, and there is no water to see here.
+      const blocked = depthAt(half).negate()
+        .greaterThan(over.sub(above.mul(0.5)))
 
       at.assign(at.add(ray.xz.mul(along)))
-      still.assign(depthAt(at))
+      still.assign(select(blocked, float(-1), depthAt(at)))
     })
 
     return { at, still }
@@ -512,6 +519,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
   return material
 }
 
-// perf: a dozen trig calls and four lookups a fragment (the land under it,
-// the clouds over it, the mirror, what stands in it), with two more only near
-// the shore or a stone. It covers a lot of screen, so keep it that small.
+// perf: some twenty trig calls, the breakers' three noises and four lookups
+// a fragment (the land under it, the clouds over it, the mirror, what stands
+// in it), with three more only over the shelf or near a stone. It covers a
+// lot of screen, so keep it that small.

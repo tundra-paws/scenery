@@ -110,7 +110,7 @@ export function createSprayFeature (world: World): Feature {
   }
 }
 
-// perf: cheap — one draw call, no shadow pass, not in the mirror: 16 stones
-// of 9 puffs at 80 triangles (8 of 6 at 36 on a phone), 11.5k triangles and
-// 1.7k. A step is a few hashes and a matrix a puff on the CPU, and one small
+// perf: cheap — one draw call, no shadow pass, not in the mirror: up to 16
+// stones (5 on this island) of 30 puffs at 36 triangles, 5.4k triangles (14
+// puffs and 2.5k on a phone). A step is a few hashes and a matrix a puff on the CPU, and one small
 // buffer sent to the GPU.

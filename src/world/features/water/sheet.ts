@@ -34,6 +34,9 @@ const RUNUP         = 2.2
 /** How high over the level the sea can run up a beach: the sheet is held this high where it might, so there is a surface to draw the wash on. */
 const LIFT = HIGHEST * RUNUP + 0.05
 
+/** And how far over the swell it is held near the camera, where it follows it: enough that the facets between two rings never dip under the wash's true edge. */
+const HOLD = 0.12
+
 /** From how far off the camera the sheet stops heaving and lies at the level, and where it has quite: past it a swell is a few pixels high. */
 const NEAR = 28
 const FAR  = 70
@@ -123,7 +126,8 @@ export function riseOf (swell: Node<'float'>, depth: Node<'float'>): Node<'float
 
 /**
  * The sheet where it is drawn: carried under the camera, lifted by the swell
- * near it, and held at the top of the wash wherever the sea may run up the
+ * near it, where it is fine enough to follow the wash up the land too; and
+ * further off held at the top of the wash wherever the sea may run up the
  * land, so the shader has a surface there to draw it on (and leaves out what
  * is dry). `height` is `riseOf` at the place, and `depth` the still
  * water's there.
@@ -131,13 +135,13 @@ export function riseOf (swell: Node<'float'>, depth: Node<'float'>): Node<'float
 export function heaveSheet (height: (at: Node<'vec2'>) => { rise: Node<'float'>, depth: Node<'float'> }): Node<'vec3'> {
   const at              = positionGeometry.xz.add(cameraPosition.xz)
   const { rise, depth } = height(at)
-  const far             = smoothstep(NEAR, FAR, distance(at, cameraPosition.xz))
+  const off             = distance(at, cameraPosition.xz)
   const shore           = smoothstep(BREAKS * 2.5, BREAKS * 1.2, depth).mul(smoothstep(-LIFT * 3, -LIFT, depth))
-  const flat            = mix(rise, float(0), far)
+  const flat            = mix(rise, float(0), smoothstep(NEAR, FAR, off))
 
-  return vec3(at.x, max(flat, shore.mul(LIFT)), at.y)
+  return vec3(at.x, max(flat.add(shore.mul(HOLD)), shore.mul(LIFT).mul(smoothstep(NEAR * 0.4, NEAR, off))), at.y)
 }
 
-// perf: a sheet of 96 spokes and some 85 rings, 16k triangles (56 spokes and
-// 9k on a phone), lifted in the vertex stage by the swell (four sines) and
+// perf: a sheet of 80 spokes and some 80 rings, 13k triangles (56 spokes and
+// 7k on a phone), lifted in the vertex stage by the swell (four sines) and
 // one look at the land's height. Drawn once; nothing on the CPU.

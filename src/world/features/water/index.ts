@@ -17,7 +17,9 @@ import { createWashMap } from './wash.ts'
 const MIRROR_SCALE: Record<QualityTier, number> = { mobile: 0.35, desktop: 0.5, highEnd: 0.6 }
 
 /**
- * The sea: one plane at the tide's level, pale over the shelf and dark past it,
+ * The sea: one sheet at the tide's level, lifted by the swell, which grows
+ * over the shelf, breaks white and runs up the sand (`sheet.ts`,
+ * `breakers.ts`); pale over the shelf and dark past it,
  * thinning to foam where the land comes up through it. Its ripples run before
  * the wind, gusts cross it as darker patches, the foam is widest on the shore
  * the wind blows onto, and the clouds lay their shadows on it. It keeps the
@@ -92,10 +94,11 @@ export function createWater (world: World): Feature {
   }
 }
 
-// perf: one draw call and two triangles for the sea itself, and the mirror:
-// everything over the water drawn once more, at half the picture's size or
-// less, with no shadow pass (`mirror.ts`). Two small textures, the land's
-// height and what stands in the water, baked once. The fragment shader is a
-// dozen trig calls and four lookups (the land under it, the clouds over it,
-// the mirror, what stands in it), with two more only near the shore or a
-// stone. It covers a lot of screen, so keep it that small.
+// perf: one draw call for the sea itself, a sheet of 13k triangles (7k on a
+// phone) lifted in the vertex stage (`sheet.ts`), and the mirror: everything
+// over the water drawn once more, at half the picture's size or less, with
+// no shadow pass (`mirror.ts`). Two small textures, the land's height and
+// what stands in the water, baked once. The fragment shader is some twenty
+// trig calls, three noises and four lookups (the land under it, the clouds
+// over it, the mirror, what stands in it), with three more only over the
+// shelf or near a stone. It covers a lot of screen, so keep it that small.

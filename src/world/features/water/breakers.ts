@@ -68,12 +68,12 @@ export function breakersOn ({ at, still, lead, gust, windward }: Surf): Node<'fl
   const white  = mix(sharp, 0.3, blur)
 
   // How far in over the shelf this is: none out past where they spill, all
-  // in the bore, and none on the sand.
+  // in the bore, which runs on up the sand as a sheet of lace.
   const zone = smoothstep(BREAKS * SPILLS, BREAKS * 1.2, still).mul(smoothstep(BREAKS * SPENT * 0.3, BREAKS * SPENT, still))
   const bore = smoothstep(BREAKS, BREAKS * 0.4, still).mul(lace)
-    .mul(0.55)
+    .mul(0.6)
 
-  const surf = max(white.mul(stretch), bore).mul(zone)
+  const surf = max(white.mul(stretch).mul(zone), bore)
     .mul(mix(0.35, 1, windward))
 
   // And whitecaps, out where nothing breaks: a few patches on the face of a
