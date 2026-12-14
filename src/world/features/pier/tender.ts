@@ -1,5 +1,6 @@
 // src/world/features/pier/tender.ts
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 import { smoothstep } from 'threejs-scenes/primitives'
 
@@ -102,9 +103,10 @@ function stretch (positions: Float32Array, at: number, a: THREE.Vector3, b: THRE
  * the bottom of the ebb it lies on the sand, over on its bilge, away from
  * the pier, and is still. The flood lifts it again. Its ropes, which stay
  * on their posts, are drawn again each step from where the posts are to
- * where its ends have gone.
+ * where its ends have gone. `cargo` is what it has in it, in its own frame
+ * and made as its own geometry is: the day's fish (`features/catch`).
  */
-export function createTender (pier: Pier, ground: Ground, wind: Wind, tide: Tide, material: THREE.Material): Tender {
+export function createTender (pier: Pier, ground: Ground, wind: Wind, tide: Tide, material: THREE.Material, cargo?: THREE.BufferGeometry): Tender {
   const { tender, seaward, jetty } = pier
   const yaw                        = Math.atan2(-seaward[1], seaward[0])
   const ahead                      = (x: number, z: number): number => (x - tender.x) * seaward[0] + (z - tender.z) * seaward[1]
@@ -120,7 +122,15 @@ export function createTender (pier: Pier, ground: Ground, wind: Wind, tide: Tide
     return { post: new THREE.Vector3(x, jetty.deck + POST.tall * HITCH, z), end: Math.sign(ahead(x, z)) }
   })
 
-  const geometry = createHullGeometry({ mast: false, sail: 'none', ropes: []})
+  const hull     = createHullGeometry({ mast: false, sail: 'none', ropes: []})
+  const geometry = cargo ? mergeGeometries([ hull, cargo ]) : hull
+
+  if (cargo) {
+    hull.dispose()
+    cargo.dispose()
+    geometry.computeBoundingSphere()
+  }
+
   const mesh     = new THREE.Mesh(geometry, material)
 
   mesh.name          = 'pier-tender'

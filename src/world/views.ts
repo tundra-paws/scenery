@@ -30,7 +30,8 @@ import type { Ground } from './shared/ground.ts'
  * west over the fold and the mill's own roof and down to its door, which
  * stands open on the stones turning under their hopper, back
  * over the roof to look at the mill astride the burn, with the cairn
- * over it, down to the inbye, low among the sheep, looking up over
+ * over it, down the path to the foot of the brae the fish dry on, tier
+ * over tier on their flakes, on to the inbye, low among the sheep, looking up over
  * the head-dyke to the brae and the cairn, across to the foot of the burn,
  * looking up its water past the birch and the dyke to the spring under the
  * cairn, out onto the water under the brae, looking up at the starlings
@@ -139,6 +140,13 @@ import type { Ground } from './shared/ground.ts'
  * looks along the top of the beach at the kilns and up the brae their smoke
  * rolls up; `haar` is a short turn on from it. The gannets keep quiet while
  * the boat goes out, which is counted back from the day's end (`QUIET`).
+ * `catch` stands between `mill` and `flock` on time of its own, eleven
+ * seconds: its stop and its leg. On the path a few strides up from the
+ * landing, it looks up the brae square at the flakes, one over another,
+ * the splitting table under them and the cairn over them all. It lies on
+ * the way the tour already came down from the mill to the inbye, so
+ * neither leg turns back on itself: after `yair` it did, and whipped the
+ * camera round at both ends.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -164,6 +172,7 @@ export const VIEWS: readonly View[] = [
   { name: 'yard', at: [ 55, 77 ], height: 5, look: [ 46.4, 64.7 ], lookHeight: 1.6, travel: 9 },
   { name: 'grist', at: [ 24.71, 68.09 ], height: 1, look: [ 30.08, 68.47 ], lookHeight: 2.47, travel: 9 },
   { name: 'mill', at: [ 43.5, 74.5 ], height: 7.5, look: [ 29, 68 ], lookHeight: 4.5, travel: 4.5 },
+  { name: 'catch', at: [ 46.5, 93.5 ], height: 2.2, look: [ 29.1, 69.3 ], lookHeight: 0.55, travel: 6 },
   { name: 'flock', at: [ 27.5, 99 ], height: 3, look: [ 23.5, 72 ], lookHeight: 3.5, travel: 3 },
   { name: 'burn', at: [ 30.5, 100.5 ], height: 3, look: [ 29.5, 76 ], lookHeight: 4, travel: 3.5 },
   { name: 'starlings', at: [ 40, 112 ], height: 2.5, look: [ -11, 62 ], lookHeight: 22, travel: 5 },

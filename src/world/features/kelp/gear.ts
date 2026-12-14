@@ -51,7 +51,7 @@ function dyed (geometry: THREE.BufferGeometry, colour: THREE.Color, lay: SeededR
  * corner so no two are alike, its foot sunk in what it lies on. `colourAt`
  * paints it a face at a time, from how high the face's middle stands.
  */
-function lump (at: THREE.Vector3, radius: number, tall: number, lay: SeededRng, colourAt: (up: number) => THREE.Color): THREE.BufferGeometry {
+export function lump (at: THREE.Vector3, radius: number, tall: number, lay: SeededRng, colourAt: (up: number) => THREE.Color): THREE.BufferGeometry {
   const geometry = new THREE.IcosahedronGeometry(1, 1)
   const position = geometry.getAttribute('position')
   const pushed   = new Map<string, number>()

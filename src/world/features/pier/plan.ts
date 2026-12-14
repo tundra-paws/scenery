@@ -118,12 +118,5 @@ export const POLE = { half: 0.075, sunk: 0.3, rope: 0.18, sag: 0.24 } as const
  */
 export const NET = { hang: [ 1.7, 2.5 ], folds: 8, pleat: 0.13, floats: 4 } as const
 
-/**
- * The rack: its two trestles lean together to this half-width at the foot,
- * the rails are at these parts of its height, and a fish is this long and
- * this broad at the shoulder.
- */
-export const RACK = { splay: 0.7, rails: [ 1, 0.68 ], fish: [ 0.78, 0.2 ], gap: 0.36 } as const
-
 /** The small boat: how big it is against the one at anchor. */
 export const TENDER_SIZE = 0.6

@@ -13,6 +13,8 @@ import type { Yair } from '../../shared/yair.ts'
 import type { Kelp } from '../../shared/kelp.ts'
 import type { Noost } from '../../shared/noost.ts'
 import { raiseKelp } from '../kelp/stones.ts'
+import type { Catch } from '../../shared/catch.ts'
+import { raiseCatch } from '../catch/stones.ts'
 import { raiseNoost } from '../noost/stones.ts'
 import { raiseYair } from '../yair/stones.ts'
 import { COURSE, DECK, WALL } from './plan.ts'
@@ -48,6 +50,10 @@ interface Site {
   /** The kilns and the stances on the west beach past the böd, by a hand of their own. */
   kelp:    Kelp
   kelpLay: SeededRng
+
+  /** The stepping stones over the burn and the stones at the flakes' feet, by a hand of their own. */
+  landed:    Catch
+  landedLay: SeededRng
 }
 
 /**
@@ -149,7 +155,7 @@ function wedge (mason: Mason, pier: Pier, ground: Ground): void {
  * The house's stone, the cairn's paler grey, twenty facets a stone on every
  * tier as the dykes are.
  */
-export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower, yair, yairLay, noost, noostLay, kelp, kelpLay }: Site): THREE.InstancedMesh {
+export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower, yair, yairLay, noost, noostLay, kelp, kelpLay, landed, landedLay }: Site): THREE.InstancedMesh {
   const mesh  = new THREE.InstancedMesh(geometry, material, ROOM)
   const mason = { mesh, laid: 0, lay, course: COURSE, ground: (x: number, z: number): number => ground.heightAt(x, z) }
 
@@ -169,6 +175,10 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
   // The kelp's kilns and stances last of all.
   mason.lay = kelpLay
   raiseKelp(mason, ground, kelp)
+
+  // And the catch's: the stepping stones, and a stone to every leg on the brae.
+  mason.lay = landedLay
+  raiseCatch(mason, ground, landed)
 
   for (let along = 0; along <= pier.jetty.length; along += TOLD) {
     const { x, z } = pier.place(along, 0)

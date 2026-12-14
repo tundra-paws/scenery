@@ -106,18 +106,7 @@ export function createFrondGeometry (fronds: number): THREE.BufferGeometry {
 function clear (world: World, x: number, z: number): boolean {
   const { shelter, summit, mill, yard, peats, noost, kelp } = world
 
-  return shelter.distanceTo(x, z) > OFF_HOUSE &&
-    shelter.distanceToSpur(x, z) > OFF_HOUSE &&
-    mill.distanceTo(x, z) > OFF_HOUSE &&
-    mill.distanceToSpur(x, z) > OFF_HOUSE &&
-    yard.distanceTo(x, z) > OFF_HOUSE &&
-    yard.distanceToSpur(x, z) > OFF_HOUSE &&
-    peats.distanceTo(x, z) > OFF_HOUSE &&
-    peats.distanceToSpur(x, z) > OFF_HOUSE &&
-    noost.distanceTo(x, z) > OFF_HOUSE &&
-    noost.distanceToSpur(x, z) > OFF_HOUSE &&
-    kelp.distanceTo(x, z) > OFF_HOUSE &&
-    kelp.distanceToSpur(x, z) > OFF_HOUSE &&
+  return [ shelter, mill, yard, peats, noost, kelp, world.catch ].every(built => built.distanceTo(x, z) > OFF_HOUSE && built.distanceToSpur(x, z) > OFF_HOUSE) &&
     Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN
 }
 

@@ -21,8 +21,8 @@ const WHEELING: Record<QualityTier, number> = { mobile: 4, desktop: 7, highEnd: 
  */
 const ROUND = { x: [ 36.6, 38.2 ], z: [ 93.6, 95.4 ], reach: [ 2, 2.9 ]} as const
 
-/** How high over high water one goes round, the least and the most: low, for they are looking into the pool. And the seconds a round takes. */
-const HEIGHT = [ 3.6, 7.4 ] as const
+/** How high over high water one goes round, the least and the most: low, for they are looking into the pool, and under the tour's way from `catch` to `flock`, which crosses the pool's corner. And the seconds a round takes. */
+const HEIGHT = [ 3.6, 6.6 ] as const
 const PERIOD = [ 10, 17 ] as const
 
 /** The sun's height, in degrees, at which one has come down to the wall for the night; each has its own between these. */

@@ -27,9 +27,13 @@ import { createStringGuests } from '../skerry/string.ts'
 import { createBirds } from '../yair/birds.ts'
 import { yairGear } from '../yair/gear.ts'
 import { kelpGear } from '../kelp/gear.ts'
+import { catchGear, heapOf } from '../catch/gear.ts'
 import { noostGear } from '../noost/gear.ts'
 import { placeTower } from './tower.ts'
 import type { Tender } from './tender.ts'
+
+/** The day's fish, still in the small boat: where the heap lies in her own frame (between her after thwarts, on her bottom boards), how big it is, and how much narrower across her than along. */
+const CARGO = { along: -0.75, up: 0.04, radius: 1.1, tall: 0.42, beam: 0.72 } as const
 
 /** The share of a low sun behind a bird that comes through its wings: a white one glows. */
 const FEATHERS = 0.85
@@ -48,7 +52,8 @@ const FEATHERS = 0.85
  * the wind in rounds over the water off the pier and a couple standing on a
  * post and a pole, all of them down on a perch by dark. Everything is built
  * in the world's own frame; only the nets, the small boat and the gulls move.
- * The yair's wall and its stakes (`features/yair`), and the böd, the
+ * The catch's flakes on the brae and the stepping stones over the burn
+ * (`features/catch`), the yair's wall and its stakes (`features/yair`), and the böd, the
  * noost and the old boat in it across the bay (`features/noost`), are this
  * stone and this timber, and are laid into these two meshes, and the birds that wait on it
  * are drawn with these gulls, and so are the scarfs on the skerry and the
@@ -82,15 +87,15 @@ export function createPierFeature (world: World): Feature {
 
       const tower = placeTower(pier)
 
-      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay'), kelp: world.kelp, kelpLay: rng.fork('kelp:lay') })
+      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay'), kelp: world.kelp, kelpLay: rng.fork('kelp:lay'), landed: world.catch, landedLay: rng.fork('catch:lay') })
 
-      gear               = new THREE.Mesh(createGear(pier, ground, tower, rng.fork('pier:gear'), phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone), ...kelpGear(world.kelp, ground, rng.fork('kelp:gear'), phone) ]), sawn)
+      gear               = new THREE.Mesh(createGear(pier, ground, tower, phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone), ...kelpGear(world.kelp, ground, rng.fork('kelp:gear'), phone), ...catchGear(world.catch, ground, rng.fork('catch:gear'), phone) ]), sawn)
       gear.name          = 'pier-gear'
       gear.castShadow    = true
       gear.receiveShadow = true
 
       nets   = createNets(world, ground, rng.fork('pier:nets'), BARKED)
-      tender = createTender(pier, world.ground, world.wind, world.tide, sawn)
+      tender = createTender(pier, world.ground, world.wind, world.tide, sawn, heapOf(new THREE.Vector3(CARGO.along, CARGO.up, 0), CARGO.radius, CARGO.tall, rng.fork('catch:cargo')).scale(1, 1, CARGO.beam))
 
       keepOutOfMirror(tender.ropes)
 

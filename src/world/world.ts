@@ -8,6 +8,8 @@ import { createBracken } from './shared/bracken.ts'
 import type { Bracken } from './shared/bracken.ts'
 import { createBurn } from './shared/burn.ts'
 import type { Burn } from './shared/burn.ts'
+import { createCatch } from './shared/catch.ts'
+import type { Catch } from './shared/catch.ts'
 import { createCloudShadow } from './shared/cloud-shadow.ts'
 import { createClutter } from './shared/clutter.ts'
 import type { Clutter } from './shared/clutter.ts'
@@ -114,6 +116,7 @@ export type Feature = AppModule<WorldState>
  * And for what the sea sends: the scarfs on the skerry and the eiders.
  * And for where the boats are kept: the böd and the noost on the west beach.
  * And for what is burnt beyond them: the kelp, in its kilns at the beach's top.
+ * And for what the boats bring home: the catch, on its flakes over the landing.
  * And for what all of that is to somebody walking: solid, but for its doors.
  */
 export interface World {
@@ -161,6 +164,9 @@ export interface World {
 
   /** The kilns at the top of the west beach the weed is burnt in, the stances and stooks it dries on, and the way along to them. */
   kelp: Kelp
+
+  /** The flakes on the brae over the landing the fish dry on, the table they are split at, and the way from the böd over the burn's stepping stones. */
+  catch: Catch
 
   /** The yair on the strand at the burn's mouth: its wall, the eye the burn goes out by, and the stakes of the fence on it. */
   yair: Yair
@@ -243,6 +249,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     pier,
     noost,
     kelp:     createKelp(ground, noost),
+    catch:    createCatch(ground, path, burn, noost, pier),
     yair:     createYair(ground, burn),
     infield,
     washing:  createWashing(ground),

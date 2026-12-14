@@ -5,6 +5,7 @@ import { createBoat } from './features/boat/index.ts'
 import { createBowFeature } from './features/bow/index.ts'
 import { createBurnFeature } from './features/burn/index.ts'
 import { createCairn } from './features/cairn/index.ts'
+import { createCatchFeature } from './features/catch/index.ts'
 import { createClouds } from './features/clouds/index.ts'
 import { createEnvironment } from './features/environment/index.ts'
 import { createFlockFeature } from './features/flock/index.ts'
@@ -75,6 +76,7 @@ export function createFeatures (world: World): Feature[] {
     createBoat(world),
     createPierFeature(world),
     createYairFeature(world),
+    createCatchFeature(world),
     createSkerryFeature(world),
     createWadersFeature(world),
     createStarlingsFeature(world),

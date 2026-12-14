@@ -1,6 +1,5 @@
 // src/world/features/pier/gear.ts
 import * as THREE from 'three'
-import type { SeededRng } from 'threejs-scenes'
 
 import { board, join } from '../../shared/boards.ts'
 import type { Ground } from '../../shared/ground.ts'
@@ -11,7 +10,7 @@ import { DARK, paint } from '../../shared/roof.ts'
 import { headRope } from './nets.ts'
 import { createTowerGear } from './tower.ts'
 import type { Tower } from './tower.ts'
-import { BARREL, BEACHED, BOX, COIL, COURSE, CREEL, CREELS, INSET, LADDER, NET, POLE, POST, POSTS, RACK, WALL } from './plan.ts'
+import { BARREL, BEACHED, BOX, COIL, COURSE, CREEL, CREELS, INSET, LADDER, NET, POLE, POST, POSTS, WALL } from './plan.ts'
 
 /** Wood as it is left, and the same tarred: the boat's two. */
 const TIMBER = new THREE.Color(PALETTE.timber)
@@ -26,7 +25,7 @@ const ROPE = new THREE.Color(PALETTE.timber).lerp(new THREE.Color(PALETTE.sand),
 const CORK = new THREE.Color(PALETTE.bark).multiplyScalar(0.9)
 
 /** Split fish, salted and drying: the fleece's cream, toward the sand. */
-const FISH = new THREE.Color(PALETTE.fleece).lerp(new THREE.Color(PALETTE.sand), 0.35)
+export const FISH = new THREE.Color(PALETTE.fleece).lerp(new THREE.Color(PALETTE.sand), 0.35)
 
 /** Module-scope scratch. */
 const scratch = new THREE.Color()
@@ -187,80 +186,19 @@ function poles (pier: Pier, ground: Ground): THREE.BufferGeometry[] {
   return parts
 }
 
-/** One split fish hung by the tail from `tail`, its flat toward `face`: a kite, drawn from both sides. */
-function fish (tail: THREE.Vector3, face: THREE.Vector3, long: number, broad: number): THREE.BufferGeometry {
-  const across   = new THREE.Vector3(-face.z, 0, face.x).multiplyScalar(broad)
-  const shoulder = tail.clone().add(new THREE.Vector3(0, -long * 0.62, 0))
-  const nose     = tail.clone().add(new THREE.Vector3(0, -long, 0))
-  const left     = shoulder.clone().sub(across)
-  const right    = shoulder.clone().add(across)
-  const corners  = [ tail, left, right, left, nose, right, tail, right, left, left, right, nose ]
-  const kite     = new THREE.BufferGeometry()
-
-  kite.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap(corner => corner.toArray()), 3))
-  kite.computeVertexNormals()
-
-  return dyed(kite, FISH)
-}
-
-/**
- * The rack: a trestle at each end, a rail in their crotch and one lower on
- * each side, and the split fish hung along all three to dry in the wind.
- */
-function rack (pier: Pier, ground: Ground, lay: SeededRng, spare: boolean): THREE.BufferGeometry[] {
-  const { x, z, run, half, tall } = pier.rack
-  const parts                     = [] as THREE.BufferGeometry[]
-  const out                       = new THREE.Vector3(-run[1], 0, run[0])
-  const foot                      = ground.heightAt(x, z)
-  const rails                     = [] as [THREE.Vector3, THREE.Vector3][]
-
-  /** A place on the rack: `along` its rails, `aside` out from under them, `up` over the ground at its middle. */
-  const at = (along: number, aside: number, up: number): THREE.Vector3 => new THREE.Vector3(x + run[0] * along + out.x * aside, foot + up, z + run[1] * along + out.z * aside)
-
-  for (const end of [ -1, 1 ])
-    for (const hand of [ -1, 1 ]) {
-      const stood = at(end * half, hand * RACK.splay, 0)
-
-      stood.y = ground.heightAt(stood.x, stood.z) - 0.2
-      parts.push(dyed(board(stood, at(end * half, -hand * 0.07, tall + 0.2), 0.08, 0.08), TIMBER))
-    }
-
-  for (const [ aside, up ] of [[ 0, RACK.rails[0] ], [ -1, RACK.rails[1] ], [ 1, RACK.rails[1] ]] as const)
-    rails.push([ at(-half - 0.25, aside * RACK.splay * (1 - up) * 1.08, tall * up), at(half + 0.25, aside * RACK.splay * (1 - up) * 1.08, tall * up) ])
-
-  for (const [ from, to ] of rails) {
-    parts.push(dyed(board(from, to, 0.06, 0.06), TIMBER))
-
-    const room = from.distanceTo(to) - 0.7
-
-    for (let hung = 0; hung * RACK.gap < room; hung += 1) {
-      const tail = from.clone().lerp(to, (0.35 + hung * RACK.gap + lay.range(-0.05, 0.05)) / from.distanceTo(to))
-      const turn = lay.range(-0.35, 0.35)
-      const face = new THREE.Vector3(out.x * Math.cos(turn) - out.z * Math.sin(turn), 0, out.x * Math.sin(turn) + out.z * Math.cos(turn))
-
-      tail.y -= 0.03
-
-      // Its draws are taken either way, so a phone's fish hang where a desktop's do.
-      if (!spare || hung % 2 === 0)
-        parts.push(fish(tail, face, RACK.fish[0] * lay.range(0.8, 1.1), RACK.fish[1] * lay.range(0.85, 1.15)))
-    }
-  }
-
-  return parts
-}
-
 /**
  * Everything of the fishing that is wood, net or rope and does not move, as
  * one geometry in the world's frame, coloured a vertex: the dark inside the
  * pier, its mooring posts and its ladder, the creels on its head, a barrel,
  * a fish box and a coiled rope on its deck; the net poles along the beach
- * with a few creels at their foot; and the rack with its fish.
+ * with a few creels at their foot. The rack and its fish are the catch's
+ * (`features/catch`).
  *
  * `spare` is a phone's: the creels on the beach, the box and the coil are
- * left off, and every other fish. `more` is joined with it: what else of
+ * left off. `more` is joined with it: what else of
  * the fishing is wood and still (the yair's stakes and hurdle).
  */
-export function createGear (pier: Pier, ground: Ground, tower: Tower, lay: SeededRng, spare: boolean, more: THREE.BufferGeometry[] = []): THREE.BufferGeometry {
+export function createGear (pier: Pier, ground: Ground, tower: Tower, spare: boolean, more: THREE.BufferGeometry[] = []): THREE.BufferGeometry {
   const { jetty } = pier
   const level     = ground.waterLevel - RANGE
   const first     = pier.poles[0]!
@@ -273,7 +211,6 @@ export function createGear (pier: Pier, ground: Ground, tower: Tower, lay: Seede
     ...CREELS.flatMap(({ along, across, up, turn }) => creel(on(pier, along, across, jetty.deck + 0.03 + stacked(up)), heading(pier.seaward) + turn)),
     barrel(on(pier, BARREL.along, BARREL.across, jetty.deck + 0.02)),
     ...poles(pier, ground),
-    ...rack(pier, ground, lay, spare),
     ...createTowerGear(tower),
   ]
 

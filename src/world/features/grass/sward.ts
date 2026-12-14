@@ -72,8 +72,8 @@ function thickness (world: World, x: number, z: number, height: number): number 
   return open *
     (1 - THIN * smoothstep(DRY[0], DRY[1], above / ground.relief)) *
     smoothstep(OFF_PATH[0], OFF_PATH[1], path.distanceTo(x, z)) *
-    smoothstep(OFF_WAY[0], OFF_WAY[1], Math.min(shelter.distanceToSpur(x, z), mill.distanceToSpur(x, z), yard.distanceToSpur(x, z), pier.distanceToSpur(x, z), peats.distanceToSpur(x, z), noost.distanceToSpur(x, z), kelp.distanceToSpur(x, z), distanceToLine(x, z, infield.track))) *
-    smoothstep(OFF_HOUSE[0], OFF_HOUSE[1], Math.min(shelter.distanceTo(x, z), mill.distanceTo(x, z), yard.distanceTo(x, z), pier.distanceTo(x, z), peats.distanceTo(x, z), noost.distanceTo(x, z), kelp.distanceTo(x, z))) *
+    smoothstep(OFF_WAY[0], OFF_WAY[1], Math.min(shelter.distanceToSpur(x, z), mill.distanceToSpur(x, z), yard.distanceToSpur(x, z), pier.distanceToSpur(x, z), peats.distanceToSpur(x, z), noost.distanceToSpur(x, z), kelp.distanceToSpur(x, z), world.catch.distanceToSpur(x, z), distanceToLine(x, z, infield.track))) *
+    smoothstep(OFF_HOUSE[0], OFF_HOUSE[1], Math.min(shelter.distanceTo(x, z), mill.distanceTo(x, z), yard.distanceTo(x, z), pier.distanceTo(x, z), peats.distanceTo(x, z), noost.distanceTo(x, z), kelp.distanceTo(x, z), world.catch.distanceTo(x, z))) *
     smoothstep(OFF_DYKE[0], OFF_DYKE[1], infield.distanceTo(x, z)) *
     smoothstep(OFF_BANK[0], OFF_BANK[1], burn.distanceTo(x, z) - burn.pool.half)
 }
