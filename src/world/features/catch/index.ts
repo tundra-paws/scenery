@@ -56,5 +56,5 @@ export function createCatchFeature (world: World): Feature {
 }
 
 // perf: cheap — one draw call, three off a phone with the shadow and the
-// mirror, of some thousand triangles; a step writes the corners of the fish
-// that are up (`fish.ts`).
+// mirror, of some 600 triangles; a step writes the corners of the fish that
+// are up (`fish.ts`).

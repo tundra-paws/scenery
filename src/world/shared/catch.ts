@@ -21,8 +21,8 @@ import type { Pier } from './pier.ts'
  * the land: along the contour, so its rails are level.
  */
 const FLAKES = [
-  { x: 37.1, z: 84.5, half: 2.6 },
-  { x: 37.8, z: 81.4, half: 3.2 },
+  { x: 37, z: 85, half: 2.3 },
+  { x: 38, z: 81.75, half: 3.6 },
   { x: 38.2, z: 78.9, half: 3.2 },
 ] as const
 
@@ -65,11 +65,14 @@ const STEPS = { over: 0.85, apart: 0.78, past: 0.45 } as const
  */
 const TABLE   = { along: 2.9, up: -0.4, half: 0.85 } as const
 const BARRELS = [
-  { along: 4.2, up: 0.3 },
-  { along: 4.5, up: -0.55 },
+  { along: 2, up: -1.3 },
+  { along: 2.9, up: -1.5 },
 ] as const
 
-const UNDER = 2.3
+const UNDER = 2.6
+
+/** How far past the end of each flake the lane up the brae goes by. */
+const LANE = 1.6
 
 /**
  * The catch's hours, as the sky's turn from noon in degrees. What is dry is
@@ -274,7 +277,7 @@ export function createCatch (ground: Ground, path: Path, burn: Burn, noost: Noos
   const last  = steps.at(-1)!
   const under = { x: rack.x + pier.seaward[0] * UNDER, z: rack.z + pier.seaward[1] * UNDER }
   const join  = path.points[1] ?? path.landing
-  const bank  = { x: last.x + east[0] * 1.2 + pier.seaward[0] * 0.4, z: last.z + east[1] * 1.2 + pier.seaward[1] * 0.4 }
+  const bank  = { x: last.x + east[0] * 1.2 + pier.seaward[0] * 0.6, z: last.z + east[1] * 1.2 + pier.seaward[1] * 0.6 }
 
   const way = [
     ...eased([ from, below, past, ...shore, { x: west.x - east[0] * 1.2, z: west.z - east[1] * 1.2 }, west ]),
@@ -282,8 +285,8 @@ export function createCatch (ground: Ground, path: Path, burn: Burn, noost: Noos
     ...eased([ last, bank, under, join ]),
   ]
 
-  // Up the brae from the path, a stride clear of the end of every flake.
-  const ends = flakes.slice(1).map(flake => ({ x: flake.x + flake.run[0] * (flake.half + 1.1), z: flake.z + flake.run[1] * (flake.half + 1.1) }))
+  // Up the brae from the path, clear of the end of every flake.
+  const ends = flakes.slice(1).map(flake => ({ x: flake.x + flake.run[0] * (flake.half + LANE), z: flake.z + flake.run[1] * (flake.half + LANE) }))
   const foot = path.points.reduce((best, point) => Math.hypot(point.x - ends[0]!.x, point.z - ends[0]!.z - 1.5) < Math.hypot(best.x - ends[0]!.x, best.z - ends[0]!.z - 1.5) ? point : best)
   const lane = eased([ foot, ...ends ])
 

@@ -21,7 +21,7 @@ import { COURSE, DECK, WALL } from './plan.ts'
 import { raiseTower } from './tower.ts'
 import type { Tower } from './tower.ts'
 
-/** Stones the mesh has room for. A fifth as many again as this pier, its light, the yair, the böd, the noost and the kelp's kilns lay on this shore. */
+/** Stones the mesh has room for. A fifth as many again as this pier, its light, the yair, the böd, the noost, the kelp's kilns and the catch lay on this shore. */
 const ROOM = 1150
 
 /** Courses between high water and low, which the ebb shows. */

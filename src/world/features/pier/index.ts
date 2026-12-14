@@ -9,6 +9,7 @@ import { createStoneGeometry } from '../../shared/stone.ts'
 import { inItself, inWorld, stone as stonework, timber } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
+import { createCatchGulls } from '../../shared/catch-gulls.ts'
 import { createGulls } from '../../shared/gulls.ts'
 import { createYairGulls } from '../../shared/yair-gulls.ts'
 import { createBeacon } from './beacon.ts'
@@ -27,6 +28,7 @@ import { createStringGuests } from '../skerry/string.ts'
 import { createBirds } from '../yair/birds.ts'
 import { yairGear } from '../yair/gear.ts'
 import { kelpGear } from '../kelp/gear.ts'
+import { createGullGuests } from '../catch/birds.ts'
 import { catchGear, heapOf } from '../catch/gear.ts'
 import { noostGear } from '../noost/gear.ts'
 import { placeTower } from './tower.ts'
@@ -124,7 +126,7 @@ export function createPierFeature (world: World): Feature {
 
       const level = (): number => world.tide.level.value
 
-      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
+      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createGullGuests(createCatchGulls(world.catch, world.wind.direction, world.seed, quality.tier)), createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
 
       if (phone)
         keepOutOfMirror(gulls.mesh)
@@ -168,6 +170,7 @@ export function createPierFeature (world: World): Feature {
 // perf: cheap — five draw calls, three shadow passes and four more in the
 // sea's mirror (a phone: five, one and one): some 860 stones of 20
 // triangles, 4k of gear, 130 of net, 450 of boat and 370 of birds, the
-// yair's wall, stakes, gulls and heron among them, and the böd, the noost
-// and the old boat in it (`features/noost`). A step moves the nets'
+// yair's wall, stakes, gulls and heron among them, the böd, the noost
+// and the old boat in it (`features/noost`), and the catch's flakes,
+// stepping stones and gulls (`features/catch`). A step moves the nets'
 // hundred vertices, the small boat, and four lumps a gull.

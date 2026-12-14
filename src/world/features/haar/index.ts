@@ -17,9 +17,11 @@ const dummy = new THREE.Object3D()
 /**
  * One puff of fog: an icosahedron, a little lumpy. The clouds' recipe
  * (`features/clouds`) without the flat cut: the water is the bank's floor.
+ * `spare` is a phone's: a dodecahedron, 36 triangles for 80, as its smoke
+ * is. A bank is flattened puffs far off, and reads the same from either.
  */
-function createFogGeometry (seed: number, detail: number = 1): THREE.BufferGeometry {
-  const geometry = new THREE.IcosahedronGeometry(1, detail)
+function createFogGeometry (seed: number, detail: number = 1, spare = false): THREE.BufferGeometry {
+  const geometry = spare ? new THREE.DodecahedronGeometry(1, 0) : new THREE.IcosahedronGeometry(1, detail)
   const noise    = createNoise3D(seed)
   const position = geometry.getAttribute('position')
 
@@ -81,7 +83,7 @@ export function createHaar (world: World): Feature {
       const { tier } = world.quality
       const puffs    = [ ...layOutHaar(rng.fork('haar:banks'), tier), ...layOutMist(world.ground, rng.fork('haar:mist'), tier) ]
       const seed     = rng.fork('haar:puff').int(1, 1_000_000)
-      const geometry = createFogGeometry(seed)
+      const geometry = createFogGeometry(seed, 1, tier === 'mobile')
       const material = createHaarMaterial(world.day.nodes, { time: heldFloat(time), thickness: heldFloat(thickness), mist: heldFloat(mist) })
       const haar     = new Float32Array(puffs.length * 4)
       const low      = new Float32Array(puffs.length * 4)
@@ -141,6 +143,6 @@ export function createHaar (world: World): Feature {
 }
 
 // perf: cheap — one draw call, and one more in the sea's mirror; no shadow.
-// Some 140 puffs of 80 triangles, 11k (7k on a phone), and the coarse copy
+// Some 140 puffs of 80 triangles, 11k (a phone: 100 of 36, 3.7k), and the coarse copy
 // in the sea a quarter of that. Placed once; per step three numbers and two
 // looks at the sun's height.

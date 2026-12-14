@@ -27,11 +27,11 @@ A stranger should know it as "the island with the cairn"; under it a house, its
 door open on the fire, a boat at anchor or under sail, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head, a stair in it up to a lantern somebody lights at sunset: a small boat in its lee, aground
-when the tide is out, creels, nets drying on poles, fish on a rack. The bay shelves:
+when the tide is out, creels, nets drying on poles. Over the landing the catch dries on flakes up the brae, tier over tier, gulls over it. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
-gear, its roof tarred boards, and an old boat in a noost dug into the bank; past
+gear, its roof tarred boards, an old boat in a noost dug into the bank, and a way from it over the burn's stepping stones; past
 it the kelp burns in kilns at the beach's top, its smoke rolling up the brae. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
 landing: the reason the house, the fold and the landing are where they are. Above the
@@ -75,7 +75,7 @@ lit, the sky's blues where they are not. Rain and the haar are the same; smoke i
 One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
 came by sea and did not grow here; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
-wool, undyed, greyed by salt in the sail; linen is the same cream gone toward stone. One pale thing that grows: birch `bark`, near white, scarred with the
+wool, undyed, greyed by salt in the sail; linen is that cream gone toward stone, split fish toward sand. One pale thing that grows: birch `bark`, near white, scarred with the
 rock's grey taken almost to black; its leaves are the meadow's own two greens, going over to the barley's gold made riper (`leaf`), and its cut
 wood the bark's colour warmed. One thing sown, `barley`, a pale green-gold, only on the rigs, and
 bleached where it is cut (stubble, stooks, stacks), dulled toward earth where it thatches; the potatoes beside it are the meadow's green
@@ -121,8 +121,8 @@ night the light is the moon's cold blue-white.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* The water is a mirror, shaken by its ripples and a low swell: the
   island and the sky lie upside down in it. It breaks white round
-  whatever stands in it, and wets the sand it runs back off.
-- *Distance.* What is far is seen through air: fainter, bluer, into the sky.
+  whatever stands in it.
+- *Distance.* What is far is seen through air: fainter, bluer.
 - *The flock.* Sheep, never people: grazing, looking round, walking a few strides;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
@@ -134,16 +134,15 @@ night the light is the moon's cold blue-white.
   in the air. In as the sun goes down, the headland's tops over it; over the bay's low
   ground at night; burnt off by noon.
 - *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
-  stir, a boat to row out in; the yair, which fishes by itself; an old boat roped down.
+  stir, a boat to row out in; the yair, which fishes by itself; an old boat roped down;
+  fish split and hung: down by noon, the flakes full by dusk.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
-- *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank, a stack is
-  half built with the sledge beside it: somebody is about, and is never seen.
+- *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank:
+  somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
-  the sun: amber within, cooler by the door. What is in it is what somebody uses. A wall
-  stops whoever walks; a door lets them in.
-- *The year.* Its back end, turning with the work: harvest, the birches gold from the
-  outside in, their leaves down under them, the bracken gone to rust.
+  the sun: amber within, cooler by the door. A wall stops whoever walks; a door lets them in.
+- *The year.* Its back end: harvest, the birches gold from the outside in, the bracken rust.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
   surface a texture of noise, never a photograph: grain and relief, no colour.
 
@@ -152,7 +151,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the kelp burning. Next: the catch.
+the last was the catch. Next: the sea's surface.
 
 ## Where it starts
 

@@ -141,5 +141,5 @@ export function catchGear (landed: Catch, ground: Ground, lay: SeededRng, spare:
   return parts
 }
 
-// perf: trivial — some 700 triangles (400 on a phone) into the pier's gear
+// perf: trivial — some 900 triangles (700 on a phone) into the pier's gear
 // mesh, built once.

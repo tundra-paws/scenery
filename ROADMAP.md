@@ -8,14 +8,15 @@ this short.
 Each item is one day: a whole chapter, complete, plain in `hero` (little room left: the
 water is a strip along the bottom, the headland's foot is the haar's).
 
-1. **The catch.** Fish in the small boat, the rack filling by the hour, a way and
-   stepping stones from the böd over the burn's mouth to the landing.
+1. **The sea's surface.** A swell that lifts the water, surf up the strand, whitecaps
+   under a gust: what `hero`'s foot and most postcards share.
 2. **What `hero` cannot hold.** Its frame is full; the next big things want their own
    postcard and a thumbnail of their own (a framework day: a second picture).
 
 Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
 floors; waders that rise and wheel; eiders that dive; terns; sand that reads as sand in
-`hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd.
+`hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd;
+dried fish stacked under sailcloth.
 
 ## Known problems
 
@@ -41,11 +42,11 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
   this bay. Toward the sun it is as pale as the sea: what says sand in `hero` is the
   birds and the runnels.
 - **The yair is typed in** (`SITE`, `FENCE` in `shared/yair.ts`) across the burn's mouth;
-  its arms end where the beach meets its crest, which is found. Small in `hero` (lower
-  left): that shore lies edge-on to it. Its stones and stakes are in the pier's meshes,
-  its birds in the pier's gulls' (`Guests`); a phone's net is still. The pool is a rule
-  in the land's shader (`heldByTheYair`). The heron keeps one line (`wade`); the gulls'
-  rounds are typed over the pool (`yair-gulls.ts`), off every camera (a test).
+  its arms end where the beach meets its crest, which is found. Small in `hero`. Its
+  stones and stakes are in the pier's meshes, its birds in the pier's gulls' (`Guests`);
+  a phone's net is still. The pool is a rule in the land's shader (`heldByTheYair`). The
+  heron keeps one line (`wade`); the gulls' rounds are typed over the pool, off every
+  camera (a test).
 - **The waders keep to lines** (`shared/waders.ts`) down the strand, the sea's edge asked
   of a smoothed, tilted copy of the land (`fallAlong`). They never fly. No line crosses
   the yair (`OFF_WALL`); their stream (`waders:c`) was picked by the tests. `strand` and
@@ -88,24 +89,27 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
 - **Cloth and feathers let light through** (`letThrough` in `shared/lit.ts`): the sail,
   the washing and every bird of the gulls' mesh, not the pennant or the nets.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
-  `shared/noost.ts`) on the west beach, left of the tower. The böd's door stays shut. The
-  noost is the land left out (`openTheFloor`); the old boat is the hull at 0.72. All in
-  the pier's two meshes. In `hero` the noost is under the bank.
+  `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
+  left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
 - **The kelp is typed in to fit `hero`** (`KILNS` in `shared/kelp.ts`): three kilns at the
-  top of the west beach, at the land's 0.8, the two west ones burning. Their stones and
-  weed are the pier's meshes, their glow the hearth's. The smoke is the island's one mesh
-  (`features/smoke`, a colour a puff) and rolls up the brae over the land (`floor`,
-  `CLEAR`): too far east and it lies under `summit`, too far west and the leg from
-  `island` to `shore` flies into it (tests). In `hero` it is the bank on the west flank;
-  the kilns are behind the böd. Not solid; nothing lights the smoke from below.
-- **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`), on the
-  contour between the house and the field. The flock is told (`clutter`); a visitor is not.
+  top of the west beach, two burning. Stones and weed are the pier's meshes, the glow the
+  hearth's. The smoke is the island's one mesh (`features/smoke`) and rolls up the brae
+  (`floor`, `CLEAR`): too far east it lies under `summit`, too far west the leg from
+  `island` to `shore` flies into it (tests). Not solid; nothing lights the smoke from below.
+- **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`). The
+  flock is told (`clutter`); a visitor is not.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
-  `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`). Tests
-  hold it off the tour and every camera.
+  `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
-  no boulder, pennant, smoke or waymark. A phone's puffs are dodecahedra. Its draws are at
-  87 of 100 and its triangles 266k of 300k in `hero`: the next day there gives back first.
+  no boulder, pennant, smoke or waymark. A phone's puffs (smoke, haar) are dodecahedra.
+  Its clouds are still 80 triangles a puff, 30k of its 264k: the next give-back.
+- **The catch is typed in to fit `hero`** (`FLAKES` in `shared/catch.ts`): three flakes
+  on the brae right of the tower, in the hill's shadow at second ten: in `hero` a pale
+  patch, not a landmark (1.3% moved); see it from `catch`, `landing`, `burn`. Timber,
+  stones and gulls are the pier's (`catch-gulls.ts`, the first guests); the fish are one
+  mesh in the sail's program, drawn to the hour's count (`hungAt`). Not solid. The flock
+  and the trods are not told of the way. The yair's gulls fly lower (`HEIGHT`), under
+  the leg from `catch` to `flock`.
 - **The light's tower is the pier's** (`pier/tower.ts`); its stair and a lantern that
   burns all day are in the hearth's mesh. The lamp is a second point light
   (`pier/beacon.ts`), out by day; every lit material pays for it.
@@ -120,7 +124,7 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
   pick it again, and the first shower's `OPENING` with it.
 
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
-  (464 s; the tide is half of it). The gannets' `QUIET` counts back from its end. `NIGHT` and `TURNED` (the slow part's seconds and its
+  (475 s; the tide is half of it). The gannets' `QUIET` counts back from its end. `NIGHT` and `TURNED` (the slow part's seconds and its
   turn) hold the stops from `landing` to `ridge` at their hours, and `TEN` holds second ten's
   sun; `EDGE`, `SLOW`, `NOON` and `OPENING` follow. `ridge` is half a degree after sunrise.
 - Every thumbnail is taken at second ten: the gallery never shows the night. A second
@@ -203,10 +207,9 @@ floors; waders that rise and wheel; eiders that dive; terns; sand that reads as 
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- Triangles: desktop 79%, mobile 86%; draws 127 of 160 and 88 of 100: a phone's next
-  day must pay first, nothing is left to merge cheaply there (the insides are one mesh,
-  the sea's birds the gulls'). Programs 36 of 40 (feathers let light through). The next room on desktop is the land, drawn three times. What is lit only at
-  night is not drawn by day. On a phone no building's stones or dyke's cope throw a
+- Triangles: desktop 84%, mobile 88%; draws 128 of 160 and 88 of 100: a phone's next
+  day must pay first (its clouds). Programs 36 of 40. The next room on desktop is the
+  land, drawn three times. On a phone no building's stones or dyke's cope throw a
   shadow, and none is in the mirror.
 
 ## Ideas

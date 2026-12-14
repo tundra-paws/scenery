@@ -10,9 +10,10 @@ import { PALETTE } from '../../shared/palette.ts'
 import { FISH, RAILS, railsOf } from './plan.ts'
 import type { Hung } from './plan.ts'
 
-/** Split fish, salted and dried: the fleece's cream, whitened by the salt and yellowed a shade by the drying. */
-const CREAM = new THREE.Color(PALETTE.fleece).lerp(new THREE.Color(PALETTE.foam), 0.35)
+/** Split fish, salted and dried: the fleece's cream gone toward the sand, yellowed a shade by the drying, so a flake in the hill's shadow is not a dyke's grey. */
+const CREAM = new THREE.Color(PALETTE.fleece).lerp(new THREE.Color(PALETTE.sand), 0.3)
   .lerp(new THREE.Color(PALETTE.leaf), 0.1)
+  .multiplyScalar(1.1)
 
 /** How much of the light on the far side of a split fish comes through it: the sail's share, so it is the sail's program. */
 const THROUGH = 0.85
@@ -45,10 +46,10 @@ export interface Fish {
  * Every fish the flakes have room for, in the order they are hung: the old
  * rack first, then each flake from the lowest up, each from its end by the
  * burn toward the path, a rail's fish next to the one beside it on the
- * other rails. `spare` is a phone's: every other fish. Its draws are taken
- * either way, so a phone's fish hang where a desktop's do.
+ * other rails. The same on every tier: two triangles a fish is nothing a
+ * phone cannot draw, and the flakes are nothing without them.
  */
-export function hang (landed: Catch, lay: SeededRng, spare: boolean): Hung[] {
+export function hang (landed: Catch, lay: SeededRng): Hung[] {
   return landed.flakes.flatMap(flake => {
     const out  = new THREE.Vector3(-flake.run[1], 0, flake.run[0])
     const hung = [] as Hung[]
@@ -64,8 +65,7 @@ export function hang (landed: Catch, lay: SeededRng, spare: boolean): Hung[] {
 
         tail.y -= 0.03
 
-        if (!spare || fish % 2 === 0)
-          hung.push({ tail, face: out.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, turn), long: FISH.long * size[0], broad: FISH.broad * size[1], along })
+        hung.push({ tail, face: out.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, turn), long: FISH.long * size[0], broad: FISH.broad * size[1], along })
       }
     }
 
@@ -87,14 +87,14 @@ export function hang (landed: Catch, lay: SeededRng, spare: boolean): Hung[] {
  * own frame; a step writes the corners of the fish that are up.
  */
 export function createFish (world: World, lay: SeededRng): Fish {
-  const { wind, quality } = world
-  const landed            = world.catch
-  const hung              = hang(landed, lay, quality.tier === 'mobile')
-  const rest              = new Float32Array(hung.length * CORNERS * 3)
-  const colours           = new Float32Array(rest.length)
-  const tint              = new THREE.Color()
-  const across            = new THREE.Vector3()
-  const corner            = new THREE.Vector3()
+  const { wind } = world
+  const landed   = world.catch
+  const hung     = hang(landed, lay)
+  const rest     = new Float32Array(hung.length * CORNERS * 3)
+  const colours  = new Float32Array(rest.length)
+  const tint     = new THREE.Color()
+  const across   = new THREE.Vector3()
+  const corner   = new THREE.Vector3()
 
   hung.forEach(({ tail, face, long, broad }, fish) => {
     across.set(-face.z, 0, face.x).multiplyScalar(broad)
@@ -187,6 +187,6 @@ export function createFish (world: World, lay: SeededRng): Fish {
 }
 
 // perf: cheap — one draw call (and off a phone one shadow pass and one in
-// the sea's mirror) of two triangles a fish: some 500 fish, half as many on
-// a phone. A step is four questions to the wind and, a fish, two sines and
-// three corners written; only the fish that are up are drawn or moved.
+// the sea's mirror) of two triangles a fish: 304 fish on every tier. A step
+// is four questions to the wind and, a fish, two sines and three corners
+// written; only the fish that are up are drawn or moved.
