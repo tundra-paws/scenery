@@ -208,7 +208,7 @@ dried fish stacked under sailcloth.
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
 - Triangles: desktop 84%, mobile 88%; draws 128 of 160 and 88 of 100: a phone's next
-  day must pay first (its clouds). Programs 36 of 40. The next room on desktop is the
+  day must pay first (its clouds). Programs 37 of 40 (the fish). The next room on desktop is the
   land, drawn three times. On a phone no building's stones or dyke's cope throw a
   shadow, and none is in the mirror.
 
