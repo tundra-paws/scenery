@@ -1,0 +1,84 @@
+// src/world/features/stack/index.ts
+import * as THREE from 'three'
+
+import { createLitMaterial } from '../../shared/lit.ts'
+import { commitInstances, disposeInstances } from '../../shared/instances.ts'
+import { keepOutOfMirror } from '../../shared/mirror.ts'
+import { PALETTE } from '../../shared/palette.ts'
+import { inWorld, stone, turf } from '../../shared/surface.ts'
+import type { Feature, World } from '../../world.ts'
+import { createCapGeometry, createRockGeometry } from './rock.ts'
+
+/** The stack's rock is the island's grey, warmed a little: the beds the sea has cut it from are redder than the boulders the ice left. */
+const ROCK = new THREE.Color(PALETTE.rock).offsetHSL(0.015, 0.06, 0.02)
+
+/**
+ * The stack (`shared/stack.ts`): a pillar of the island's rock alone in the
+ * sea off its south-west point, its beds standing out in ledges, a cap of
+ * turf on it; the door, a fin of the same rock holed through, between it
+ * and the shore; and the stumps round their feet. The sea breaks round all
+ * of them (`world.wash`), and the swell throws spray up their weather side
+ * (`features/spray`). Kittiwakes stand on its ledges and go round it, as
+ * guests of the pier's gulls (`features/pier`).
+ *
+ * The rock is one instance of a mesh made as the boulders' is, so it is
+ * drawn by their program, with the weed the tide leaves on every stone; the
+ * turf is made as the shelter's roof is, and drawn by that one's.
+ */
+export function createStackFeature (world: World): Feature {
+  let rock: THREE.InstancedMesh | null = null
+  let cap: THREE.Mesh | null           = null
+
+  return {
+    name: 'stack',
+
+    build ({ scene }) {
+      const { stack, ground, quality } = world
+      const level                      = ground.waterLevel
+      const stoneMaterial              = createLitMaterial(world, { name: 'stack' })
+      const turfMaterial               = createLitMaterial(world, { name: 'stack-cap', vertexColors: true })
+
+      stoneMaterial.finish(stone(inWorld(quality.tier)))
+      turfMaterial.finish(turf(inWorld(quality.tier)))
+
+      rock = new THREE.InstancedMesh(createRockGeometry(stack, level, (x, z) => ground.heightAt(x, z)), stoneMaterial, 1)
+      rock.name          = 'stack'
+      rock.castShadow    = true
+      rock.receiveShadow = true
+      rock.setMatrixAt(0, new THREE.Matrix4())
+      rock.setColorAt(0, ROCK)
+      commitInstances(rock)
+
+      cap               = new THREE.Mesh(createCapGeometry(stack, level), turfMaterial)
+      cap.name          = 'stack-cap'
+      cap.castShadow    = quality.tier !== 'mobile'
+      cap.receiveShadow = true
+
+      // A phone's sea gives back the rock, not the turf on top of it.
+      if (quality.tier === 'mobile')
+        keepOutOfMirror(cap)
+
+      for (const footing of stack.footings)
+        world.wash.stand(footing.x, footing.z, footing.radius, footing.ebbed)
+
+      scene.add(rock, cap)
+    },
+
+    dispose () {
+      disposeInstances(rock)
+      cap?.geometry.dispose()
+
+      if (cap?.material instanceof THREE.Material)
+        cap.material.dispose()
+
+      cap?.removeFromParent()
+      rock = null
+      cap  = null
+    },
+  }
+}
+
+// perf: cheap — two draw calls, a shadow pass each (the rock's only on a
+// phone), and both again in the sea's mirror (the rock's only on a phone).
+// The rock is 2.5k triangles, the cap 50. No program of its own: the rock
+// is drawn as the boulders are, the cap as the shelter's roof. Nothing a step.

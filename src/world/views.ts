@@ -42,7 +42,8 @@ import type { Ground } from './shared/ground.ts'
  * lip of the strand, low, looking along the
  * tide's edge into the sun: the waders at it, the burn fanned out over the
  * sand, on past the böd to the kelp burning at the top of the west beach,
- * its smoke rolling up the brae, out onto the water off the west beach, low, where the haar lies
+ * its smoke rolling up the brae, out past the stack standing off the
+ * point, the door beside it, onto the water off the west beach, low, where the haar lies
  * across the sound and the headland stands up out of it, and last low off
  * the pier's head, on the way back out:
  * the pier, the small boat in its lee, the nets along the beach and the
@@ -147,6 +148,11 @@ import type { Ground } from './shared/ground.ts'
  * the way the tour already came down from the mill to the inbye, so
  * neither leg turns back on itself: after `yair` it did, and whipped the
  * camera round at both ends.
+ * `stack` stands between `kelp` and `haar` on time of its own, twelve
+ * seconds: its stop, its leg, and a second more on the longer leg in from
+ * `kelp`. Low on the water south of the stack, it looks up at the pillar
+ * whole and through the door beside it, the west beach and the kelp's smoke
+ * on the right; `haar` is a short way on, along the same water.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },
@@ -179,7 +185,8 @@ export const VIEWS: readonly View[] = [
   { name: 'noost', at: [ 29, 102 ], height: 6.5, look: [ 18.5, 91.5 ], lookHeight: 0.6, travel: 5 },
   { name: 'yair', at: [ 46.2, 98.6 ], height: 3.1, look: [ 35.5, 96.4 ], lookHeight: 0.9, travel: 6 },
   { name: 'strand', at: [ 46.5, 105 ], height: 1.6, look: [ 20, 101.5 ], lookHeight: -0.4, travel: 7 },
-  { name: 'kelp', at: [ -6, 101 ], height: 2.6, look: [ -24, 89 ], lookHeight: 2.5, travel: 6 },
+  { name: 'kelp', at: [ -6, 101 ], height: 2.6, look: [ -24, 89 ], lookHeight: 2.5, travel: 7 },
+  { name: 'stack', at: [ -24, 119 ], height: 3, look: [ -50, 81 ], lookHeight: 12, travel: 6 },
   { name: 'haar', at: [ -26, 106 ], height: 3, look: [ -86, 107 ], lookHeight: 10, travel: 8 },
   { name: 'pier', at: [ 66.5, 101.5 ], height: 3.4, look: [ 47.5, 87 ], lookHeight: 5.5, travel: 5 },
   { name: 'gannets', at: [ 70.5, 104.5 ], height: 2.4, look: [ 52, 81 ], lookHeight: 14, travel: 6 },

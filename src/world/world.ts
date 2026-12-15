@@ -46,6 +46,8 @@ import { createShelter } from './shared/shelter.ts'
 import type { Shelter } from './shared/shelter.ts'
 import { createSkerry } from './shared/skerry.ts'
 import type { Skerry } from './shared/skerry.ts'
+import { createStack } from './shared/stack.ts'
+import type { Stack } from './shared/stack.ts'
 import type { Solids } from './shared/solid.ts'
 import { createTide } from './shared/tide.ts'
 import type { Tide } from './shared/tide.ts'
@@ -187,6 +189,9 @@ export interface World {
   /** The reef off the east shore, the mark on it and the seals hauled out there. */
   skerry: Skerry
 
+  /** The stack off the south-west point, the door beside it and the stumps round them, and the ledges the kittiwakes stand on. */
+  stack: Stack
+
   /** The scarfs that dry their wings on the skerry, and the eiders rafted on the bay. */
   seabirds: Seabirds
 
@@ -257,6 +262,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     moor,
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
     skerry,
+    stack:    createStack(ground, seed),
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
     gannets:  createGannets(ground.waterLevel, seed, quality.tier),
     string:   createScarfString(ground.waterLevel, quality.tier),

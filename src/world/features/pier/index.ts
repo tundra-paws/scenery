@@ -9,6 +9,7 @@ import { createStoneGeometry } from '../../shared/stone.ts'
 import { inItself, inWorld, stone as stonework, timber } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
+import { createStackGulls } from '../../shared/stack-gulls.ts'
 import { createCatchGulls } from '../../shared/catch-gulls.ts'
 import { createGulls } from '../../shared/gulls.ts'
 import { createYairGulls } from '../../shared/yair-gulls.ts'
@@ -126,7 +127,7 @@ export function createPierFeature (world: World): Feature {
 
       const level = (): number => world.tide.level.value
 
-      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createGullGuests(createCatchGulls(world.catch, world.wind.direction, world.seed, quality.tier)), createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
+      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createGullGuests(createCatchGulls(world.catch, world.wind.direction, world.seed, quality.tier)), createGullGuests(createStackGulls(world.stack, world.wind.direction, world.seed, quality.tier)), createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
 
       if (phone)
         keepOutOfMirror(gulls.mesh)

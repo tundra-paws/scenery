@@ -10,7 +10,7 @@ const glide: Glide = { x: 0, y: 0, z: 0, yaw: 0, bank: 0, pitch: 0, spread: 0 }
 /**
  * The gulls at the flakes (`shared/catch-gulls.ts`), as guests of the
  * pier's: the same lump, the same plumage, drawn in their mesh by their own
- * hand (`poseGull`). They must be the first of the guests: a gull is drawn
+ * hand (`poseGull`). They, and the stack's fulmars after them, must be the first of the guests: a gull is drawn
  * by its number in the mesh, four lumps to a bird, and the lots after the
  * yair's heron no longer begin on a bird.
  */
