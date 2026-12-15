@@ -18,6 +18,7 @@ import { createMillFeature } from './features/mill/index.ts'
 import { createPeatsFeature } from './features/peats/index.ts'
 import { createPierFeature } from './features/pier/index.ts'
 import { createRocks } from './features/rocks/index.ts'
+import { createShaftsFeature } from './features/shafts/index.ts'
 import { createShelterFeature } from './features/shelter/index.ts'
 import { createSkerryFeature } from './features/skerry/index.ts'
 import { createSmokeFeature } from './features/smoke/index.ts'
@@ -58,6 +59,7 @@ export function createFeatures (world: World): Feature[] {
     createAurora(world),
     createBeyond(world),
     createHaar(world),
+    createShaftsFeature(world),
     createTerrain(world),
     createRocks(world),
     createTufts(world),
