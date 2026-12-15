@@ -112,8 +112,11 @@ export function createMillFeature (world: World): Feature {
 
       // Nor, on a phone, do the stones throw a shadow of their own: the dark
       // block just inside them throws the mill's.
+      // Nor does its sea give back the mill at all: it stands inland, under
+      // the brae, where no reflection a phone draws can show it.
       if (quality.tier === 'mobile') {
         keepOutOfMirror(walls)
+        keepOutOfMirror(body)
         walls.castShadow = false
       }
 

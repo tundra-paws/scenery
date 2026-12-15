@@ -186,6 +186,10 @@ export function createFlockFeature (world: World): Feature {
         legs:   herdMesh(world, 'sheep-legs', createLegGeometry(), count * 4, false),
       }
 
+      // Four sticks a sheep: no sea shows them, on any tier. The woolsack
+      // and the head are what its mirror gives back of her.
+      keepOutOfMirror(herd.legs)
+
       colour(herd)
       pose(herd, world, 0)
 

@@ -49,8 +49,8 @@ const HIGH      = 0.3
 const NOON = 3.2
 
 /** A cap's rings out from its middle, and the segments round it. */
-const RINGS    = 5
-const SEGMENTS = 20
+const RINGS    = 4
+const SEGMENTS = 16
 
 /** Bearings and rings of the rays (`Rays`), by tier. */
 const ROUNDS: Record<QualityTier, number>  = { mobile: 160, desktop: 320, highEnd: 320 }
@@ -280,7 +280,7 @@ export function createShaftsFeature (world: World): Feature {
   }
 }
 
-// perf: one draw call, 3.2k triangles on a desktop and 1.6k on a phone, no
+// perf: one draw call, 2k triangles on a desktop and 1k on a phone, no
 // shadow pass, not in the sea's mirror. A frame drawn sweeps the land's
 // shadow (16k cells), reads the rays (13k looks at the sky; 4k on a phone)
 // and writes both pictures again, 29 KB. The cost is the fill: every shell

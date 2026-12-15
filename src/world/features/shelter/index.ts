@@ -86,6 +86,11 @@ export function createShelterFeature (world: World): Feature {
       light      = new THREE.Mesh(createLightGeometry(), createUnlitMaterial(world, { name: 'shelter-light', vertexColors: true }))
       light.name = 'shelter-light'
 
+      // A flame of eight triangles: a phone's sea, a third the picture's
+      // size, cannot show it, and the road it lays on the water is the sea's own.
+      if (world.quality.tier === 'mobile')
+        keepOutOfMirror(light)
+
       lamp = createLamp()
 
       house      = new THREE.Group()

@@ -120,9 +120,13 @@ export function createBurnFeature (world: World): Feature {
 
       layStones(stones, burn, ground, quality.tier, rng.fork('burn:lay'), (x, z) => world.mill.distanceTo(x, z) < UNDER_WALL)
 
-      // Small and many: a phone leaves them out of the sea's reflection.
-      if (quality.tier === 'mobile')
+      // Small and many: a phone leaves them out of the sea's reflection,
+      // and the burn's own thread with them, which its mirror is too small
+      // to hold (room for the shafts: `features/shafts`).
+      if (quality.tier === 'mobile') {
         keepOutOfMirror(stones)
+        keepOutOfMirror(water)
+      }
 
       scene.add(water, runoff, stones)
     },
