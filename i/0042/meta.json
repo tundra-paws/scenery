@@ -1,0 +1,48 @@
+{
+  "id": 42,
+  "dir": "i/0042/",
+  "date": "2026-12-15",
+  "sha": "5e6ce9bff3d351a9f40402bed4ce0cdcf35b55d7",
+  "title": "The sun draws water",
+  "summary": "The low sun's light shows in the haze over the island: rays fan from the sun between the clouds beside it, the hill's shadow lies in the air under them, and the moon throws fainter ones.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-15-the-sun-draws-water.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 129,
+      "triangles": 674720,
+      "live": {
+        "buffers": 665,
+        "textures": 12,
+        "programs": 38,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 147
+      }
+    },
+    "mobile": {
+      "draws": 89,
+      "triangles": 258987,
+      "live": {
+        "buffers": 445,
+        "textures": 12,
+        "programs": 38,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 90
+      }
+    }
+  },
+  "bytes": {
+    "new": 496332,
+    "site": 13687588
+  },
+  "three": "0.184.0",
+  "distHash": "457971578999515e00f3553745e6ba2466bb562981294151fce2d7200eb70745",
+  "withdrawn": false
+}
