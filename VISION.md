@@ -92,24 +92,26 @@ night the light is the moon's cold blue-white.
 
 **Motifs.**
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
-  wall is laid in level courses with its corners locked; a roof is the hill's own turf. A field
+  wall is laid in level courses; a roof is the hill's own turf. A field
   dyke rides the land, three courses and a cope set on edge.
 - *Wind.* One shared signal grass, water, clouds, smoke, boats, birches and barley
   read. Steady and gentle; everything answers to it together.
-- *Cloth.* The wind's loudest voice, hung out and left: the sail, blankets
-  and a shirt on the line, the nets, the pennant. It hangs in folds that travel and never
+- *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
+  on its line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun comes through it.
 - *What grows.* Grass, and birch: one wood on low ground. A tree is a pale trunk and a
   few faceted lumps of leaves.
 - *The high air.* A thin mackerel sky over the low clouds, combed by a wind aloft
-  that turns from the one below; it thins at night.
+  that turns from the one below.
   Its ice rings a low sun, and the moon, with a mock sun at either hand.
+- *The shafts.* A low sun's light seen in the haze: rays from the sun between what
+  stands beside it, the hill's shadow under them. The moon's, fainter.
 - *Showers.* A few heavier clouds trail rain: one in the sound as the visit opens,
   one just gone over. What they leave (`world.weather`): stone and turf
-  shining with the sky, puddles, threads in the furrows, run-off, the burn in spate. Opposite a
+  shining with the sky, puddles, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
-- *The moor.* Above the worked ground the hill is heather, in patches, thickest on the
-  tops: low faceted bushes on a mauve ground.
+- *The moor.* Above the worked ground the hill is heather, in patches: low faceted
+  bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
   sky, the one light and its shadows, the haze, the sea's colours and the clouds'. Sun and
   moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
@@ -123,7 +125,7 @@ night the light is the moon's cold blue-white.
 - *The ground swell.* Long backs from a far storm: they bend the mirror, break white
   over the shelf, run up the sand, throw spray off the skerry and the pier's foot.
 - *Distance.* What is far is seen through air: fainter, bluer.
-- *The flock.* Sheep, never people: grazing, looking round, walking a few strides;
+- *The flock.* Sheep, never people: grazing, looking round;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
 - *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
   darkens where they bunch. Into the walls at sunset, away at first light.
@@ -134,14 +136,14 @@ night the light is the moon's cold blue-white.
   in the air. In as the sun goes down, the headland's tops over it; over the bay's low
   ground at night; burnt off by noon.
 - *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
-  stir, a boat to row out in; the yair, which fishes by itself; an old boat roped down;
+  stir; the yair, which fishes by itself; an old boat roped down;
   fish split and hung: down by noon, the flakes full by dusk.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank:
   somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
-  the sun: amber within, cooler by the door. A wall stops whoever walks; a door lets them in.
+  the sun: amber within, cooler by the door. Walls stop a walker; doors let them in.
 - *The year.* Its back end: harvest, the birches gold from the outside in, the bracken rust.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
   surface a texture of noise, never a photograph: grain and relief, no colour.
@@ -151,7 +153,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the ground swell. Next: what `hero` cannot hold.
+the last was the shafts. Next: what `hero` cannot hold.
 
 ## Where it starts
 
