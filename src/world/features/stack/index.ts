@@ -80,5 +80,5 @@ export function createStackFeature (world: World): Feature {
 
 // perf: cheap — two draw calls, a shadow pass each (the rock's only on a
 // phone), and both again in the sea's mirror (the rock's only on a phone).
-// The rock is 2.5k triangles, the cap 50. No program of its own: the rock
+// The rock is 2.8k triangles, the cap 65. No program of its own: the rock
 // is drawn as the boulders are, the cap as the shelter's roof. Nothing a step.

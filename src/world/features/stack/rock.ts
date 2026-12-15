@@ -287,6 +287,6 @@ export function createCapGeometry (stack: Stack, level: number): THREE.BufferGeo
   return facets.geometry()
 }
 
-// perf: built once. The pillar is thirteen facets round some thirty rings,
-// 800 triangles; the door a lattice of some 200 cells, 1.2k; seven stumps
-// at 80. The cap is 50.
+// perf: built once: 2.8k triangles of rock (the pillar some thirty rings of
+// thirteen facets, the door a lattice of some two hundred cells, seven
+// stumps at 80), and 65 of turf.

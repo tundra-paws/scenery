@@ -50,7 +50,9 @@ running down into the sea. Its sheep are on the hill; four are penned in the fol
 over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
 Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a small mark on it, seals on its slabs,
-never nearer than that, and scarfs drying their wings; eiders raft under it. Gannets fish the bay; scarfs go over low. It lies off a mountain coast to the north-west, which
+never nearer than that, and scarfs drying their wings; eiders raft under it. Off the south-west point the sea has cut a stack from the
+land, turf on its top nobody has stood on, fulmars on its ledges; beside
+it a door holed through the last of the ness. Gannets fish the bay; scarfs go over low. It lies off a mountain coast to the north-west, which
 the sun goes down behind into the haar lying in the sound.
 
 **Mood and light.** One day at the summer's end in the north, turning once in the time the tour takes, so
@@ -70,16 +72,15 @@ white (`foam`), where the sea runs out on the land, as first snow on the far top
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the lamps, the fires, and the roads
 they lay on the water.
-One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, where the tide covers or carried up to dry and burn. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own: the sun's cream where they are
-lit, the sky's blues where they are not. Rain and the haar are the same; smoke is a little sky, the peat's reek blue, the kelp's white.
+One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, where the tide covers or carried up to dry and burn. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own. Rain and the haar are the same; smoke is a little sky, the peat's reek blue, the kelp's white.
 One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
 came by sea and did not grow here; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
 wool, undyed, greyed by salt in the sail; linen is that cream gone toward stone, split fish toward sand. One pale thing that grows: birch `bark`, near white, scarred with the
-rock's grey taken almost to black; its leaves are the meadow's own two greens, going over to the barley's gold made riper (`leaf`), and its cut
-wood the bark's colour warmed. One thing sown, `barley`, a pale green-gold, only on the rigs, and
-bleached where it is cut (stubble, stooks, stacks), dulled toward earth where it thatches; the potatoes beside it are the meadow's green
-gone darker, the furrows bare earth turned darker still.
+rock's grey taken almost to black; its leaves the meadow's greens going over to a riper gold (`leaf`), its cut
+wood the bark warmed. One thing sown, `barley`, a pale green-gold, only on the rigs, and
+bleached where it is cut (stubble, stooks, stacks), dulled toward earth where it thatches; the potatoes the meadow's green
+gone darker.
 The hill above the head-dyke wears one colour the meadow does not: `heather`, a dusky mauve,
 in bloom on the moor and only there; and under it, on the lower hill, the
 dying bracken's rust (`bracken`), in beds between the grazing, never where heather grows. The flock's wool is its own: a dull cream white (`fleece`), a brown (`moorit`) for a few, and
@@ -87,8 +88,6 @@ the near black of their faces and legs (`face`), which a black sheep is all over
 starlings and the scarfs are too. And one dyed
 thing, a worn red (`pennant`): cloth made only to be seen
 from the water, and never more than a scrap of it. A new colour needs a job none of these does.
-The sky's roles are blended over five hours (`HOURS`) by the sun's height; at
-night the light is the moon's cold blue-white.
 
 **Motifs.**
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
@@ -116,7 +115,7 @@ night the light is the moon's cold blue-white.
   sky, the one light and its shadows, the haze, the sea's colours and the clouds'. Sun and
   moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
-  the day, and is out as the visit opens. It bares the strand: damp bars, runnels that hold
+  the day, and is out as the visit opens. It bares the strand: runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark.
 - *The waders.* Small grey birds in parties at the tide's edge: down the sand after it,
   back before it, at roost at high water.
@@ -131,13 +130,14 @@ night the light is the moon's cold blue-white.
   darkens where they bunch. Into the walls at sunset, away at first light.
 - *The geese.* A ragged chevron.
 - *The seals.* Pale lumps on dark rock; one shows its head and is gone.
+- *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
 - *The gannets.* White, black-handed, high; one folds and slants into the sea, in white.
 - *The haar.* Sea fog in long banks, the clouds' stuff lying on the water, its foot lost
   in the air. In as the sun goes down, the headland's tops over it; over the bay's low
   ground at night; burnt off by noon.
 - *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
   stir; the yair, which fishes by itself; an old boat roped down;
-  fish split and hung: down by noon, the flakes full by dusk.
+  fish split and hung on flakes.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank:
@@ -153,7 +153,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the shafts. Next: what `hero` cannot hold.
+the last was the stack. Next: what `hero` cannot hold.
 
 ## Where it starts
 

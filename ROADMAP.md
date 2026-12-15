@@ -6,19 +6,20 @@ this short.
 ## Next
 
 Each item is one day: a whole chapter, complete, plain in `hero` (no room left: the
-water is a strip, the headland's foot is the haar's, the sky the shafts').
+water is a strip, the headland's foot is the haar's, the sky the shafts', its left
+edge the stack's).
 
 1. **What `hero` cannot hold.** Its frame is full; the next big things want their own
    postcard and a thumbnail of their own (a framework day: a second picture).
 2. **The swell's own postcard**, low off the skerry into the spray; surf on the land
-   beyond; spray off the island's own rocky shore (no footing tells of it).
+   beyond; spray off the island's own rocky shore (no footing tells of it). The stack
+   wants it too: a blow-hole (a gloup) behind the door, surf through the hole.
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
    light on the sea under them; the haar and the smoke lit where one crosses.
 
 Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
 floors; waders that rise and wheel; eiders that dive; sand that reads as sand in
-`hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd;
-dried fish stacked under sailcloth.
+`hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd.
 
 ## Known problems
 
@@ -81,9 +82,8 @@ dried fish stacked under sailcloth.
   inside; no fire lights anything past its door. Rain and leaves fall through roofs.
 - **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`). They never land.
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
-  `boat/voyage.ts`): away 105 seconds of the afternoon, home at second 17.5. Tests hold
-  her off the skerry, the pier, the bottom and the tour's camera. Her wake is the last
-  nine seconds of her way (`wash.trail`).
+  `boat/voyage.ts`): away 105 seconds, home at second 17.5; tests hold her off what is
+  in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
 - **Cloth and feathers let light through** (`letThrough` in `shared/lit.ts`): the sail,
   the washing and every bird of the gulls' mesh, not the pennant or the nets.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
@@ -118,7 +118,7 @@ dried fish stacked under sailcloth.
   pick it again, and the first shower's `OPENING` with it.
 
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
-  (475 s; the tide is half of it). The gannets' `QUIET` counts back from its end. `NIGHT`
+  (487 s; the tide is half of it). The gannets' `QUIET` counts back from its end. `NIGHT`
   and `TURNED` hold the stops from `landing` to `ridge` at their hours, and `TEN` holds
   second ten's sun; the rest follow. `ridge` is half a degree after sunrise.
 - Every thumbnail is taken at second ten: the gallery never shows the night. A second
@@ -144,20 +144,18 @@ dried fish stacked under sailcloth.
   `index.ts` to hear it. The boat is three uniforms a step; the small boat is not told.
 
 - **The hefts are typed in to fit `hero`** (`HEFTS` in `shared/flock.ts`). Which ground a
-  sheep stands on is a rule; a test walks every round against it. Boulders are known only
-  once `rocks` has built (`world.clutter`): the test's flock does not know them.
+  sheep stands on is a rule (a test). Boulders are known once `rocks` has built.
 - The flock lies down where it stood at sunset. The sheep do not walk their trods.
 
-- **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right, in
-  the one patch of water `shelter`, `wood`, `infield`, `boat` and their legs leave free
-  (a test). Its rocks are not land. The scarfs stand where `roosts` finds room, every
-  wing out at second ten (a test); they and the eiders (`shared/seabirds.ts`) are the
-  pier's gulls' guests. The raft (`RAFT`) is hidden in `hero` at second ten.
+- **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right,
+  in the one free patch of water (a test). Its rocks are not land. The scarfs stand where
+  `roosts` finds room (a test); they, the eiders, the gannets, the string of scarfs and
+  the stack's fulmars are all the pier's gulls' guests. The raft is hidden in `hero`.
 - **The gannets are typed in to fit `hero`** (`WHEEL`, `SHOAL` in `shared/gannets.ts`):
   round over the berth; every dive slants into one shoal off the pier's head, none
   while she goes out (`QUIET`). East of the berth the tour's legs and her way home leave
   no room (tests). The string of scarfs (`WAY` in `shared/scarf-string.ts`) keeps south
-  of every camera. Both are the gulls' guests.
+  of every camera.
 
 - **The heather is a rule, not a map** (`shared/moor.ts`): above a fifth of the relief, off
   slopes over 0.3, in noise patches. The land's colour and the bushes read it.
@@ -202,15 +200,17 @@ dried fish stacked under sailcloth.
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
 - **The shafts are a far thing drawn near** (`features/shafts`, `shared/shafts.ts`). The
-  rays are read round the sun on the eye's own sky as each frame is drawn (13k looks on
-  the CPU): the low clouds from their shadow's picture, the high cloud from bars of its
-  own kind (`createVeil`), not the dome's ripples, which only the GPU knows. They are
-  the same at every depth. In the world are only the land's shadow (`createCeiling`: the
-  island's heights, no house, tree or headland) and the haze's layer (`LAYER`). Sixteen
-  shells, eight on a phone; not in the mirror; they light nothing. `GLOW`, `DIM`, `VEIL`
-  and `LOW_LIGHT` were picked by looking: `hero`, `island`, `shore` at second ten,
-  `seaward` at `--t 330` (noon) and `--t 150` (the moon).
-- Triangles: desktop 84%, mobile 86%; draws 129 of 160 and 89 of 100. Programs 38 of 40
+  rays are read round the sun on the eye's sky each frame (13k looks on the CPU): low
+  clouds from their shadow's picture, the high cloud from bars (`createVeil`), not the
+  dome's ripples. In the world only the land's shadow (`createCeiling`: no house, tree,
+  headland or stack) and the haze's layer (`LAYER`). Sixteen shells, eight on a phone;
+  not in the mirror. `GLOW`, `DIM`, `VEIL`, `LOW_LIGHT` picked by looking.
+- **The stack is typed in to fit `hero`** (`PILLAR`, `DOOR`, `STUMPS` in `shared/stack.ts`):
+  left of the sun at second ten (a test). The rock is one instance in the boulders'
+  program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
+  the door's landward end two over it (a test). A fulmar coming in to its ledge cuts
+  across the rock; on a phone the cap is not in the mirror.
+- Triangles: desktop 87%, mobile 89%; draws 134 of 160 and 93 of 100. Programs 38 of 40
   (the shafts). The next room on desktop is the land, drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.
