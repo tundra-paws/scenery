@@ -160,5 +160,5 @@ export function snowed (colour: Node<'vec3'>, snow: SnowNodes, cover: Node<'floa
 }
 
 // perf: trivial on the GPU — one uniform, and one noise a fragment of what
-// can be snowed on. On the CPU a step adds up 340 moments of the showers'
+// can be snowed on. On the CPU a step adds up 260 moments of the showers'
 // fall: a few thousand multiplies, as the wet does.

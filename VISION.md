@@ -55,7 +55,7 @@ land, turf on its top nobody has stood on, fulmars on its ledges; beside
 it a door holed through the last of the ness. Gannets fish the bay; scarfs go over low. It lies off a mountain coast to the north-west, which
 the sun goes down behind into the haar lying in the sound.
 
-**Mood and light.** One day at the summer's end in the north, turning once in the time the tour takes, so
+**Mood and light.** One day at the year's back end in the north, turning once in the time the tour takes, so
 every stop has its hour. The visit opens on the last of a clear, cool afternoon: a low sun over
 the western shoulder, the land in long shadow under an apricot sky. It sets as the tour comes in
 to the landing; the walk up is dusk, the lamp and the window lit; the cairn
@@ -68,7 +68,7 @@ the night is blue, not black, and there is always a light to see by.
 **Palette.** A handful, all in `src/world/shared/palette.ts`. Cool sky blues and a pale horizon
 for distance. Moss and dry-straw greens for the living ground. Warm sand at the edge. Grey stone:
 darker for what lies where it fell (`rock`), paler for what a hand has placed (`cairn`). One cold
-white (`foam`), where the sea runs out on the land, as first snow on the far tops, and on the gulls and gannets. Bare earth (`path`), sand's duller kin,
+white (`foam`), where the sea runs out on the land, as the first snow, on the far tops and the island's own, and on the gulls and gannets. Bare earth (`path`), sand's duller kin,
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the lamps, the fires, and the roads
 they lay on the water.
@@ -93,26 +93,27 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
   wall is laid in level courses; a roof is the hill's own turf. A field
   dyke rides the land, three courses and a cope set on edge.
-- *Wind.* One shared signal grass, water, clouds, smoke, boats, birches and barley
-  read. Steady and gentle; everything answers to it together.
+- *Wind.* One shared signal everything that bends reads. Steady and gentle.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
   on its line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun comes through it.
 - *What grows.* Grass, and birch: one wood on low ground. A tree is a pale trunk and a
-  few faceted lumps of leaves.
-- *The high air.* A thin mackerel sky over the low clouds, combed by a wind aloft
-  that turns from the one below.
-  Its ice rings a low sun, and the moon, with a mock sun at either hand.
-- *The shafts.* A low sun's light seen in the haze: rays from the sun between what
-  stands beside it, the hill's shadow under them. The moon's, fainter.
+  few lumps of leaves.
+- *The high air.* A thin mackerel sky over the low clouds, combed by another wind.
+  Its ice rings a low sun and the moon, a mock sun at either hand.
+- *The shafts.* A low sun's light seen in the haze: rays between what stands beside
+  it, the hill's shadow under them. The moon's, fainter.
 - *Showers.* A few heavier clouds trail rain: one in the sound as the visit opens,
   one just gone over. What they leave (`world.weather`): stone and turf
   shining with the sky, puddles, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
+- *The first snow.* The same shower is white on the high ground (`world.snow`): above
+  a ragged line, the mill's roof in it, the heather capped, the path trodden through.
+  It thaws from the foot up till the next; flakes fall while one crosses.
 - *The moor.* Above the worked ground the hill is heather, in patches: low faceted
   bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
-  sky, the one light and its shadows, the haze, the sea's colours and the clouds'. Sun and
+  sky, the one light, the haze and the sea's colours. Sun and
   moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
   the day, and is out as the visit opens. It bares the strand: runnels that hold
@@ -122,18 +123,17 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
 - *The ground swell.* Long backs from a far storm: they bend the mirror, break white
-  over the shelf, run up the sand, throw spray off the skerry and the pier's foot.
+  over the shelf, throw spray off the skerry and the pier's foot.
 - *Distance.* What is far is seen through air: fainter, bluer.
 - *The flock.* Sheep, never people: grazing, looking round;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
-- *The starlings.* One cloud, never a bird you can pick out: it folds, stretches and
-  darkens where they bunch. Into the walls at sunset, away at first light.
+- *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
+  where they bunch. Into the walls at sunset, away at first light.
 - *The geese.* A ragged chevron.
 - *The seals.* Pale lumps on dark rock; one shows its head and is gone.
 - *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
-- *The gannets.* White, black-handed, high; one folds and slants into the sea, in white.
-- *The haar.* Sea fog in long banks, the clouds' stuff lying on the water, its foot lost
-  in the air. In as the sun goes down, the headland's tops over it; over the bay's low
+- *The gannets.* White, black-handed, high; one folds and slants into the sea.
+- *The haar.* Sea fog in long banks, the clouds' stuff lying on the water. In as the sun goes down, the headland's tops over it; over the bay's low
   ground at night; burnt off by noon.
 - *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
   stir; the yair, which fishes by itself; an old boat roped down;
@@ -144,7 +144,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
   the sun: amber within, cooler by the door. Walls stop a walker; doors let them in.
-- *The year.* Its back end: harvest, the birches gold from the outside in, the bracken rust.
+- *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
   surface a texture of noise, never a photograph: grain and relief, no colour.
 
@@ -153,7 +153,7 @@ fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the stack. Next: what `hero` cannot hold.
+the last was the first snow. Next: what `hero` cannot hold.
 
 ## Where it starts
 
