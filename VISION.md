@@ -27,7 +27,7 @@ A stranger should know it as "the island with the cairn"; under it a house, its
 door open on the fire, a boat at anchor or under sail, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head, a stair in it up to a lantern somebody lights at sunset: a small boat in its lee, aground
-when the tide is out, creels, nets drying on poles. Over the landing the catch dries on flakes up the brae, tier over tier, gulls over it. The bay shelves:
+when the tide is out, creels, nets drying on poles; past it a ship's bones on the strand, her stem and her mast's stump standing. Over the landing the catch dries on flakes up the brae, tier over tier, gulls over it. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
@@ -47,7 +47,7 @@ are stumps, and their logs are stacked under the eave. Below the house is the gr
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
 running down into the sea. Its sheep are on the hill; four are penned in the fold. The starlings come in
-over the sea of an evening, wheel over the brae in one cloud, and roost in the head-dyke.
+of an evening and roost in the head-dyke.
 Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a small mark on it, seals on its slabs,
 never nearer than that, and scarfs drying their wings; eiders raft under it. Off the south-west point the sea has cut a stack from the
@@ -72,7 +72,7 @@ white (`foam`), where the sea runs out on the land, as the first snow, on the fa
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the lamps, the fires, and the roads
 they lay on the water.
-One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, where the tide covers or carried up to dry and burn. The bow has none: it is the island's own, in the rain's order. Clouds have no colour of their own. Rain and the haar are the same; smoke is a little sky, the peat's reek blue, the kelp's white.
+One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, where the tide covers or carried up to burn. Clouds have no colour of their own. Rain and the haar are the same; smoke is a little sky, the peat's reek blue, the kelp's white.
 One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
 came by sea and did not grow here; tarred near black where it
 keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
@@ -118,12 +118,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
   the day, and is out as the visit opens. It bares the strand: runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark.
-- *The waders.* Small grey birds in parties at the tide's edge: down the sand after it,
-  back before it, at roost at high water.
+- *The waders.* Small grey birds at the tide's edge, down the sand after it, back before it.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
 - *The ground swell.* Long backs from a far storm: they bend the mirror, break white
-  over the shelf, throw spray off the skerry and the pier's foot.
+  over the shelf, and on all that stands in it, to its size: the stack white half its height,
+  the door blowing, the skerry smothered.
 - *Distance.* What is far is seen through air: fainter, bluer.
 - *The flock.* Sheep, never people: grazing, looking round;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
@@ -143,17 +143,17 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank:
   somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
-  the sun: amber within, cooler by the door. Walls stop a walker; doors let them in.
+  the sun: amber within, cooler by the door.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
   surface a texture of noise, never a photograph: grain and relief, no colour.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
-fantasy, no ruins, no magic glow. Not busy: every added thing leaves the picture as quiet
+fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
 as it was. Not photoreal: its textures stop at grain.
 
 **The chapters ahead.** The journal holds the ones done;
-the last was the first snow. Next: what `hero` cannot hold.
+the last was the wreck. Next: what `hero` cannot hold.
 
 ## Where it starts
 

@@ -7,20 +7,19 @@ this short.
 
 Each item is one day: a whole chapter, complete, plain in `hero` (no room left: the
 water is a strip, the headland's foot is the haar's, the sky the shafts', its left
-edge the stack's, the hill's top the snow's).
+edge the stack's, the hill's top the snow's, the strand the wreck's).
 
 1. **What `hero` cannot hold.** The next big things want their own postcard and a
    thumbnail of their own (a framework day: a second picture).
-2. **The swell's own postcard**, low off the skerry into the spray; surf on the land
-   beyond; spray off the island's own rocky shore (no footing tells of it). The stack
-   wants it too: a blow-hole (a gloup) behind the door, surf through the hole.
+2. **The swell on the land beyond**: surf at the mainland's foot. (The island's shore
+   shelves: no rock for spray; the ness has no cliff top for a gloup.)
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
    light on the sea under them; the haar and the smoke lit where one crosses.
 4. **The cold**: the far tops whitened by the same fall; drifts in the lee of the
    dykes; ice on the peat floors and the puddles at first light; the trods trodden.
 
 Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
-floors; waders that rise and wheel; eiders that dive; sand that reads as sand in
+floors; birds on the wreck; waders that rise and wheel; eiders that dive; sand that reads as sand in
 `hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd;
 a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 
@@ -118,7 +117,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   `sound` across the headland's foot in `hero` at second ten (a test); `haarAt` of the
   sun's height, and the night's mist on the bay's low ground (`mistAt`). Tests keep the
   tour out of both. Opaque; the sea gives back a 20-facet copy.
-- The aurora is drawn round the camera like the stars. It lights nothing.
 - The clouds' shadow and the sun's shadow map do not know each other (`REACH`).
 - `HEAD_START` in `shared/wind.ts` was picked by looking at second ten: the low sun stands
   clear of the clouds in `hero`. Change the clouds, the wind or the sun's place then and
@@ -145,8 +143,13 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   `LIFT` over the shelf for the wash; the shader follows the sight line down once.
   The swell (`swell.ts`) is 0.21 at most, `TILT` shows it; the boat takes 0.38 (a
   test). Breakers are straight crests (`breakers.ts`), not bent to the shore.
-- **The spray is the footings'** (`shared/spray.ts`): five stones (the pier's head,
-  the skerry), a burst a crest, in the smoke's puffs and material.
+- **The spray is the footings'** (`shared/spray.ts`): a burst a crest, heavier as a
+  rock is wider (`heftOf`): the stack's column stands at second ten in `hero` by the
+  hash's luck on the swell's phase. The door's surge is `shared/surge.ts`. All in the
+  smoke's puffs and material; the skerry's postcard looks into it.
+- **The wreck is typed in to fit `hero`** (`WRECK` in `shared/wreck.ts`): broadside to
+  it in the pier's lee; tests hold her off the pier, the small boat and every camera.
+  In the pier's gear mesh. Not solid; waders walk through her; no bird stands on her.
 - What stands in the sea is told at build (`world.wash.stand`): `water` stays last in
   `index.ts` to hear it. The boat is three uniforms a step; the small boat is not told.
 
@@ -177,7 +180,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   a material made like an old one costs none.
 - **Displacement is only the crags**: the land's vertices are pushed where it is rock
   (`aLand.w`), never where anything stands, nor near the burn.
-- Not textured: sea, clouds, smoke, barley, tufts, pennant, starlings, the lamp.
 - **The burn's course is the land's** (`shared/burn.ts`): it falls from `SPRING` (typed in to
   fit `hero`) and turns aside from the path and the landing's slip (`SHY`, `NEAR`). Its
   water lies on the land, which is not cut for it. The pool is a slow reach, not level.
@@ -185,8 +187,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   astride the burn. Its room is in the hearth's mesh; the slit (`WINDOW`) is typed so
   `hero` sees its lamp (a test). `grist` is low on a steep brae: a stop added before it
   moves the tour's sway there.
-- **The harvest is a rule** (`CARRIED`, `STANDING` in `infield/rigs.ts`): of a plot of barley
-  the first two rigs are stubble, the last stands, the rest are in stooks.
 - **The yard is typed in to fit `hero`** (`KILN`, `STACKS` in `shared/yard.ts`): four
   stacks before the door, no room for a fifth. Tests hold it off everything else.
 - **The back end of the year is three rules.** The turn (`TURNED` in `wood/birch.ts`), the
@@ -214,7 +214,7 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
   the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 87%, mobile 89%; draws 134 of 160 and 93 of 100. Programs 38 of 40
+- Triangles: desktop 88%, mobile 91%; draws 134 of 160 and 93 of 100. Programs 38 of 40
   (39 in a flurry). The next room on desktop is the land, drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.
