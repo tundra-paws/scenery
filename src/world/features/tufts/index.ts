@@ -1,6 +1,6 @@
 // src/world/features/tufts/index.ts
 import * as THREE from 'three'
-import { clamp, dot, positionGeometry, positionWorld, sin, smoothstep, vec2, vec3 } from 'three/tsl'
+import { clamp, dot, positionGeometry, sin, smoothstep, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualityTier } from 'threejs-scenes'
@@ -10,7 +10,6 @@ import { commitInstances, disposeInstances, tellReach } from '../../shared/insta
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { HIGH_WATER } from '../../shared/ground.ts'
 import { displaceInstances, floatAttribute } from '../../shared/nodes.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { scatterOnGround } from '../../shared/scatter.ts'
@@ -130,8 +129,7 @@ function swayInWind (material: LitMaterial, wind: Wind): void {
 
 /** How much snow lies on a fragment of a clump: the hill's, by its height, on the clump's crown. */
 function capped ({ snow }: World): Node<'float'> {
-  return snow.nodes.deep(positionWorld.y.sub(HIGH_WATER).add(snow.nodes.wander(positionWorld.xz))).mul(smoothstep(CAP[0], CAP[1], positionGeometry.y))
-    .mul(HELD)
+  return snow.nodes.over.mul(smoothstep(CAP[0], CAP[1], positionGeometry.y)).mul(HELD)
 }
 
 /** Grass tufts on the gentle, low ground, in patches, the heather on the hill above it (`heather.ts`) and the bracken between (`bracken.ts`): three instanced meshes in one material, leaning with the wind. */

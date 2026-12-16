@@ -11,10 +11,10 @@ import { PALETTE } from './palette.ts'
 /**
  * How far down the hill a fresh fall lies, as a height over high water, and
  * where the line stands when the last of it has gone: over the summit. The
- * mill is the highest roof, a stride under the first; the cairn's dome, the
- * moss on the shoulder and the northern tops are over it.
+ * mill, the highest roof, is in it, and the brae above the fold; the house,
+ * the kiln and everything by the shore are a roof's height under it.
  */
-export const SNOW_LINE = 16.2
+export const SNOW_LINE = 14.2
 export const SNOW_GONE = 31
 
 /** How far above its line the snow is still thin: the ground shows through it in a ragged hem. */
@@ -92,6 +92,9 @@ export interface SnowNodes {
   /** How ragged the line is at a place: so much to add to its height. */
   wander (at: Node<'vec2'>): Node<'float'>
 
+  /** How much lies at the height of the fragment being drawn, whichever way it faces: for what holds snow its own way (a bush's crown, a blade). */
+  over: Node<'float'>
+
   /** How much lies on the fragment being drawn: by its height, and by how level its facet is. */
   lies: Node<'float'>
 }
@@ -118,6 +121,7 @@ export function createSnow (weather: Falls): Snow {
 
   const deep   = (height: Node<'float'>): Node<'float'> => smoothstep(level, level.add(HEM), height)
   const wander = (at: Node<'vec2'>): Node<'float'> => mx_noise_float(at.mul(WANDER)).mul(WANDER_REACH)
+  const over   = deep(positionWorld.y.sub(HIGH_WATER).add(wander(positionWorld.xz)))
 
   return {
     lying,
@@ -127,7 +131,8 @@ export function createSnow (weather: Falls): Snow {
       line:  level,
       deep,
       wander,
-      lies:  deep(positionWorld.y.sub(HIGH_WATER).add(wander(positionWorld.xz))).mul(smoothstep(LIES[0], LIES[1], normalWorldGeometry.y)),
+      over,
+      lies:  over.mul(smoothstep(LIES[0], LIES[1], normalWorldGeometry.y)),
     },
 
     lyingAt,

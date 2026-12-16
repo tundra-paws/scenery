@@ -41,7 +41,7 @@ describe('the first snow', () => {
     expect(snow.lyingAt(-45)).toBeLessThan(0.05)
   })
 
-  test('it lies on the top, the cairn\'s dome and the moss, and never comes down to a door', () => {
+  test('it lies on the top, the cairn\'s dome and the moss, and never comes down to the house', () => {
     expect(snow.coverAt(over(summit.x, summit.z), 10)).toBe(1)
 
     for (const bank of peats.banks)

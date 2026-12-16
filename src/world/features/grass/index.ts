@@ -7,6 +7,9 @@ import type { Feature, World } from '../../world.ts'
 import { REACH, createBladeGeometry, growGrass, patchCentre } from './blades.ts'
 import { createSward } from './sward.ts'
 
+/** How much of a blade's green the snow takes where it lies: a rime, not a cover. */
+const RIMED = 0.7
+
 /** Module-scope scratch, so finding the patch allocates nothing. */
 const forward = new THREE.Vector3()
 
@@ -40,6 +43,9 @@ export function createGrass (world: World): Feature {
       const material = createLitMaterial(world, { name: 'grass', flatShading: false, side: THREE.DoubleSide })
 
       material.sheds()
+
+      // Over the hill's line the blades stand out of the snow rimed with it.
+      material.snows(world.snow.nodes, world.snow.nodes.over.mul(RIMED))
 
       growGrass(material, { sward: map, wind: world.wind, tier, centre })
 
