@@ -1,0 +1,48 @@
+{
+  "id": 44,
+  "dir": "i/0044/",
+  "date": "2026-12-16",
+  "sha": "21fdacad409e7f5f9d02a0385c29d9d2a03b0af3",
+  "title": "The first snow",
+  "summary": "The shower that has just gone over fell white on the high ground. The cairn's hill, the moss and the mill's roof are under the year's first snow, and it thaws up the hill until the next.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-16-the-first-snow.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 134,
+      "triangles": 693723,
+      "live": {
+        "buffers": 695,
+        "textures": 12,
+        "programs": 38,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 155
+      }
+    },
+    "mobile": {
+      "draws": 93,
+      "triangles": 268101,
+      "live": {
+        "buffers": 473,
+        "textures": 12,
+        "programs": 38,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 97
+      }
+    }
+  },
+  "bytes": {
+    "new": 510821,
+    "site": 14707468
+  },
+  "three": "0.184.0",
+  "distHash": "60a7da84a18462842511cd4b3e76144e0a88daa4bd33514029ae76c8274da230",
+  "withdrawn": false
+}
