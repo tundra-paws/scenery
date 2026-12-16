@@ -53,6 +53,18 @@ const BURN_BED = [ 2, 5 ] as const
 const CLUMPS = [ 0.2, 0.36 ] as const
 const CAST   = { over: 0.42, broad: 0.16 } as const
 
+/**
+ * The snow on the land (`shared/snow.ts`): how much of the land's own grain
+ * is in its line, so its hem is ragged at every scale; the slope between
+ * which it stops lying, steeper than where the heather gives way to rock,
+ * and how much of a cliff it leaves bare; and how much of the ground's
+ * relief is left under it: a fall is a hand deep.
+ */
+const SNOW_GRAIN  = [ 1.3, 0.7 ] as const
+const SNOW_CLINGS = [ 0.3, 0.52 ] as const
+const SNOW_OFF    = 0.9
+const SNOW_SMOOTH = 0.3
+
 /** How much of the land's own colour the weed hides: where it grows, and where it was only cast up. */
 const GROWN       = 0.92
 const STREWN_WEED = 0.85
@@ -65,6 +77,9 @@ export interface Land {
 
   /** How much of it is not grown over: rock, and the sand under the turf's line. */
   stony: Node<'float'>
+
+  /** How much snow lies on it: none under the line, thin in its hem, little on a crag. */
+  snow: Node<'float'>
 }
 
 /** A palette colour as a node. */
@@ -146,6 +161,13 @@ export function textureLand (world: World): Land {
   const weedy  = max(max(grown.mul(mix(smoothstep(CLUMPS[0], CLUMPS[1], lumpy), 1, bare)).mul(GROWN), cast.mul(STREWN_WEED)), tangle.mul(GROWN))
   const weed   = wrack()
 
+  // The snow: above the hill's line, which wanders, and the land's own
+  // grain in that, drifted a little by the same noise that beds the rock.
+  const snow = world.snow.nodes
+  const lain = snow.deep(land.x.add(snow.wander(positionWorld.xz)).add(mid.mul(SNOW_GRAIN[0]))
+    .add(fine.mul(SNOW_GRAIN[1]))).mul(smoothstep(SNOW_CLINGS[0], SNOW_CLINGS[1], steep).mul(SNOW_OFF)
+    .oneMinus())
+
   // Tussocks: the turf's light and dark, a pace across, the blades in them,
   // and the terraces a grazed slope wears along its own level (the beds'
   // noise again: it runs flat, as they do).
@@ -194,7 +216,8 @@ export function textureLand (world: World): Land {
           .add(finest.mul(0.006))
           .sub(crack.mul(0.07)),
         bare,
-      ).add(weedy.mul(lumpy).mul(0.05)),
+      ).mul(mix(1, SNOW_SMOOTH, lain))
+        .add(weedy.mul(lumpy).mul(0.05)),
     },
 
     position: positionLocal.add(normalLocal.mul(mx_noise_float(positionLocal.mul(CRAG_PITCH)).mul(CRAG)
@@ -203,9 +226,12 @@ export function textureLand (world: World): Land {
     grit: fine.mul(0.6).add(finest.mul(0.4)),
 
     stony: max(bare, turfed.oneMinus()),
+
+    snow: lain,
   }
 }
 
 // perf: six noises a fragment of land on desktop (five on a phone), shared
-// between its five grounds, and one more a vertex for the crags. No lookup:
+// between its five grounds, one more for the snow's line, and one more a
+// vertex for the crags. No lookup:
 // the land's only textures are still the path's picture and the clouds'.

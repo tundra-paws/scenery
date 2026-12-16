@@ -46,6 +46,8 @@ import { createShelter } from './shared/shelter.ts'
 import type { Shelter } from './shared/shelter.ts'
 import { createSkerry } from './shared/skerry.ts'
 import type { Skerry } from './shared/skerry.ts'
+import { createSnow } from './shared/snow.ts'
+import type { Snow } from './shared/snow.ts'
 import { createStack } from './shared/stack.ts'
 import type { Stack } from './shared/stack.ts'
 import type { Solids } from './shared/solid.ts'
@@ -137,6 +139,9 @@ export interface World {
 
   /** The showers, where each is now, and how wet the island is from those that have crossed it. */
   weather: Weather
+
+  /** The first snow, which the showers leave on the high ground: how far down the hill it lies now. */
+  snow: Snow
 
   /** The land on the horizon, which the sun goes down behind. */
   beyond: readonly Land[]
@@ -232,6 +237,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const mill    = createMill(ground, path, burn, infield)
   const pier    = createPier(ground, path, wind)
   const noost   = createNoost(ground)
+  const weather = createWeather(wind)
 
   return {
     seed,
@@ -242,7 +248,8 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     grid:     createHeightGrid(ground, GRID_SEGMENTS[quality.tier]),
     wind,
     clouds:   createCloudShadow(wind),
-    weather:  createWeather(wind),
+    weather,
+    snow:     createSnow(weather),
     tide:     createTide(ground.waterLevel),
     beyond,
     day:      createDaylight(createSkyline(beyond)),

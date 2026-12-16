@@ -1,6 +1,7 @@
 // src/world/features/tufts/index.ts
 import * as THREE from 'three'
-import { clamp, dot, positionGeometry, sin, vec2, vec3 } from 'three/tsl'
+import { clamp, dot, positionGeometry, positionWorld, sin, smoothstep, vec2, vec3 } from 'three/tsl'
+import type { Node } from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualityTier } from 'threejs-scenes'
 import { createNoise3D } from 'threejs-scenes/primitives'
@@ -9,6 +10,7 @@ import { commitInstances, disposeInstances, tellReach } from '../../shared/insta
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
+import { HIGH_WATER } from '../../shared/ground.ts'
 import { displaceInstances, floatAttribute } from '../../shared/nodes.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { scatterOnGround } from '../../shared/scatter.ts'
@@ -44,6 +46,14 @@ const BLADE = 0.8
 const LEAN   = 0.16
 const SWAY   = 0.5
 const SHIVER = 0.08
+
+/**
+ * The snow a clump holds (`shared/snow.ts`): none at its foot, where it
+ * stands dark out of the fall, and this much of a cover on its crown, from
+ * so high up it in its own measure.
+ */
+const CAP  = [ 0.14, 0.36 ] as const
+const HELD = 0.9
 
 /** Module-scope scratch, so placing an instance allocates nothing. */
 const dummy = new THREE.Object3D()
@@ -118,6 +128,12 @@ function swayInWind (material: LitMaterial, wind: Wind): void {
   })
 }
 
+/** How much snow lies on a fragment of a clump: the hill's, by its height, on the clump's crown. */
+function capped ({ snow }: World): Node<'float'> {
+  return snow.nodes.deep(positionWorld.y.sub(HIGH_WATER).add(snow.nodes.wander(positionWorld.xz))).mul(smoothstep(CAP[0], CAP[1], positionGeometry.y))
+    .mul(HELD)
+}
+
 /** Grass tufts on the gentle, low ground, in patches, the heather on the hill above it (`heather.ts`) and the bracken between (`bracken.ts`): three instanced meshes in one material, leaning with the wind. */
 export function createTufts (world: World): Feature {
   let mesh: THREE.InstancedMesh | null    = null
@@ -157,6 +173,7 @@ export function createTufts (world: World): Feature {
       const material = createLitMaterial(world, { name: 'tuft', flatShading: false, side: THREE.DoubleSide })
 
       material.sheds()
+      material.snows(world.snow.nodes, capped(world))
 
       swayInWind(material, world.wind)
 

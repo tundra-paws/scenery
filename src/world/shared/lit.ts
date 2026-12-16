@@ -7,6 +7,8 @@ import { GLOOM } from './cloud-shadow.ts'
 import type { CloudShadow } from './cloud-shadow.ts'
 import type { Daylight, DaylightNodes } from './daylight.ts'
 import { developed, hazed } from './output.ts'
+import { snowed } from './snow.ts'
+import type { Snow, SnowNodes } from './snow.ts'
 import { relief } from './surface.ts'
 import type { Surface } from './surface.ts'
 import type { Weather } from './weather.ts'
@@ -54,11 +56,18 @@ const WALL = 0.35
 const SKYLIGHT = 1.6
 const MIRROR   = 0.32
 
-/** The part of the world a material needs: the clouds that shade it, the hour, for the haze it fades into, and the rain, if it can be rained on. */
+/** The part of the world a material needs: the clouds that shade it, the hour, for the haze it fades into, and the rain and the snow, if it can be rained on. */
 interface Air {
   clouds:   CloudShadow
   day:      Daylight
   weather?: Weather
+  snow?:    Snow
+}
+
+/** The snow on a surface: the hill's, and how much of it lies on each fragment. */
+interface Snowed {
+  snow:  SnowNodes
+  cover: Node<'float'>
 }
 
 /** What the rain has done to a surface, a fragment: how wet it is, how much water stands on it, and the sky it gives back. */
@@ -112,11 +121,14 @@ class CloudedLighting extends PhysicalLightingModel {
 
   private readonly soaking: Soaking | null
 
-  constructor (lit: Node<'float'>, through: number, soaking: Soaking | null) {
+  private readonly bare: Node<'float'> | number
+
+  constructor (lit: Node<'float'>, through: number, soaking: Soaking | null, bare: Node<'float'> | number) {
     super()
     this.lit     = lit
     this.through = through
     this.soaking = soaking
+    this.bare    = bare
   }
 
   // Called once for each light. A flat-shaded facet's normal is always
@@ -150,7 +162,8 @@ class CloudedLighting extends PhysicalLightingModel {
     reflectedLight.indirectDiffuse.mulAssign(mix(1, this.lit, GLOOM))
 
     if (this.soaking && !this.soaking.sheds)
-      reflectedLight.indirectSpecular.addAssign(skyGivenBack(this.soaking).mul(mix(1, this.lit, GLOOM)))
+      reflectedLight.indirectSpecular.addAssign(skyGivenBack(this.soaking).mul(mix(1, this.lit, GLOOM))
+        .mul(this.bare))
   }
 }
 
@@ -174,6 +187,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   /** How wet it is, and the hour whose sky it gives back: none, unless it is out in the rain (`wets`). */
   private soaking: Soaking | null = null
 
+  /** The snow that lies on it: none, unless it is out on the hill (`snows`). */
+  private snowed: Snowed | null = null
+
   /**
    * The way to the screen (`shared/output.ts`): developed, then hazed into
    * the horizon's colour. Something far off that fades into more than that
@@ -192,7 +208,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   }
 
   override setupLightingModel (): PhysicalLightingModel {
-    return new CloudedLighting(this.cloudLight, this.through, this.soaking)
+    return new CloudedLighting(this.cloudLight, this.through, this.soaking, this.snowed?.cover.oneMinus() ?? 1)
   }
 
   override setupDiffuseColor (builder: NodeBuilder): void {
@@ -203,6 +219,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
     if (this.soaking)
       diffuseColor.rgb.mulAssign(mix(1, this.soaking.sheds ? DAMP : SOAKED, this.soaking.wet).mul(mix(1, DROWNED, this.soaking.pooled)))
+
+    if (this.snowed)
+      diffuseColor.rgb.assign(snowed(diffuseColor.rgb, this.snowed.snow, this.snowed.cover))
   }
 
   override setupVariants (builder: NodeBuilder): void {
@@ -210,6 +229,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
     if (this.soaking && !this.soaking.sheds)
       roughness.assign(mix(mix(roughness, SHEEN, this.soaking.wet.mul(this.soaking.film)), STILL, this.soaking.pooled))
+
+    if (this.snowed)
+      roughness.assign(mix(roughness, 1, this.snowed.cover))
   }
 
   /**
@@ -224,13 +246,27 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   }
 
   /**
+   * Let the snow lie on it (`shared/snow.ts`): white over its own colour
+   * above the line, on what of it is level, matt, and giving back no sky.
+   * `cover` says how much lies on a fragment, for a surface that knows
+   * better than its height and its facet (the land); `null` keeps it bare.
+   */
+  snows (snow: SnowNodes | null, cover?: Node<'float'>): void {
+    this.snowed = snow ? { snow, cover: cover ?? snow.lies } : null
+  }
+
+  /**
    * Say the rain runs off it in drops: a leaf, a blade of grass, a fleece,
    * a feather, cloth. It darkens a little when wet and does not shine.
    * Everything that sheds and is otherwise made alike is one program.
+   * It sheds the snow too, unless it is told after this that some lies
+   * (`snows`): a bush's crown holds it, a feather does not.
    */
   sheds (): void {
     if (this.soaking)
       this.soaking.sheds = true
+
+    this.snowed = null
   }
 
   /**
@@ -310,10 +346,11 @@ function skyGivenBack ({ wet, pooled, day, film: holds }: Soaking): Node<'vec3'>
 }
 
 /** A lit material under this world's clouds, and in its rain when it is handed the weather. Flat-shaded and matt unless told otherwise (and dry): facets are the style. */
-export function createLitMaterial ({ clouds, day, weather }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
+export function createLitMaterial ({ clouds, day, weather, snow }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
   const material = new LitMaterial(clouds.light(positionWorld), light => hazed(developed(light), day.nodes.horizon), { flatShading: true, roughness: 1, metalness: 0, ...parameters })
 
   material.wets(weather?.nodes.wet ?? null, day.nodes)
+  material.snows(snow?.nodes ?? null)
 
   return material
 }

@@ -29,6 +29,9 @@ import type { WetShore } from './wet.ts'
  */
 const BUILT = RANGE + DEEP_WATER * 0.53 + 0.45
 
+/** How much of the snow feet have taken off the path. */
+const TRODDEN = 0.86
+
 /** How far past the room's own walls the land is left out: into the thickness of the house's wall, where nothing sees its edge. */
 const CUT = 0.15
 
@@ -136,7 +139,13 @@ export function createTerrain (world: World): Feature {
 
       shore = wetTheShore(material, world.wind, world.tide)
 
-      poolTheRain(material, world.weather, world.day.nodes, wearPath(material, wear, land.grit), land.stony, shore.strand, heldByTheYair(world.yair, world.tide))
+      const onPath = wearPath(material, wear, land.grit)
+
+      poolTheRain(material, world.weather, world.day.nodes, onPath, land.stony, shore.strand, heldByTheYair(world.yair, world.tide))
+
+      // The snow lies by the land's own word, not by its facets', and the
+      // path is trodden through it: somebody has been up since it fell.
+      material.snows(world.snow.nodes, land.snow.mul(onPath.mul(TRODDEN).oneMinus()))
       openTheFloor(material, world.shelter, world.peats, world.noost)
 
       mesh               = new THREE.Mesh(geometry, material)
