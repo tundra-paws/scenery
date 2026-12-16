@@ -9,6 +9,7 @@ import { createCatchFeature } from './features/catch/index.ts'
 import { createClouds } from './features/clouds/index.ts'
 import { createEnvironment } from './features/environment/index.ts'
 import { createFlockFeature } from './features/flock/index.ts'
+import { createFlurryFeature } from './features/flurry/index.ts'
 import { createGeeseFeature } from './features/geese/index.ts'
 import { createGrass } from './features/grass/index.ts'
 import { createHaar } from './features/haar/index.ts'
@@ -87,6 +88,7 @@ export function createFeatures (world: World): Feature[] {
     createWadersFeature(world),
     createStarlingsFeature(world),
     createGeeseFeature(world),
+    createFlurryFeature(world),
     createSprayFeature(world),
     createWater(world),
   ]
