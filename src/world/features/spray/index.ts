@@ -6,16 +6,18 @@ import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { createPuffGeometry, createSmokeMaterial } from '../../shared/smoke.ts'
-import { findSites, sprayAt } from '../../shared/spray.ts'
+import { findSites, puffsFor, sprayAt } from '../../shared/spray.ts'
 import type { Puff, Site } from '../../shared/spray.ts'
+import { surgeAt, surgeReach } from '../../shared/surge.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
-/** Stones that throw spray, and puffs to a burst. A phone has the biggest few, in fewer, coarser puffs. */
+/** Stones that throw spray, puffs to a stone's burst, and to the door's surge. A phone has the biggest few, in fewer, coarser puffs. */
 const SITES: Record<QualityTier, number> = { mobile: 8, desktop: 16, highEnd: 20 }
 const PUFFS: Record<QualityTier, number> = { mobile: 14, desktop: 30, highEnd: 36 }
+const SURGE: Record<QualityTier, number> = { mobile: 16, desktop: 36, highEnd: 44 }
 
-/** How far from its stone a puff can be, at most, for the sphere three culls by. */
+/** How far from its stone a puff can be, at most, for each heft, for the sphere three culls by. */
 const REACH = 6
 
 /** What every puff is drawn with before its own colour: all of it. */
@@ -25,12 +27,33 @@ const PLAIN = new THREE.Color(1, 1, 1)
 const dummy      = new THREE.Object3D()
 const puff: Puff = { x: 0, y: 0, z: 0, size: 0, turn: 0 }
 
+/** A run of the mesh's puffs: which site's, and where they start. */
+interface Run {
+  site:  Site
+  first: number
+  count: number
+}
+
+/** Put one puff where `puff` says, a little out of round by its own index. */
+function place (mesh: THREE.InstancedMesh, index: number, each: number): void {
+  dummy.position.set(puff.x, puff.y, puff.z)
+  dummy.rotation.set(puff.turn, puff.turn * 0.7, 0)
+  dummy.scale.set(puff.size * (0.75 + 0.5 * (each * 0.618 % 1)), puff.size * (0.6 + 0.5 * (each * 0.382 % 1)), puff.size * (0.75 + 0.5 * (each * 0.854 % 1)))
+  dummy.updateMatrix()
+  mesh.setMatrixAt(index, dummy.matrix)
+}
+
 /**
  * The spray: the swell coming in whole off open water and breaking on what
- * stands in it, the skerry's rocks, the pier's foot, the boulders out on the
- * strand. Every crest that reaches one throws white up its weather side and
- * the wind carries it over as it falls back (`shared/spray.ts`); some crests
- * only wash it. The sea's own white round it is the water's (`features/water`).
+ * stands in it, the stack and the door, the skerry's rocks, the pier's
+ * foot, the boulders out on the strand. Every crest that reaches one throws
+ * white up its weather side and the wind carries it over as it falls back
+ * (`shared/spray.ts`); some crests only wash it. A rock takes a sea to its
+ * size: the stack throws a column half its height up its face, which hangs,
+ * falls back as a curtain, and smokes off as spume. And every crest runs
+ * through the door's hole, heaps white under the arch and bursts out of its
+ * lee (`shared/surge.ts`). The sea's own white round it is the water's
+ * (`features/water`).
  *
  * One mesh of puffs, in the smoke's own material: spray is the foam's white
  * lit as smoke is, and costs no program of its own. Built after everything
@@ -38,28 +61,29 @@ const puff: Puff = { x: 0, y: 0, z: 0, size: 0, turn: 0 }
  */
 export function createSprayFeature (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
-  let sites: Site[]                    = []
+  let runs: Run[]                      = []
+  let surge                            = 0
 
   /** Every puff where it is at `time`. */
   const throwAt = (time: number): void => {
     if (!mesh)
       return
 
-    const puffs = PUFFS[world.quality.tier]
-    const ebb   = world.tide.high - world.tide.level.value
+    const level = world.tide.level.value
+    const ebb   = world.tide.high - level
 
-    sites.forEach((site, which) => {
-      for (let each = 0; each < puffs; each += 1) {
-        sprayAt(site, each, puffs, world.wind, time, ebb, world.tide.level.value, puff)
-
-        dummy.position.set(puff.x, puff.y, puff.z)
-        dummy.rotation.set(puff.turn, puff.turn * 0.7, 0)
-        dummy.scale.set(puff.size * (0.75 + 0.5 * (each * 0.618 % 1)), puff.size * (0.6 + 0.5 * (each * 0.382 % 1)), puff.size * (0.75 + 0.5 * (each * 0.854 % 1)))
-        dummy.updateMatrix()
-
-        mesh!.setMatrixAt(which * puffs + each, dummy.matrix)
+    for (const { site, first, count } of runs)
+      for (let each = 0; each < count; each += 1) {
+        sprayAt(site, each, count, world.wind, time, ebb, level, puff)
+        place(mesh, first + each, each)
       }
-    })
+
+    const first = mesh.count - surge
+
+    for (let each = 0; each < surge; each += 1) {
+      surgeAt(world.stack.hole, world.wind.direction, each, surge, time, ebb, level, puff)
+      place(mesh, first + each, each)
+    }
 
     mesh.instanceMatrix.needsUpdate = true
   }
@@ -68,15 +92,23 @@ export function createSprayFeature (world: World): Feature {
     name: 'spray',
 
     build ({ scene, rng }) {
-      const { ground, quality, wash, wind } = world
-      const tier                            = quality.tier
+      const { ground, quality, stack, wash, wind } = world
+      const tier                                   = quality.tier
+      const sites                                  = findSites(wash.footings, (x, z) => ground.waterLevel - ground.heightAt(x, z), wind.direction, SITES[tier])
 
-      sites = findSites(wash.footings, (x, z) => ground.waterLevel - ground.heightAt(x, z), wind.direction, SITES[tier])
+      let first = 0
 
-      if (sites.length === 0)
-        return
+      runs = sites.map(site => {
+        const count = puffsFor(site, PUFFS[tier])
+        const run   = { site, first, count }
 
-      const count = sites.length * PUFFS[tier]
+        first += count
+
+        return run
+      })
+      surge = SURGE[tier]
+
+      const count = first + surge
 
       mesh      = new THREE.InstancedMesh(createPuffGeometry(rng.fork('spray:puff').int(1, 1_000_000), tier), createSmokeMaterial(world, world.day.haze, PLAIN), count)
       mesh.name = 'spray'
@@ -87,9 +119,12 @@ export function createSprayFeature (world: World): Feature {
       for (let index = 0; index < count; index += 1)
         mesh.setColorAt(index, white)
 
-      const middle = sites.reduce((sum, site) => sum.add(new THREE.Vector3(site.x, ground.waterLevel, site.z)), new THREE.Vector3()).divideScalar(sites.length)
+      // The puffs move every step, so the sphere three culls by is given
+      // once, round every stone and the hole, as far as a burst can reach.
+      const spots  = [ ...sites.map(site => ({ at: new THREE.Vector3(site.x, ground.waterLevel, site.z), reach: REACH * site.heft })), { at: new THREE.Vector3(stack.hole.x, ground.waterLevel, stack.hole.z), reach: surgeReach(stack.hole) }]
+      const middle = spots.reduce((sum, spot) => sum.add(spot.at), new THREE.Vector3()).divideScalar(spots.length)
 
-      mesh.boundingSphere = new THREE.Sphere(middle, Math.max(...sites.map(site => middle.distanceTo(new THREE.Vector3(site.x, ground.waterLevel, site.z)))) + REACH)
+      mesh.boundingSphere = new THREE.Sphere(middle, Math.max(...spots.map(spot => middle.distanceTo(spot.at) + spot.reach)))
 
       // It is white and brief, and the sea's own foam is under it: the
       // mirror would only give back a smudge.
@@ -105,12 +140,14 @@ export function createSprayFeature (world: World): Feature {
     dispose () {
       disposeInstances(mesh)
       mesh  = null
-      sites = []
+      runs  = []
+      surge = 0
     },
   }
 }
 
 // perf: cheap — one draw call, no shadow pass, not in the mirror: up to 16
-// stones (5 on this island) of 30 puffs at 36 triangles, 5.4k triangles (14
-// puffs and 2.5k on a phone). A step is a few hashes and a matrix a puff on the CPU, and one small
-// buffer sent to the GPU.
+// stones of 30 puffs a stone's heft (the stack's 76), and the door's surge
+// of 36, at 36 triangles a puff: some 15k triangles on this island (half on
+// a phone). A step is a few hashes and a matrix a puff on the CPU, and one
+// small buffer sent to the GPU.

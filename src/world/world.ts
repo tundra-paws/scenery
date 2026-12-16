@@ -30,6 +30,8 @@ import { createMoor } from './shared/moor.ts'
 import type { Moor } from './shared/moor.ts'
 import { createNoost } from './shared/noost.ts'
 import type { Noost } from './shared/noost.ts'
+import { createWreck } from './shared/wreck.ts'
+import type { Wreck } from './shared/wreck.ts'
 import { createPath, findSummit } from './shared/path.ts'
 import type { Path, Waypoint } from './shared/path.ts'
 import { createPeats } from './shared/peats.ts'
@@ -178,6 +180,9 @@ export interface World {
   /** The yair on the strand at the burn's mouth: its wall, the eye the burn goes out by, and the stakes of the fence on it. */
   yair: Yair
 
+  /** The bones of a ship on the strand in the pier's lee: her keel, her frames, her stem and what planking is left. */
+  wreck: Wreck
+
   /** The field below the shelter, its dyke and gate, and the fold across the path. */
   infield: Infield
 
@@ -263,6 +268,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     kelp:     createKelp(ground, noost),
     catch:    createCatch(ground, path, burn, noost, pier),
     yair:     createYair(ground, burn),
+    wreck:    createWreck(ground, seed),
     infield,
     washing:  createWashing(ground),
     wood,

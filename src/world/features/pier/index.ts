@@ -32,6 +32,7 @@ import { kelpGear } from '../kelp/gear.ts'
 import { createGullGuests } from '../catch/birds.ts'
 import { catchGear, heapOf } from '../catch/gear.ts'
 import { noostGear } from '../noost/gear.ts'
+import { wreckGear } from '../wreck/gear.ts'
 import { placeTower } from './tower.ts'
 import type { Tender } from './tender.ts'
 
@@ -92,10 +93,14 @@ export function createPierFeature (world: World): Feature {
 
       stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay'), kelp: world.kelp, kelpLay: rng.fork('kelp:lay'), landed: world.catch, landedLay: rng.fork('catch:lay') })
 
-      gear               = new THREE.Mesh(createGear(pier, ground, tower, phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone), ...kelpGear(world.kelp, ground, rng.fork('kelp:gear'), phone), ...catchGear(world.catch, ground, rng.fork('catch:gear'), phone) ]), sawn)
+      gear               = new THREE.Mesh(createGear(pier, ground, tower, phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone), ...kelpGear(world.kelp, ground, rng.fork('kelp:gear'), phone), ...catchGear(world.catch, ground, rng.fork('catch:gear'), phone), ...wreckGear(world.wreck, ground.waterLevel, rng.fork('wreck:gear'), phone) ]), sawn)
       gear.name          = 'pier-gear'
       gear.castShadow    = true
       gear.receiveShadow = true
+
+      // The sea breaks round the wreck when the flood is over her.
+      for (const { x, z, radius } of world.wreck.footings)
+        world.wash.stand(x, z, radius, 0)
 
       nets   = createNets(world, ground, rng.fork('pier:nets'), BARKED)
       tender = createTender(pier, world.ground, world.wind, world.tide, sawn, heapOf(new THREE.Vector3(CARGO.along, CARGO.up, 0), CARGO.radius, CARGO.tall, rng.fork('catch:cargo')).scale(1, 1, CARGO.beam))

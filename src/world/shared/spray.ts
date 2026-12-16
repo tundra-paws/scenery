@@ -26,10 +26,10 @@ const APART = 3.2
 
 /** Gravity on a drop, and how fast the biggest burst leaves the water. */
 const GRAVITY = 9.8
-const THROW   = 9.5
+const THROW   = 11.5
 
 /** Seconds a puff of spray lasts, and the part of that over which the puffs of one burst go up, one after another. */
-const LIFE    = 1.9
+const LIFE    = 2.3
 const STAGGER = 0.3
 
 /** How much of the wind's speed carries the spray over the stone, and how much a puff wanders off the burst's line. */
@@ -42,18 +42,34 @@ const FAN = 4
 
 /** A puff's radius as it leaves the water, and at its fullest, in a burst at full strength. */
 const BORN = 0.15
-const FULL = 0.55
+const FULL = 0.75
 
 /** Of the crests that come at a stone, the part that only wash it and throw nothing. */
-const QUIET = 0.25
+const QUIET = 0.15
 
-/** A stone the swell breaks on: where it stands, its waterline at high water and at low, and how open the sea is in front of it (0 to 1). */
+/**
+ * How much heavier a sea a rock wider than `BIGGEST` takes, at most: a
+ * pillar meets a whole crest's breadth, and throws it up its face as a
+ * column half its own height, which hangs and falls back as a curtain. The
+ * burst's height grows as the heft, its speed, life, fan and puffs as its
+ * root; and the finest of it is spume the wind carries off past the rock.
+ */
+const HEFTIEST = 3.2
+
+/** Of a hefty burst, the part (the last and finest puffs) that is spume, how far past the rock the wind takes it in a second for each heft over one, how slowly it settles once it has stopped rising, and how much longer it lasts. */
+const SPUME        = 0.55
+const SPUME_CARRY  = 1.1
+const SPUME_SETTLE = 1.6
+const SPUME_LASTS  = 0.7
+
+/** A stone the swell breaks on: where it stands, its waterline at high water and at low, how open the sea is in front of it (0 to 1), and how heavy a sea it takes (1 for a stone, up to `HEFTIEST` for a pillar). */
 export interface Site {
   x:      number
   z:      number
   radius: number
   ebbed:  number
   open:   number
+  heft:   number
 }
 
 /** One puff of spray now: its middle, its radius (0 when there is none), and a turn of its own. */
@@ -63,6 +79,16 @@ export interface Puff {
   z:    number
   size: number
   turn: number
+}
+
+/** How heavy a sea a stone takes: one up to `BIGGEST` wide at the water, more as it is wider. */
+export function heftOf ({ radius, ebbed }: Pick<Site, 'radius' | 'ebbed'>): number {
+  return Math.min(HEFTIEST, Math.max(1, Math.max(radius, ebbed) / BIGGEST))
+}
+
+/** How many puffs a site's bursts are made of, out of `puffs` for a stone: more for a hefty one. */
+export function puffsFor (site: Pick<Site, 'heft'>, puffs: number): number {
+  return Math.round(puffs * Math.sqrt(site.heft) ** 1.6)
 }
 
 /**
@@ -91,7 +117,7 @@ export function findSites (footings: readonly Footing[], depth: (x: number, z: n
       break
 
     if (sites.every(other => Math.hypot(other.x - site.x, other.z - site.z) >= APART))
-      sites.push({ x: site.x, z: site.z, radius: site.radius, ebbed: site.ebbed, open: site.open })
+      sites.push({ x: site.x, z: site.z, radius: site.radius, ebbed: site.ebbed, open: site.open, heft: heftOf(site) })
   }
 
   return sites
@@ -109,9 +135,12 @@ export function sprayAt (site: Site, which: number, puffs: number, { direction: 
   const waterline      = site.radius + (site.ebbed - site.radius) * (ebb / RANGE)
   const { ago, crest } = lastCrest(wind, site.x, site.z, time)
   const salt           = site.x * 7.1 + site.z * 3.3
-  const strength       = hash2(crest, salt)
-  const life           = LIFE * (0.8 + 0.4 * hash2(which, crest + salt))
-  const age            = (ago - which / puffs * STAGGER * LIFE) / life
+  const strength       = 1 - (1 - hash2(crest, salt)) / site.heft
+  const lift           = Math.sqrt(site.heft)
+  const fine           = Math.max(0, which / puffs - SPUME) / (1 - SPUME) * Math.min(1, site.heft - 1)
+  const life           = LIFE * lift * (1 + SPUME_LASTS * fine) * (0.8 + 0.4 * hash2(which, crest + salt))
+  const gone           = ago - which / puffs * STAGGER * LIFE * lift
+  const age            = gone / life
 
   out.size = 0
 
@@ -120,20 +149,26 @@ export function sprayAt (site: Site, which: number, puffs: number, { direction: 
 
   // Up the weather side of the stone, off its face, spread along it and
   // fanning as it goes, each puff thrown harder or softer than the burst:
-  // the first and lowest biggest, the last and highest finest.
+  // the first and lowest biggest, the last and highest finest. A hefty rock
+  // takes every crest nearly whole, all of it goes higher, and the finest is
+  // spume, which hangs once it has stopped rising and the wind takes on
+  // past the rock.
   const force  = (0.6 + 0.4 * (strength - QUIET) / (1 - QUIET)) * (0.6 + 0.4 * site.open) * Math.min(1, waterline / BIGGEST + 0.5)
   const fan    = hash2(which + 0.3, crest) - 0.5
-  const across = fan * (1.6 * waterline + FAN * Math.sqrt(age))
-  const thrown = THROW * force * (0.3 + 0.7 * Math.sqrt(hash2(crest + 0.7, which)))
-  const gone   = age * life
-  const off    = waterline + OFF + OFF * 3 * age * (1 - age) - CARRY * speed * gone - (hash2(which, crest + 0.9) - 0.3) * STRAY * age
+  const across = fan * (1.6 * waterline + FAN * lift * Math.sqrt(age))
+  const thrown = THROW * site.heft ** 0.62 * force * (0.3 + 0.7 * Math.sqrt(hash2(crest + 0.7, which)))
+  const spume  = fine * (site.heft - 1) * SPUME_CARRY * gone
+  const off    = waterline + OFF + OFF * 3 * age * (1 - age) - CARRY * speed * gone - spume - (hash2(which, crest + 0.9) - 0.3) * STRAY * age
   const fullAt = smoothstep(0, 0.3, age) * (1 - smoothstep(0.55, 1, age))
   const grain  = 1.15 - 0.55 * which / puffs
+  const apex   = thrown / GRAVITY
+  const past   = Math.max(0, gone - apex)
+  const fallen = GRAVITY * 0.5 * past * past * (1 - fine) + SPUME_SETTLE * past * fine
 
-  out.size = force * grain * (BORN + (FULL - BORN) * fullAt) * smoothstep(0, 0.08, age) * (1 - smoothstep(0.7, 1, age))
+  out.size = force * grain * (BORN + (FULL * lift - BORN) * fullAt) * smoothstep(0, 0.08, age) * (1 - smoothstep(0.7, 1, age))
   out.x    = site.x - wind[0] * off - wind[1] * across
   out.z    = site.z - wind[1] * off + wind[0] * across
-  out.y    = Math.max(level + out.size * 0.2, level + thrown * gone - GRAVITY * 0.5 * gone * gone)
+  out.y    = Math.max(level + out.size * 0.2, level + thrown * Math.min(gone, apex) - GRAVITY * 0.5 * Math.min(gone, apex) ** 2 - fallen)
   out.turn = hash2(crest, which + 0.5) * Math.PI * 2 + gone
 
   return out

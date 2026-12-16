@@ -100,10 +100,21 @@ export interface Stump {
   seed: number
 }
 
+/** The door's hole: its middle at the water, how wide it is and how high its crown stands over high water, how thick the fin is there, and which way across the fin it goes (a unit vector, either way). */
+export interface Hole {
+  readonly x:      number
+  readonly z:      number
+  readonly wide:   number
+  readonly rise:   number
+  readonly thick:  number
+  readonly across: readonly [number, number]
+}
+
 /** The stack, the door and the stumps: where each is, and the rock they are cut from. */
 export interface Stack {
   readonly pillar: { readonly x: number, readonly z: number, readonly foot: number, readonly top: number }
   readonly door:   { readonly x: number, readonly z: number, readonly foot: number, readonly top: number }
+  readonly hole:   Hole
   readonly beds:   readonly Bed[]
   readonly stumps: readonly Stump[]
 
@@ -262,6 +273,7 @@ export function createStack (ground: Ground, seed: number): Stack {
   return {
     pillar: { x: PILLAR.x, z: PILLAR.z, foot: footOfAll - FOOTED, top: level + PILLAR.tall },
     door:   { x: DOOR.x, z: DOOR.z, foot: doorFoot - FOOTED, top: level + DOOR.high },
+    hole:   { x: DOOR.x + doorCos * DOOR.hole.off, z: DOOR.z + doorSin * DOOR.hole.off, wide: DOOR.hole.wide, rise: DOOR.hole.rise, thick: DOOR.thick, across: [ -doorSin, doorCos ]},
     beds,
     stumps,
     footings,
