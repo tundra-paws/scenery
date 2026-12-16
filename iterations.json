@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-16T03:54:32.391Z",
+  "updated": "2026-12-16T05:57:27.648Z",
   "iterations": [
     {
       "id": 1,
@@ -2113,6 +2113,54 @@
       },
       "three": "0.184.0",
       "distHash": "60a7da84a18462842511cd4b3e76144e0a88daa4bd33514029ae76c8274da230",
+      "withdrawn": false
+    },
+    {
+      "id": 45,
+      "dir": "i/0045/",
+      "date": "2026-12-16",
+      "sha": "392b9c8ec53bcf60d2927b7d16e7c54e375d8635",
+      "title": "The wreck on the strand, and the sea on the stack",
+      "summary": "A ship's bones lie on the strand in the pier's lee, her stem and mast standing. The swell breaks on every rock to its size: white half up the stack, through the door, over the skerry.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-16-the-wreck.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 134,
+          "triangles": 703011,
+          "live": {
+            "buffers": 695,
+            "textures": 12,
+            "programs": 38,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 155
+          }
+        },
+        "mobile": {
+          "draws": 93,
+          "triangles": 272781,
+          "live": {
+            "buffers": 473,
+            "textures": 12,
+            "programs": 38,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 97
+          }
+        }
+      },
+      "bytes": {
+        "new": 521166,
+        "site": 15228658
+      },
+      "three": "0.184.0",
+      "distHash": "1f088031eb24eeb4eef977538c708ed4bf1915141b9b888071b1e6a4ad863a82",
       "withdrawn": false
     }
   ]
