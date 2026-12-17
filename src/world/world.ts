@@ -50,6 +50,8 @@ import { createSkerry } from './shared/skerry.ts'
 import type { Skerry } from './shared/skerry.ts'
 import { createSnow } from './shared/snow.ts'
 import type { Snow } from './shared/snow.ts'
+import { createRing } from './shared/ring.ts'
+import type { StoneRing } from './shared/ring.ts'
 import { createStack } from './shared/stack.ts'
 import type { Stack } from './shared/stack.ts'
 import type { Solids } from './shared/solid.ts'
@@ -123,6 +125,7 @@ export type Feature = AppModule<WorldState>
  * And for where the boats are kept: the böd and the noost on the west beach.
  * And for what is burnt beyond them: the kelp, in its kilns at the beach's top.
  * And for what the boats bring home: the catch, on its flakes over the landing.
+ * And for what was set up before any of it: the ring of stones on the shoulder.
  * And for what all of that is to somebody walking: solid, but for its doors.
  */
 export interface World {
@@ -202,6 +205,9 @@ export interface World {
   /** The stack off the south-west point, the door beside it and the stumps round them, and the ledges the kittiwakes stand on. */
   stack: Stack
 
+  /** The ring of stones on the shoulder, older than anything else anybody left. */
+  ring: StoneRing
+
   /** The scarfs that dry their wings on the skerry, and the eiders rafted on the bay. */
   seabirds: Seabirds
 
@@ -243,6 +249,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const pier    = createPier(ground, path, wind)
   const noost   = createNoost(ground)
   const weather = createWeather(wind)
+  const ring    = createRing(ground, seed)
 
   return {
     seed,
@@ -276,10 +283,11 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
     skerry,
     stack:    createStack(ground, seed),
+    ring,
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
     gannets:  createGannets(ground.waterLevel, seed, quality.tier),
     string:   createScarfString(ground.waterLevel, quality.tier),
-    solids:   raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood, noost }),
+    solids:   raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood, noost, ring }),
     wash:     createWash(),
     clutter:  createClutter(),
   }

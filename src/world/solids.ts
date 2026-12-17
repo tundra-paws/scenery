@@ -11,6 +11,7 @@ import { BOD_DEEP, BOD_LONG, BOD_RIDGE } from './shared/noost.ts'
 import type { Noost } from './shared/noost.ts'
 import type { Waypoint } from './shared/path.ts'
 import type { Pier } from './shared/pier.ts'
+import type { StoneRing } from './shared/ring.ts'
 import { ROOM_HALF_DEEP, ROOM_HALF_LONG, SHELTER_DEEP, SHELTER_LONG } from './shared/shelter.ts'
 import type { Shelter } from './shared/shelter.ts'
 import { createSolids } from './shared/solid.ts'
@@ -58,6 +59,7 @@ export interface Site {
   pier:    Pier
   infield: Infield
   yard:    Yard
+  ring:    StoneRing
   wood:    Wood
   noost:   Noost
 }
@@ -113,13 +115,14 @@ function shutIn (frame: Framed, deep: number, long: number, top: number): Wall[]
  * the floors they stand on indoors, from the layouts that say where it all
  * is: the house and the mill, each four walls and a doorway; the böd, its door shut; the light's
  * tower, a round with a doorway; the pier's deck; the field's dykes, their
- * gates left open; the kiln, the stacks, the cairn and every birch.
+ * gates left open; the kiln, the stacks, the cairn, the ring's stones and every
+ * birch.
  *
  * The composition root for what is solid, as `world.ts` is for the rest: it
  * reads the plans the features build from, so a door moved there is a door
  * moved here.
  */
-export function raiseSolids ({ ground, summit, shelter, mill, pier, infield, yard, wood, noost }: Site): Solids {
+export function raiseSolids ({ ground, summit, shelter, mill, pier, infield, yard, wood, noost, ring }: Site): Solids {
   const tower = placeTower(pier)
   const bod   = { place: (across: number, along: number): Waypoint => noost.bod.place(across, along) }
   const deep  = SHELTER_DEEP / 2
@@ -148,6 +151,7 @@ export function raiseSolids ({ ground, summit, shelter, mill, pier, infield, yar
     ...yard.stacks.map(stack => ({ x: stack.x, z: stack.z, radius: STACK_EAVE * stack.size, top: stack.base + STACK * stack.size * stack.raised })),
     ...[ ...wood.trees, ...wood.outliers ].map(tree => ({ x: tree.x, z: tree.z, radius: TRUNK, top: tree.foot + tree.height * 0.6 })),
     { ...summit, radius: CAIRN.radius, top: high(summit) + CAIRN.tall },
+    ...ring.stones.map(stone => ({ x: stone.x, z: stone.z, radius: stone.broad / 2, top: stone.foot + stone.tall })),
   ]
 
   const floors: Floor[] = [

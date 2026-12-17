@@ -18,6 +18,7 @@ import { createInfieldFeature } from './features/infield/index.ts'
 import { createMillFeature } from './features/mill/index.ts'
 import { createPeatsFeature } from './features/peats/index.ts'
 import { createPierFeature } from './features/pier/index.ts'
+import { createRingFeature } from './features/ring/index.ts'
 import { createRocks } from './features/rocks/index.ts'
 import { createShaftsFeature } from './features/shafts/index.ts'
 import { createShelterFeature } from './features/shelter/index.ts'
@@ -67,6 +68,7 @@ export function createFeatures (world: World): Feature[] {
     createTufts(world),
     createGrass(world),
     createCairn(world),
+    createRingFeature(world),
     createWaymarks(world),
     createBurnFeature(world),
     createMillFeature(world),
