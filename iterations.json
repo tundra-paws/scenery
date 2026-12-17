@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-16T05:57:27.648Z",
+  "updated": "2026-12-17T06:05:18.595Z",
   "iterations": [
     {
       "id": 1,
@@ -2161,6 +2161,54 @@
       },
       "three": "0.184.0",
       "distHash": "1f088031eb24eeb4eef977538c708ed4bf1915141b9b888071b1e6a4ad863a82",
+      "withdrawn": false
+    },
+    {
+      "id": 46,
+      "dir": "i/0046/",
+      "date": "2026-12-17",
+      "sha": "1b056d71232594ee711e5e1cd5e786a618935ea1",
+      "title": "The ring of stones on the shoulder, and the avenue up to it",
+      "summary": "Before the cairn, the path or the house, somebody set slabs on end in a ring on the shoulder, with an avenue of them up the brae. They stand dark on the snow's skyline right of the cairn.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-17-the-ring-of-stones.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 137,
+          "triangles": 706203,
+          "live": {
+            "buffers": 715,
+            "textures": 12,
+            "programs": 38,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 160
+          }
+        },
+        "mobile": {
+          "draws": 96,
+          "triangles": 275973,
+          "live": {
+            "buffers": 493,
+            "textures": 12,
+            "programs": 38,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 102
+          }
+        }
+      },
+      "bytes": {
+        "new": 521814,
+        "site": 15750496
+      },
+      "three": "0.184.0",
+      "distHash": "109415191a049b36e47f652a3e29d64fedaed93441a8f64e469fd069b6bc7fe3",
       "withdrawn": false
     }
   ]
