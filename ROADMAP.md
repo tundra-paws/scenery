@@ -209,7 +209,7 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
   the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 88%, mobile 91%; draws 134 of 160 and 93 of 100. Programs 38 of 40
+- Triangles: desktop 88%, mobile 92%; draws 137 of 160 and 96 of 100 (the ring: 3). Programs 38 of 40
   (39 in a flurry). The next room on desktop is the land, drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.
