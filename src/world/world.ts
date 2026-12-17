@@ -249,7 +249,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const pier    = createPier(ground, path, wind)
   const noost   = createNoost(ground)
   const weather = createWeather(wind)
-  const ring    = createRing(ground, seed)
+  const ring    = createRing(ground, seed, path)
 
   return {
     seed,

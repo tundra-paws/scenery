@@ -165,7 +165,7 @@ export const VIEWS: readonly View[] = [
   { name: 'shore', at: [ -86, 40 ], height: 2.6, look: [ -184, 14 ], lookHeight: 9 },
   { name: 'cove', at: [ -38, -104 ], height: 4.5, look: [ 4, -12 ], lookHeight: 9, travel: 22 },
   { name: 'ridge', at: [ 8, -34 ], height: 13, look: [ 58, 62 ], lookHeight: 3, travel: 5.5 },
-  { name: 'ring', at: [ 8, 31.5 ], height: 13, look: [ 52, 46 ], lookHeight: -2, travel: 3 },
+  { name: 'ring', at: [ 10, 32.5 ], height: 15, look: [ 52, 46 ], lookHeight: -10, travel: 3 },
   { name: 'peats', at: [ 33, 38.6 ], height: 2.8, look: [ 52, 47 ], lookHeight: -3, travel: 11.25 },
   { name: 'fall', at: [ 76, 10 ], height: 2.4, look: [ 64, 36 ], lookHeight: 3.5, travel: 5 },
   { name: 'moor', at: [ 66, 0 ], height: 3, look: [ 30, 58 ], lookHeight: 8, travel: 5 },
