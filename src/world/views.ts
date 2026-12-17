@@ -14,7 +14,8 @@ import type { Ground } from './shared/ground.ts'
  * the path on foot, past the shelter, to the cairn; round to look back over
  * the way up and out to sea; over the summit, and out over the water until
  * the whole island is in the frame; then round it: the western beach, the
- * northern cove, the ridge, down onto the moss on the shoulder where the
+ * northern cove, the ridge, over the ring of stones on the shoulder and
+ * through it, down onto the moss beside it where the
  * peat is cut, along a bank to the sea, in under the gold birches at the
  * back of the wood where the leaves come down, across the heather to the cairn on its hill,
  * the eastern shore, down onto the water off the skerry, looking over the
@@ -153,6 +154,13 @@ import type { Ground } from './shared/ground.ts'
  * `kelp`. Low on the water south of the stack, it looks up at the pillar
  * whole and through the door beside it, the west beach and the kelp's smoke
  * on the right; `haar` is a short way on, along the same water.
+ * `ring` stands between `ridge` and `peats` on six and a half seconds of
+ * its own: its stop, its leg, and half a second taken off the long leg in
+ * from `ridge`. High over the ring's west way in, it looks down along the
+ * ring's line, and the tour flies on along it through the ring and out by
+ * the way in from the moss to `peats`. Any longer and the tour's sway at
+ * `grist` carries the camera into the brae; `noost` took a quarter second
+ * more on its leg out, which the sway had made a whip.
  */
 export const VIEWS: readonly View[] = [
   { name: 'hero', at: [ 84, 104 ], height: 5, look: [ 6, 34 ], lookHeight: 12, travel: 5 },

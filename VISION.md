@@ -22,7 +22,8 @@ The curator works within these and does not rewrite this section.
 ## Direction (the curator's)
 
 **What this place is.** A small northern island that someone walked before you. Nobody is ever
-seen on it, only what they left: stones stacked on the summit, later a path, a shelter, a light.
+seen on it, only what they left: first a ring of stones on the shoulder, an avenue of them up the
+brae to it, then stones stacked on the summit, later a path along the avenue, a shelter, a light.
 A stranger should know it as "the island with the cairn"; under it a house, its
 door open on the fire, a boat at anchor or under sail, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
@@ -31,27 +32,26 @@ when the tide is out, creels, nets drying on poles; past it a ship's bones on th
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
-gear, its roof tarred boards, an old boat in a noost dug into the bank, and a way from it over the burn's stepping stones; past
+gear, its roof tarred boards, an old boat in a noost dug into the bank, a way over the burn's stepping stones; past
 it the kelp burns in kilns at the beach's top, its smoke rolling up the brae. A
-burn rises at a kerbed spring under the cairn and comes down the brae to the sea beside the
-landing: the reason the house, the fold and the landing are where they are. Above the
-fold it goes under a mill no bigger than a byre, and turns the wheel under its floor and
-the stone over it, its door open. The
+burn rises at a kerbed spring under the cairn and comes down the brae to the sea by the
+landing: why the house, the fold and the landing are where they are. Above the
+fold it turns a mill no bigger than a byre, its door open. The
 barley is mostly cut: its stacks stand roped before the door, one still building, and
 a kiln smokes on the shelf by the fold. On the moss on the shoulder the peat is cut in
 banks: the day's peats drying on top, last week's in rickles, the spade left standing,
 a road down the brae to the stack at the house's wall.
-Beside the house is the only wood on the island,
+Beside the house is the island's only wood,
 birch, bent by the wind, its leaves mostly gold and coming down; the trees nearest the door
 are stumps, and their logs are stacked under the eave. Below the house is the ground they
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
-running down into the sea. Its sheep are on the hill; four are penned in the fold. The starlings come in
-of an evening and roost in the head-dyke.
+running down into the sea. Its sheep are on the hill; four are penned in the fold. The starlings
+roost in the head-dyke.
 Higher, wild geese go over, bound south. Off
-the east shore a skerry the tide never covers has a small mark on it, seals on its slabs,
-never nearer than that, and scarfs drying their wings; eiders raft under it. Off the south-west point the sea has cut a stack from the
-land, turf on its top nobody has stood on, fulmars on its ledges; beside
+the east shore a skerry the tide never covers has a mark on it, seals on its slabs,
+and scarfs drying their wings; eiders raft under it. Off the south-west point the sea has cut a stack from the
+land, turf on its top nobody has stood on, fulmars on it; beside
 it a door holed through the last of the ness. Gannets fish the bay; scarfs go over low. It lies off a mountain coast to the north-west, which
 the sun goes down behind into the haar lying in the sound.
 
@@ -91,8 +91,9 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 
 **Motifs.**
 - *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
-  wall is laid in level courses; a roof is the hill's own turf. A field
-  dyke rides the land, three courses and a cope set on edge.
+  wall in level courses, a turf roof; a dyke three courses and a cope on edge. The
+  oldest are slabs set on end, gone back to the hill's grey: the ring, tallest across from the
+  path, its west way in on the low sun; the avenue. Not a ruin: never more than this.
 - *Wind.* One shared signal everything that bends reads. Steady and gentle.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
   on its line, the nets, the pennant. It hangs in folds that travel and never
@@ -152,8 +153,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
 as it was. Not photoreal: its textures stop at grain.
 
-**The chapters ahead.** The journal holds the ones done;
-the last was the wreck. Next: what `hero` cannot hold.
+**The chapters ahead.** The journal holds the ones done; the last was the ring. Next: the cold.
 
 ## Where it starts
 
