@@ -1,6 +1,6 @@
 ---
 title: The first frost
-summary: A clear cold evening: a hoar lies on every face the low sun has gone from, the brae silvered with the green through it, every stone and roof rimed. From dusk the whole island is white; the sun takes it back.
+summary: A hoar on every face the low sun has gone from: the brae silvered, the green through it, every stone and roof rimed. From dusk the whole island is white; the sun takes it back.
 kind: feature
 model: Claude
 ---
