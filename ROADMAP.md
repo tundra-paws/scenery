@@ -14,16 +14,18 @@ the skyline right of the cairn is the ring's now; the brae under it the avenue's
    shelves: no rock for spray; the ness has no cliff top for a gloup.)
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
    light on the sea under them; the haar and the smoke lit where one crosses.
-4. **The cold**: the far tops whitened by the same fall; drifts in the lee of the
-   dykes and the stones; ice on the peat floors and puddles at first light.
-   (Rime by aspect would not show: `hero` looks at the island's sunny side.)
+4. **The drifts**: snow blown into the lee of the dykes and the stones, lasting
+   under the line; the far tops whitened by the same fall.
 
-Leftovers: the window's light on the grass, a meteor, a moonbow; water in the peat
-floors; birds on the wreck; waders that rise and wheel; eiders that dive; sand that reads as sand in
+Leftovers: the window's light on the grass, a meteor, a moonbow; ice on the burn; birds on the wreck; waders that rise and wheel; eiders that dive; sand that reads as sand in
 `hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd;
 a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 
 ## Known problems
+
+- **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all of
+  them from dusk, off lit ones 40 s after sunrise; blind to cast shadow. The land's is a
+  mottle (`RIME_*`, `terrain/land.ts`) tuned on `hero`: a phone reads whiter.
 
 - **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_LINE` fresh,
   thawing up to `SNOW_GONE`; a shower over any of it lays it, as the wet. What is lit
@@ -31,7 +33,7 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   clumps and blades on their crowns (`over`); what sheds, none. No aspect, no drift.
   The far tops are baked (`beyond.ts`). Flakes (`features/flurry`) fall round the eye
   over the line only: the 39th program, made when they first fall.
-- **The ring is the sky's** (`shared/halo.ts`), tuned on `hero` at second ten. It lights nothing.
+- **The halo is the sky's** (`shared/halo.ts`), tuned on `hero`. It lights nothing.
 - **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`), in the rain
   of two typed showers (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in
   `seaward` and `ridge` at second ten, all of it over the cairn from `east` and

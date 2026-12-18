@@ -111,6 +111,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The first snow.* The same shower is white on the high ground (`world.snow`): above
   a ragged line, the mill's roof in it, the heather capped, the path trodden through.
   It thaws from the foot up till the next; flakes fall while one crosses.
+- *The frost* (`world.frost`): a hoar, green through it, on what a low sun has left;
+  all over from dusk to first light, puddles iced.
 - *The moor.* Above the worked ground the hill is heather, in patches: low faceted
   bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
@@ -119,7 +121,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
   the day, and is out as the visit opens. It bares the strand: runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark.
-- *The waders.* Small grey birds at the tide's edge, down the sand after it, back before it.
+- *The waders.* Small grey birds at the tide's edge, following it.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
 - *The ground swell.* Long backs from a far storm: they bend the mirror, break white
@@ -136,15 +138,13 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The gannets.* White, black-handed, high; one folds and slants into the sea.
 - *The haar.* Sea fog in long banks, the clouds' stuff lying on the water. In as the sun goes down, the headland's tops over it; over the bay's low
   ground at night; burnt off by noon.
-- *The fishing.* Gear left, never anyone at it: a pier, a light on its head, nets that
-  stir; the yair, which fishes by itself; an old boat roped down;
-  fish split and hung on flakes.
+- *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
+  stir, the yair, an old boat roped down, fish split on flakes.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank:
   somebody is about, and is never seen.
-- *Inside.* A room is lit by its own fire or lamp and by the day at its door, never by
-  the sun: amber within, cooler by the door.
+- *Inside.* A room is lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
   surface a texture of noise, never a photograph: grain and relief, no colour.
@@ -153,7 +153,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
 as it was. Not photoreal: its textures stop at grain.
 
-**The chapters ahead.** The journal holds the ones done; the last was the ring. Next: the cold.
+**The chapters ahead.** The journal holds the ones done; the last was the frost.
 
 ## Where it starts
 
