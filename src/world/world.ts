@@ -48,6 +48,8 @@ import { createShelter } from './shared/shelter.ts'
 import type { Shelter } from './shared/shelter.ts'
 import { createSkerry } from './shared/skerry.ts'
 import type { Skerry } from './shared/skerry.ts'
+import { createFrost } from './shared/frost.ts'
+import type { Frost } from './shared/frost.ts'
 import { createSnow } from './shared/snow.ts'
 import type { Snow } from './shared/snow.ts'
 import { createRing } from './shared/ring.ts'
@@ -147,6 +149,9 @@ export interface World {
 
   /** The first snow, which the showers leave on the high ground: how far down the hill it lies now. */
   snow: Snow
+
+  /** The frost, which a clear cold evening leaves on what the sun has gone from: how hard it is now. */
+  frost: Frost
 
   /** The land on the horizon, which the sun goes down behind. */
   beyond: readonly Land[]
@@ -250,6 +255,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const noost   = createNoost(ground)
   const weather = createWeather(wind)
   const ring    = createRing(ground, seed, path)
+  const day     = createDaylight(createSkyline(beyond))
 
   return {
     seed,
@@ -262,9 +268,10 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     clouds:   createCloudShadow(wind),
     weather,
     snow:     createSnow(weather),
+    frost:    createFrost(day.nodes),
     tide:     createTide(ground.waterLevel),
     beyond,
-    day:      createDaylight(createSkyline(beyond)),
+    day,
     shelter,
     burn,
     mill,

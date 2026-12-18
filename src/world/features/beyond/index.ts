@@ -79,6 +79,9 @@ export function createBeyond (world: World): Feature {
 
       material.finish(fell(inWorld(world.quality.tier)))
 
+      // The same frost as the island's, on the far faces the sun has gone from.
+      material.rimes(world.frost.nodes)
+
       mesh      = new THREE.Mesh(createBeyondGeometry(world.beyond, world.quality.tier), material)
       mesh.name = 'beyond'
 

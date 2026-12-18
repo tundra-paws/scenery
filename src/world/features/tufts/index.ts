@@ -1,6 +1,6 @@
 // src/world/features/tufts/index.ts
 import * as THREE from 'three'
-import { clamp, dot, positionGeometry, sin, smoothstep, vec2, vec3 } from 'three/tsl'
+import { clamp, dot, normalWorldGeometry, positionGeometry, sin, smoothstep, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualityTier } from 'threejs-scenes'
@@ -53,6 +53,9 @@ const SHIVER = 0.08
  */
 const CAP  = [ 0.14, 0.36 ] as const
 const HELD = 0.9
+
+/** How much of a crown's colour the frost takes where it is hardest (`shared/frost.ts`): less than the snow, it is a fur. */
+const HOARY = 0.65
 
 /** Module-scope scratch, so placing an instance allocates nothing. */
 const dummy = new THREE.Object3D()
@@ -132,6 +135,12 @@ function capped ({ snow }: World): Node<'float'> {
   return snow.nodes.over.mul(smoothstep(CAP[0], CAP[1], positionGeometry.y)).mul(HELD)
 }
 
+/** How much frost a clump's crown takes on its blades turned from the sun (`shared/frost.ts`): a fur on the tips, none at the foot. */
+function rimed ({ frost }: World): Node<'float'> {
+  return frost.nodes.on(normalWorldGeometry).mul(smoothstep(CAP[0], CAP[1], positionGeometry.y))
+    .mul(HOARY)
+}
+
 /** Grass tufts on the gentle, low ground, in patches, the heather on the hill above it (`heather.ts`) and the bracken between (`bracken.ts`): three instanced meshes in one material, leaning with the wind. */
 export function createTufts (world: World): Feature {
   let mesh: THREE.InstancedMesh | null    = null
@@ -172,6 +181,7 @@ export function createTufts (world: World): Feature {
 
       material.sheds()
       material.snows(world.snow.nodes, capped(world))
+      material.rimes(world.frost.nodes, rimed(world))
 
       swayInWind(material, world.wind)
 

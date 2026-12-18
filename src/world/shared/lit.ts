@@ -6,6 +6,7 @@ import type { LightingModelDirectInput, MeshBasicNodeMaterialParameters, MeshSta
 import { GLOOM } from './cloud-shadow.ts'
 import type { CloudShadow } from './cloud-shadow.ts'
 import type { Daylight, DaylightNodes } from './daylight.ts'
+import type { Frost, FrostNodes } from './frost.ts'
 import { developed, hazed } from './output.ts'
 import { snowed } from './snow.ts'
 import type { Snow, SnowNodes } from './snow.ts'
@@ -62,6 +63,13 @@ interface Air {
   day:      Daylight
   weather?: Weather
   snow?:    Snow
+  frost?:   Frost
+}
+
+/** The frost on a surface: the evening's, and how much of it lies on each fragment. */
+interface Rimed {
+  frost: FrostNodes
+  cover: Node<'float'>
 }
 
 /** The snow on a surface: the hill's, and how much of it lies on each fragment. */
@@ -190,6 +198,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   /** The snow that lies on it: none, unless it is out on the hill (`snows`). */
   private snowed: Snowed | null = null
 
+  /** The frost on it: none, unless it is out under the sky (`rimes`). */
+  private rimed: Rimed | null = null
+
   /**
    * The way to the screen (`shared/output.ts`): developed, then hazed into
    * the horizon's colour. Something far off that fades into more than that
@@ -219,6 +230,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
     if (this.soaking)
       diffuseColor.rgb.mulAssign(mix(1, this.soaking.sheds ? DAMP : SOAKED, this.soaking.wet).mul(mix(1, DROWNED, this.soaking.pooled)))
+
+    if (this.rimed)
+      diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.white, this.rimed.cover))
 
     if (this.snowed)
       diffuseColor.rgb.assign(snowed(diffuseColor.rgb, this.snowed.snow, this.snowed.cover))
@@ -256,17 +270,29 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   }
 
   /**
+   * Let the frost form on it (`shared/frost.ts`): white over its own colour
+   * where it is turned from the sun, or everywhere once the sun is down,
+   * under the snow. `cover` says how much forms on a fragment, for a
+   * surface that knows better than its facet; `null` keeps it bare.
+   */
+  rimes (frost: FrostNodes | null, cover?: Node<'float'>): void {
+    this.rimed = frost ? { frost, cover: cover ?? frost.lies } : null
+  }
+
+  /**
    * Say the rain runs off it in drops: a leaf, a blade of grass, a fleece,
    * a feather, cloth. It darkens a little when wet and does not shine.
    * Everything that sheds and is otherwise made alike is one program.
    * It sheds the snow too, unless it is told after this that some lies
-   * (`snows`): a bush's crown holds it, a feather does not.
+   * (`snows`): a bush's crown holds it, a feather does not. And the frost,
+   * unless it is told the same (`rimes`): a blade takes it, a fleece does not.
    */
   sheds (): void {
     if (this.soaking)
       this.soaking.sheds = true
 
     this.snowed = null
+    this.rimed  = null
   }
 
   /**
@@ -346,11 +372,12 @@ function skyGivenBack ({ wet, pooled, day, film: holds }: Soaking): Node<'vec3'>
 }
 
 /** A lit material under this world's clouds, and in its rain when it is handed the weather. Flat-shaded and matt unless told otherwise (and dry): facets are the style. */
-export function createLitMaterial ({ clouds, day, weather, snow }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
+export function createLitMaterial ({ clouds, day, weather, snow, frost }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
   const material = new LitMaterial(clouds.light(positionWorld), light => hazed(developed(light), day.nodes.horizon), { flatShading: true, roughness: 1, metalness: 0, ...parameters })
 
   material.wets(weather?.nodes.wet ?? null, day.nodes)
   material.snows(snow?.nodes ?? null)
+  material.rimes(frost?.nodes ?? null)
 
   return material
 }

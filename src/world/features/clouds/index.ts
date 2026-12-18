@@ -190,6 +190,7 @@ export function createClouds (world: World): Feature {
     update (_state, frame) {
       world.weather.step(frame.frame * STEP)
       world.snow.step(frame.frame * STEP)
+      world.frost.step(frame.frame * STEP)
     },
 
     dispose () {

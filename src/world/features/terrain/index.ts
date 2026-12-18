@@ -1,6 +1,6 @@
 // src/world/features/terrain/index.ts
 import * as THREE from 'three'
-import { positionWorld, vec2 } from 'three/tsl'
+import { max, normalWorldGeometry, positionWorld, vec2 } from 'three/tsl'
 
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
@@ -31,6 +31,10 @@ const BUILT = RANGE + DEEP_WATER * 0.53 + 0.45
 
 /** How much of the snow feet have taken off the path. */
 const TRODDEN = 0.86
+
+/** How white a frozen puddle is, and how much of the land's grit shows in that: the air caught in it, the cracks across it. */
+const ICE_WHITE = 0.4
+const ICE_GRAIN = 0.3
 
 /** How far past the room's own walls the land is left out: into the thickness of the house's wall, where nothing sees its edge. */
 const CUT = 0.15
@@ -141,11 +145,15 @@ export function createTerrain (world: World): Feature {
 
       const onPath = wearPath(material, wear, land.grit)
 
-      poolTheRain(material, world.weather, world.day.nodes, onPath, land.stony, shore.strand, heldByTheYair(world.yair, world.tide))
+      const ice = poolTheRain(material, world.weather, world.day.nodes, onPath, land.stony, shore.strand, heldByTheYair(world.yair, world.tide), world.frost.nodes.on(normalWorldGeometry))
 
       // The snow lies by the land's own word, not by its facets', and the
       // path is trodden through it: somebody has been up since it fell.
       material.snows(world.snow.nodes, land.snow.mul(onPath.mul(TRODDEN).oneMinus()))
+
+      // The frost lies by the land's grain, and the feet that wore the path
+      // have broken it there too.
+      material.rimes(world.frost.nodes, max(land.frost.mul(onPath.mul(TRODDEN).oneMinus()), ice.mul(land.grit.mul(ICE_GRAIN).add(ICE_WHITE))))
       openTheFloor(material, world.shelter, world.peats, world.noost)
 
       mesh               = new THREE.Mesh(geometry, material)

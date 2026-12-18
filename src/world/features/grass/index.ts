@@ -1,5 +1,6 @@
 // src/world/features/grass/index.ts
 import * as THREE from 'three'
+import { normalWorldGeometry } from 'three/tsl'
 
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
@@ -9,6 +10,9 @@ import { createSward } from './sward.ts'
 
 /** How much of a blade's green the snow takes where it lies: a rime, not a cover. */
 const RIMED = 0.7
+
+/** How much of a blade's green the frost takes where it is hardest: the tips go grey. */
+const HOARY = 0.6
 
 /** Module-scope scratch, so finding the patch allocates nothing. */
 const forward = new THREE.Vector3()
@@ -46,6 +50,9 @@ export function createGrass (world: World): Feature {
 
       // Over the hill's line the blades stand out of the snow rimed with it.
       material.snows(world.snow.nodes, world.snow.nodes.over.mul(RIMED))
+
+      // And under it, wherever the sun has gone from them, with the frost.
+      material.rimes(world.frost.nodes, world.frost.nodes.on(normalWorldGeometry).mul(HOARY))
 
       growGrass(material, { sward: map, wind: world.wind, tier, centre })
 

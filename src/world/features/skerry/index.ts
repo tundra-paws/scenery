@@ -43,6 +43,10 @@ function lit (world: World, name: string, geometry: THREE.BufferGeometry, count:
 
   material.finish(alive ? hide(inItself(world.quality.tier)) : stone(inWorld(world.quality.tier)))
 
+  // A seal is warm, and wet from the sea: the frost is the stone's.
+  if (alive)
+    material.rimes(null)
+
   const mesh = new THREE.InstancedMesh(geometry, material, count)
 
   mesh.name          = name

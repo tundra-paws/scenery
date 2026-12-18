@@ -151,8 +151,9 @@ export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0
   material.emissiveNode = heldColour({ value: haze }).mul(vec3(...COOLS))
     .mul(THIN)
 
-  // Smoke is not rained on: it is in the air.
+  // Smoke is not rained on, nor rimed: it is in the air, and warm.
   material.wets(null)
+  material.rimes(null)
 
   return material
 }

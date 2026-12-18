@@ -1,6 +1,6 @@
 // src/world/features/terrain/land.ts
 import * as THREE from 'three'
-import { clamp, max, mix, mx_noise_float, normalLocal, positionLocal, positionWorld, smoothstep, uniform } from 'three/tsl'
+import { clamp, max, mix, mx_noise_float, normalLocal, normalWorldGeometry, positionLocal, positionWorld, smoothstep, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import { smoothstep as eased } from 'threejs-scenes/primitives'
 
@@ -65,6 +65,19 @@ const SNOW_CLINGS = [ 0.3, 0.52 ] as const
 const SNOW_OFF    = 0.9
 const SNOW_SMOOTH = 0.3
 
+/**
+ * The frost on the land (`shared/frost.ts`): the height over high water
+ * between which the salt keeps it off; the land's own grain between which
+ * it goes from none to all, and how far the frost's hardness lifts the
+ * grain toward that, so it lies over the tussocks' tops in a mottle and the
+ * green shows between; how much less hard it is on bare rock, which holds
+ * the day's warmth, and on the weed; and how white it is where it lies.
+ */
+const RIME_SALT  = [ 0.7, 1.9 ] as const
+const RIME_GRAIN = [ 0.9, 1.12, 0.66 ] as const
+const RIME_ROCK  = 0.55
+const RIME_WHITE = 0.86
+
 /** How much of the land's own colour the weed hides: where it grows, and where it was only cast up. */
 const GROWN       = 0.92
 const STREWN_WEED = 0.85
@@ -80,6 +93,9 @@ export interface Land {
 
   /** How much snow lies on it: none under the line, thin in its hem, little on a crag. */
   snow: Node<'float'>
+
+  /** How much frost lies on it: on the faces turned from the sun, over the tussocks' tops, none on the shore. */
+  frost: Node<'float'>
 }
 
 /** A palette colour as a node. */
@@ -168,6 +184,16 @@ export function textureLand (world: World): Land {
     .add(fine.mul(SNOW_GRAIN[1]))).mul(smoothstep(SNOW_CLINGS[0], SNOW_CLINGS[1], steep).mul(SNOW_OFF)
     .oneMinus())
 
+  // The frost: on every face the sun has gone from, furred over what
+  // stands up of the turf, the heather and the rock, kept off by the salt.
+  const hoary = mid.mul(0.15).add(fine.mul(0.35))
+    .add(finest.mul(0.55))
+    .add(0.5)
+  const hard  = world.frost.nodes.on(normalWorldGeometry).mul(smoothstep(RIME_SALT[0], RIME_SALT[1], high))
+    .mul(mix(1, RIME_ROCK, max(bare, weedy)))
+  const rime  = smoothstep(RIME_GRAIN[0], RIME_GRAIN[1], hoary.add(hard.mul(RIME_GRAIN[2]))).mul(hard.mul(4).clamp(0, 1))
+    .mul(RIME_WHITE)
+
   // Tussocks: the turf's light and dark, a pace across, the blades in them,
   // and the terraces a grazed slope wears along its own level (the beds'
   // noise again: it runs flat, as they do).
@@ -228,6 +254,8 @@ export function textureLand (world: World): Land {
     stony: max(bare, turfed.oneMinus()),
 
     snow: lain,
+
+    frost: rime,
   }
 }
 

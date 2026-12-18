@@ -50,6 +50,15 @@ const SHEET  = [ 0.56, 0.92 ] as const
 const SLOPED = [ 0.07, 0.16 ] as const
 
 /**
+ * Ice on a puddle (`shared/frost.ts`): how hard the frost on the land
+ * round it must be for it to skin over, from the first of it to all, and
+ * how much of the sky the ice no longer gives back: it is cloudy with the
+ * air in it.
+ */
+const ICE     = [ 0.25, 0.6 ] as const
+const CLOUDED = 0.7
+
+/**
  * The runnels: below the tide's mark the hollows are not round but long,
  * lying along the shore as the ebb left them between the bars. The way the
  * bay's shore runs, the pitch of the noise along it and across it, and how
@@ -127,7 +136,7 @@ export function wetTheShore (material: LitMaterial, wind: Wind, tide: Tide): Wet
  * a sheet of water in its hollows, more of it nearer the sea. And where
  * something holds the ebb back (`held`, the yair's pool) it lies whole.
  */
-export function poolTheRain (material: LitMaterial, weather: Weather, day: DaylightNodes, onPath: Node<'float'>, bare: Node<'float'>, strand: Node<'float'>, held: Node<'float'>): void {
+export function poolTheRain (material: LitMaterial, weather: Weather, day: DaylightNodes, onPath: Node<'float'>, bare: Node<'float'>, strand: Node<'float'>, held: Node<'float'>, frozen: Node<'float'>): Node<'float'> {
   const wet    = weather.nodes.wet
   const slope  = vec4Attribute('aLand').y
   const level  = smoothstep(LEVEL[1], LEVEL[0], slope)
@@ -144,8 +153,15 @@ export function poolTheRain (material: LitMaterial, weather: Weather, day: Dayli
   const sheet = smoothstep(shore, shore.add(edge), hollow.add(strand.mul(0.3)).mul(RUNNELS)).mul(smoothstep(SLOPED[1], SLOPED[0], slope))
     .mul(tidal)
 
+  // Rain standing on the land freezes where the frost is hard: a skin that
+  // gives back less of the sky. The sea's water on the strand is salt, and
+  // runs: it does not.
+  const ice = pooled.mul(smoothstep(ICE[0], ICE[1], frozen))
+
   // Sand the sea has drained from is damp, not shining: the film is the wash's, thinly, and the runnels'.
-  material.wets(max(wet, strand), day, max(pooled, sheet, held), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand).mul(SAND_FILM)))
+  material.wets(max(wet, strand), day, max(pooled.mul(ice.mul(CLOUDED).oneMinus()), sheet, held), max(mix(mix(TURF_FILM, PATH_FILM, onPath), 1, bare), smoothstep(DRAINED + 0.1, 1, strand).mul(SAND_FILM)))
+
+  return ice
 }
 
 /**
@@ -165,5 +181,5 @@ export function heldByTheYair (yair: Yair, tide: Tide): Node<'float'> {
 }
 
 // perf: cheap — two sines a fragment of land for the wash, one noise for
-// the puddles and the strand's sheet, and two products for the yair's
-// pool; the land's draw call and its triangles are unchanged.
+// the puddles and the strand's sheet, two products for the yair's pool and
+// one smoothstep for the ice; the land's draw call and its triangles are unchanged.
