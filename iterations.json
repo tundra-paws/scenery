@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-18T05:56:23.732Z",
+  "updated": "2026-12-19T06:08:27.235Z",
   "iterations": [
     {
       "id": 1,
@@ -2257,6 +2257,54 @@
       },
       "three": "0.184.0",
       "distHash": "88f3a364ae652d095607568d43b3d710c34b78dcb03069c661eb591780b16fc1",
+      "withdrawn": false
+    },
+    {
+      "id": 48,
+      "dir": "i/0048/",
+      "date": "2026-12-19",
+      "sha": "96b15bcbf28dff9ead82ddd9492a79b50277b2c1",
+      "title": "The sea smokes",
+      "summary": "In the cold the whole sea steams. Wisps rise off the water everywhere, lean away on the wind and go, gold against the low sun; the bay and the sound stand in it. Gone by noon.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-19-the-sea-smokes.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 138,
+          "triangles": 721083,
+          "live": {
+            "buffers": 721,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 161
+          }
+        },
+        "mobile": {
+          "draws": 97,
+          "triangles": 281573,
+          "live": {
+            "buffers": 499,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 103
+          }
+        }
+      },
+      "bytes": {
+        "new": 510879,
+        "site": 16803427
+      },
+      "three": "0.184.0",
+      "distHash": "658f1bad492b0d93db90feb0ce1f89659778eb4923db2199af8abee131add619",
       "withdrawn": false
     }
   ]
