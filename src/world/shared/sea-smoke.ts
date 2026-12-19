@@ -35,6 +35,9 @@ export const LAYERS: readonly Layer[] = [
   { name: 'far', side: 800, tall: [ 14, 32 ], wide: [ 4.5, 9 ], life: [ 16, 26 ], inside: [ 50, 80 ], thick: 1, eye: false },
 ]
 
+/** Where in its box a wisp fades out, as a share of half the box's side: from whole to gone, so the rim is never seen. */
+export const RIM = [ 0.68, 0.98 ] as const
+
 /** How many wisps each layer has, by tier: a phone's are fewer, and the far ones are the more of what it keeps. */
 export const WISPS: Record<QualityTier, readonly number[]> = {
   mobile:  [ 120, 320, 260 ],

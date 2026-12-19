@@ -8,6 +8,7 @@ import type { HeightMap } from '../../shared/height-map.ts'
 import { heldFloat, vec4Attribute } from '../../shared/nodes.ts'
 import type { Held } from '../../shared/nodes.ts'
 import { printed } from '../../shared/output.ts'
+import { RIM } from '../../shared/sea-smoke.ts'
 import type { World } from '../../world.ts'
 
 
@@ -23,9 +24,6 @@ const SPREAD = 1.5
 
 /** How deep the water must be under a wisp for it to rise, from none to all of it: the sand at the edge gives up nothing. */
 const DEPTH = [ 0.1, 0.8 ] as const
-
-/** Where in the box a wisp fades out, as a share of half its side: from whole to gone, so the rim is never seen. */
-const RIM = [ 0.68, 0.98 ] as const
 
 /** How near the eye a wisp that is let go there may come, from gone to whole. */
 const NEAR = [ 1.5, 6 ] as const
