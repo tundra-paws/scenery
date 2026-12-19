@@ -46,8 +46,7 @@ birch, bent by the wind, its leaves mostly gold and coming down; the trees neare
 are stumps, and their logs are stacked under the eave. Below the house is the ground they
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
-running down into the sea. Its sheep are on the hill; four are penned in the fold. The starlings
-roost in the head-dyke.
+running down into the sea. Its sheep are on the hill; four are penned in the fold.
 Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a mark on it, seals on its slabs,
 and scarfs drying their wings; eiders raft under it. Off the south-west point the sea has cut a stack from the
@@ -105,21 +104,21 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The shafts.* A low sun's light seen in the haze: rays between what stands beside
   it, the hill's shadow under them. The moon's, fainter.
 - *Showers.* A few heavier clouds trail rain: one in the sound as the visit opens,
-  one just gone over. What they leave (`world.weather`): stone and turf
+  one gone over. What they leave (`world.weather`): stone and turf
   shining with the sky, puddles, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
 - *The first snow.* The same shower is white on the high ground (`world.snow`): above
   a ragged line, the mill's roof in it, the heather capped, the path trodden through.
   It thaws from the foot up till the next; flakes fall while one crosses.
-- *The frost* (`world.frost`): a hoar, green through it, on what a low sun has left;
+- *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
 - *The moor.* Above the worked ground the hill is heather, in patches: low faceted
   bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
   sky, the one light, the haze and the sea's colours. Sun and
   moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
-- *The tide.* The sea's own clock (`world.tide`): it falls a fathom and comes back twice in
-  the day, and is out as the visit opens. It bares the strand: runnels that hold
+- *The tide.* The sea's clock (`world.tide`): it falls a fathom and comes back twice
+  a day, and is out as the visit opens. It bares the strand: runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark.
 - *The waders.* Small grey birds at the tide's edge, following it.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
@@ -136,8 +135,9 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The seals.* Pale lumps on dark rock; one shows its head and is gone.
 - *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
 - *The gannets.* White, black-handed, high; one folds and slants into the sea.
-- *The haar.* Sea fog in long banks, the clouds' stuff lying on the water. In as the sun goes down, the headland's tops over it; over the bay's low
-  ground at night; burnt off by noon.
+- *The haar.* Sea fog in long banks lying on the water. In as the sun goes down, the
+  headland's tops over it; over the bay's low ground at night; burnt off by noon.
+- *The sea smoke.* In the hard cold the whole sea steams: wisps, gold against a low sun.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
   stir, the yair, an old boat roped down, fish split on flakes.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
@@ -147,13 +147,13 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Inside.* A room is lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
-  surface a texture of noise, never a photograph: grain and relief, no colour.
+  surface a texture of noise: grain and relief, no colour.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
 as it was. Not photoreal: its textures stop at grain.
 
-**The chapters ahead.** The journal holds the ones done; the last was the frost.
+**The chapters ahead.** The journal holds the ones done; the last was the sea smoke.
 
 ## Where it starts
 

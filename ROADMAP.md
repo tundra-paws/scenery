@@ -32,8 +32,11 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   takes it by height and facet (`lies`), the land by its slope, trodden off the path;
   clumps and blades on their crowns (`over`); what sheds, none. No aspect, no drift.
   The far tops are baked (`beyond.ts`). Flakes (`features/flurry`) fall round the eye
-  over the line only: the 39th program, made when they first fall.
+  over the line only: a program made when they first fall.
 - **The halo is the sky's** (`shared/halo.ts`), tuned on `hero`. It lights nothing.
+- **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in one
+  mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own copy of the
+  land's height. Not in the mirror. Lit by the hour only.
 - **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`), in the rain
   of two typed showers (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in
   `seaward` and `ridge` at second ten, all of it over the cairn from `east` and
@@ -120,9 +123,8 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
   headland's foot in `hero` (a test); `haarAt` the sun's height, `mistAt` the night's.
 - The clouds' shadow and the sun's shadow map do not know each other (`REACH`).
-- `HEAD_START` in `shared/wind.ts` was picked by looking at second ten: the low sun stands
-  clear of the clouds in `hero`. Change the clouds, the wind or the sun's place then and
-  pick it again, and the first shower's `OPENING` with it.
+- `HEAD_START` (`shared/wind.ts`) keeps the low sun clear of cloud in `hero` at second ten:
+  change the clouds, wind or sun and pick it again, and `OPENING` with it.
 
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
   (487 s; the tide is half of it). `NIGHT`
@@ -157,7 +159,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 
 - **The hefts are typed in to fit `hero`** (`HEFTS` in `shared/flock.ts`). Which ground a
   sheep stands on is a rule (a test). Boulders are known once `rocks` has built.
-- The flock lies down where it stood at sunset. The sheep do not walk their trods.
 
 - **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right,
   in the one free patch of water (a test). Its rocks are not land. The scarfs stand where
@@ -211,7 +212,7 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
   the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 88%, mobile 92%; draws 137 of 160 and 96 of 100 (the ring: 3). Programs 38 of 40
-  (39 in a flurry). The next room on desktop is the land, drawn three times. On a phone no
+- Triangles: desktop 90%, mobile 94%; draws 138 of 160 and 97 of 100. Programs 39 of 40
+  (40 in a flurry). The next room on desktop is the land, drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.
