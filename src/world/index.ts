@@ -20,6 +20,7 @@ import { createPeatsFeature } from './features/peats/index.ts'
 import { createPierFeature } from './features/pier/index.ts'
 import { createRingFeature } from './features/ring/index.ts'
 import { createRocks } from './features/rocks/index.ts'
+import { createSeaSmoke } from './features/sea-smoke/index.ts'
 import { createShaftsFeature } from './features/shafts/index.ts'
 import { createShelterFeature } from './features/shelter/index.ts'
 import { createSkerryFeature } from './features/skerry/index.ts'
@@ -92,6 +93,7 @@ export function createFeatures (world: World): Feature[] {
     createGeeseFeature(world),
     createFlurryFeature(world),
     createSprayFeature(world),
+    createSeaSmoke(world),
     createWater(world),
   ]
 }
