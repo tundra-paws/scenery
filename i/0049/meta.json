@@ -1,0 +1,48 @@
+{
+  "id": 49,
+  "dir": "i/0049/",
+  "date": "2026-12-20",
+  "sha": "fbe25154295328fbfee11ed59be9172d17459d8b",
+  "title": "The squall goes north",
+  "summary": "The squall that brought the snow stands across the north as the visit opens: towers dark from the foot, gold at the head, behind the sunlit island, a pale veil of snow under them.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-20-the-squall-goes-north.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 138,
+      "triangles": 737083,
+      "live": {
+        "buffers": 724,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 161
+      }
+    },
+    "mobile": {
+      "draws": 97,
+      "triangles": 290053,
+      "live": {
+        "buffers": 502,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 103
+      }
+    }
+  },
+  "bytes": {
+    "new": 533899,
+    "site": 17337350
+  },
+  "three": "0.184.0",
+  "distHash": "e072fc127a39c9b0a8cced1aca8af3f7c2305cc1c98bbf4a3301390e93081499",
+  "withdrawn": false
+}
