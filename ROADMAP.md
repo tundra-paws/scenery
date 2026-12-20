@@ -6,7 +6,7 @@ this short.
 ## Next
 
 Each item is one day: a whole chapter, complete, plain in `hero` (little room left:
-the skyline right of the cairn is the ring's now; the brae under it the avenue's).
+right of the cairn the ring, the squall's sky over it; the brae the avenue's).
 
 1. **What `hero` cannot hold.** The next big things want their own postcard and a
    thumbnail of their own (a framework day: a second picture).
@@ -14,12 +14,13 @@ the skyline right of the cairn is the ring's now; the brae under it the avenue's
    shelves: no rock for spray; the ness has no cliff top for a gloup.)
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
    light on the sea under them; the haar and the smoke lit where one crosses.
-4. **The drifts**: snow blown into the lee of the dykes and the stones, lasting
+4. **The squall comes round**: one of the weather's (`MOST_SHOWERS`), snowing as it
+   crosses. A phone's room first.
+5. **The drifts**: snow blown into the lee of the dykes and the stones, lasting
    under the line; the far tops whitened by the same fall.
 
-Leftovers: the window's light on the grass, a meteor, a moonbow; ice on the burn; birds on the wreck; waders that rise and wheel; eiders that dive; sand that reads as sand in
-`hero`; dew where the haar lay; a lasting wake; a stair climbed; a lamp in the böd;
-a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
+Leftovers: the window's light on the grass, a meteor, a moonbow; ice on the burn; birds on the wreck; waders that rise and wheel; eiders that dive; dew where the
+haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
 
 ## Known problems
 
@@ -33,7 +34,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   clumps and blades on their crowns (`over`); what sheds, none. No aspect, no drift.
   The far tops are baked (`beyond.ts`). Flakes (`features/flurry`) fall round the eye
   over the line only: a program made when they first fall.
-- **The halo is the sky's** (`shared/halo.ts`), tuned on `hero`. It lights nothing.
 - **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in one
   mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own copy of the
   land's height. Not in the mirror. Lit by the hour only.
@@ -79,7 +79,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 - Nothing knows a tree is there but the boulders. The crowns are lit as if half turned
   to the sky (`SKYWARD` in `wood/timber.ts`), and throw no dappled shade.
 
-- Flown legs keep five units over the ground, blind to what stands on it.
 - `landing` and `climb` are typed in at the path's foot and 68 units up it: move them with
   `LANDING_BEARING` (`shared/path.ts`).
 - The shelter's site (`shared/shelter.ts`) and its postcard are typed in; how it sits is read
@@ -126,13 +125,14 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 - `HEAD_START` (`shared/wind.ts`) keeps the low sun clear of cloud in `hero` at second ten:
   change the clouds, wind or sun and pick it again, and `OPENING` with it.
 
+- `main.ts` reaches into three's backend (instance matrices): look again on a bump.
+
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
   (487 s; the tide is half of it). `NIGHT`
   and `TURNED` hold the stops from `landing` to `ridge` at their hours, and `TEN` holds
   second ten's sun; the rest follow. `ridge` is half a degree after sunrise.
 - Every thumbnail is taken at second ten: the gallery never shows the night. A second
   picture of an iteration is a framework day.
-- At the handover (sun seven degrees down) nothing casts a shadow for a few seconds.
 - The haze on the island is the horizon's one colour; only the sea and the land beyond fade
   into the glow on the sun's side (`features/beyond`; for all: `shown` in `shared/lit.ts`).
 
@@ -142,7 +142,6 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 
 - **The mirror draws the world twice** (`water/mirror.ts`), at half size (a third on a
   phone); what is many and small is kept out (`keepOutOfMirror`).
-- `main.ts` reaches into three's backend (instance matrices): look again on a bump.
 - **The sea is a sheet under the camera** (`water/sheet.ts`), lifted near it, held up
   `LIFT` over the shelf for the wash; the shader follows the sight line down once.
   The swell (`swell.ts`) is 0.21 at most, `TILT` shows it; the boat takes 0.38 (a
@@ -205,6 +204,9 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
   their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
   a test), and three more typed. Rain is opaque streaks, and falls through roofs.
+- **The squall is typed in to fit `hero`** (`SQUALL` in `clouds/squall.ts`): right of
+  the cairn at second ten, dark by `aHeft`. Not the weather's (`MOST_SHOWERS` is full):
+  off the island all day (a test); over it, dry, at second 886.
 - **The shafts are a far thing drawn near** (`shared/shafts.ts`): rays read round the sun
   each frame from the clouds' shadow and bars for the high cloud; only the land's shadow
   (`createCeiling`) in the world. Sixteen shells, eight on a phone; not in the mirror.
@@ -212,7 +214,7 @@ a second colour of dawn; tangle that sways; a scythe on the dyke, a kailyard.
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
   the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 90%, mobile 94%; draws 138 of 160 and 97 of 100. Programs 39 of 40
+- Triangles: desktop 92%, mobile 97%; draws 138 of 160 and 97 of 100. Programs 39 of 40
   (40 in a flurry). The next room on desktop is the land, drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.

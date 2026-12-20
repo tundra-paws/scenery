@@ -25,14 +25,14 @@ The curator works within these and does not rewrite this section.
 seen on it, only what they left: first a ring of stones on the shoulder, an avenue of them up the
 brae to it, then stones stacked on the summit, later a path along the avenue, a shelter, a light.
 A stranger should know it as "the island with the cairn"; under it a house, its
-door open on the fire, a boat at anchor or under sail, washing on a line, and still nobody.
+door open on the fire, a boat, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head, a stair in it up to a lantern somebody lights at sunset: a small boat in its lee, aground
 when the tide is out, creels, nets drying on poles; past it a ship's bones on the strand, her stem and her mast's stump standing. Over the landing the catch dries on flakes up the brae, tier over tier, gulls over it. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
-gear, its roof tarred boards, an old boat in a noost dug into the bank, a way over the burn's stepping stones; past
+gear, an old boat in a noost dug into the bank, a way over the burn's stepping stones; past
 it the kelp burns in kilns at the beach's top, its smoke rolling up the brae. A
 burn rises at a kerbed spring under the cairn and comes down the brae to the sea by the
 landing: why the house, the fold and the landing are where they are. Above the
@@ -46,7 +46,7 @@ birch, bent by the wind, its leaves mostly gold and coming down; the trees neare
 are stumps, and their logs are stacked under the eave. Below the house is the ground they
 worked: a field of rigs, barley and potatoes, walled round with the stones that came out of it,
 its gate left open; a fold across the path; and the head-dyke that keeps both from the hill,
-running down into the sea. Its sheep are on the hill; four are penned in the fold.
+running down into the sea. Its sheep are on the hill, four penned in the fold.
 Higher, wild geese go over, bound south. Off
 the east shore a skerry the tide never covers has a mark on it, seals on its slabs,
 and scarfs drying their wings; eiders raft under it. Off the south-west point the sea has cut a stack from the
@@ -107,6 +107,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   one gone over. What they leave (`world.weather`): stone and turf
   shining with the sky, puddles, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
+- *The squall.* The line of snow showers that brought the snow, going north as the
+  visit opens: towers dark from the foot up, lit at the head, a pale veil under.
 - *The first snow.* The same shower is white on the high ground (`world.snow`): above
   a ragged line, the mill's roof in it, the heather capped, the path trodden through.
   It thaws from the foot up till the next; flakes fall while one crosses.
@@ -120,7 +122,6 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The tide.* The sea's clock (`world.tide`): it falls a fathom and comes back twice
   a day, and is out as the visit opens. It bares the strand: runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark.
-- *The waders.* Small grey birds at the tide's edge, following it.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
 - *The ground swell.* Long backs from a far storm: they bend the mirror, break white
@@ -131,10 +132,9 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
 - *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
   where they bunch. Into the walls at sunset, away at first light.
-- *The geese.* A ragged chevron.
-- *The seals.* Pale lumps on dark rock; one shows its head and is gone.
+- *The seals.* Pale lumps on dark rock; one shows its head.
 - *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
-- *The gannets.* White, black-handed, high; one folds and slants into the sea.
+- *The gannets.* White, black-handed, high; one folds and dives.
 - *The haar.* Sea fog in long banks lying on the water. In as the sun goes down, the
   headland's tops over it; over the bay's low ground at night; burnt off by noon.
 - *The sea smoke.* In the hard cold the whole sea steams: wisps, gold against a low sun.
@@ -147,7 +147,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Inside.* A room is lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
-  surface a texture of noise: grain and relief, no colour.
+  surface a noise of grain and relief, no colour.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
