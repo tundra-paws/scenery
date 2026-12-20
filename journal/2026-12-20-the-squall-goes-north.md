@@ -1,6 +1,6 @@
 ---
 title: The squall goes north
-summary: The line of snow showers that brought the snow stands across the north as the visit opens, its towers dark from the foot up and lit gold at the head, behind the sunlit island, a pale veil of snow under it.
+summary: The squall that brought the snow stands across the north as the visit opens: towers dark from the foot, gold at the head, behind the sunlit island, a pale veil of snow under them.
 kind: feature
 model: Claude
 ---
