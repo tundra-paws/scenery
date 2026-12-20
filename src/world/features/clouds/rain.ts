@@ -6,7 +6,7 @@ import type { Node } from 'three/webgpu'
 import type { SeededRng } from 'threejs-scenes'
 
 import type { DaylightNodes } from '../../shared/daylight.ts'
-import { vec3Attribute, vec4Attribute } from '../../shared/nodes.ts'
+import { floatAttribute, vec3Attribute, vec4Attribute } from '../../shared/nodes.ts'
 import { printed } from '../../shared/output.ts'
 import { WEATHER_SPAN } from '../../shared/wind.ts'
 import type { WindNodes } from '../../shared/wind.ts'
@@ -26,6 +26,13 @@ const SHORT = 0.07
  * jump when the drift comes round. Some six seconds a fall.
  */
 const FALLS = 130
+
+/** The same for snow, which falls slower: some sixteen seconds a fall, and a whole number too. */
+const DRIFTS = 48
+
+/** How much wider a snow streak is than a rain one, and how much of the lit cloud's colour is in it: snow is a soft pale veil. */
+const SNOW_WIDE = 2.6
+const SNOW_PALE = 0.55
 
 /** How far a streak's foot lags behind its head, for every unit it has fallen: the air below is slower than the cloud. */
 const SLANT = 0.32
@@ -52,6 +59,7 @@ export function createRainGeometry (showers: readonly Shower[], rng: SeededRng):
   const position = new Float32Array(count * 12)
   const home     = new Float32Array(count * 12)
   const streak   = new Float32Array(count * 16)
+  const snow     = new Float32Array(count * 4)
   const index    = new Uint16Array(count * 6)
 
   let quad = 0
@@ -70,6 +78,7 @@ export function createRainGeometry (showers: readonly Shower[], rng: SeededRng):
         position.set([ shower.row[0] * along - shower.row[1] * aside, 0, shower.row[1] * along + shower.row[0] * aside ], quad * 12 + corner * 3)
         home.set([ shower.x, shower.y, shower.z ], quad * 12 + corner * 3)
         streak.set([ corner & 1 ? 1 : -1, corner >> 1, phase, long ], quad * 16 + corner * 4)
+        snow[quad * 4 + corner] = shower.snow ? 1 : 0
       }
 
       index.set([ quad * 4, quad * 4 + 1, quad * 4 + 2, quad * 4 + 1, quad * 4 + 3, quad * 4 + 2 ], quad * 6)
@@ -81,6 +90,7 @@ export function createRainGeometry (showers: readonly Shower[], rng: SeededRng):
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
   geometry.setAttribute('aCloud', new THREE.BufferAttribute(home, 3))
   geometry.setAttribute('aStreak', new THREE.BufferAttribute(streak, 4))
+  geometry.setAttribute('aSnow', new THREE.BufferAttribute(snow, 1))
   geometry.setIndex(new THREE.BufferAttribute(index, 1))
 
   return geometry
@@ -103,6 +113,7 @@ export function createRainMaterial (wind: WindNodes, day: DaylightNodes, lee: re
   const material = new NodeMaterial()
   const cloud    = vec3Attribute('aCloud')
   const streak   = vec4Attribute('aStreak')
+  const snow     = floatAttribute('aSnow')
 
   // With its shower: the clouds' own drift and their dwindling at the seam.
   const home     = mod(cloud.xz.add(wind.drift).add(WEATHER_SPAN / 2), WEATHER_SPAN).sub(WEATHER_SPAN / 2)
@@ -118,7 +129,7 @@ export function createRainMaterial (wind: WindNodes, day: DaylightNodes, lee: re
   // How far through its fall it is, and from that how high its head is. A
   // streak far off is as long as it was made; near to, it is a dash: rain
   // seen from inside the shower is not rods of glass.
-  const fallen = fract(streak.z.add(wind.drift.x.mul(FALLS / WEATHER_SPAN)))
+  const fallen = fract(streak.z.add(wind.drift.x.mul(snow.greaterThan(0.5).select(DRIFTS / WEATHER_SPAN, FALLS / WEATHER_SPAN))))
   const top    = cloud.y.mul(fallen.oneMinus())
   const long   = min(streak.w, length(cameraPosition.sub(placed(top))).mul(SHORT)).mul(presence)
   const at     = placed(top.sub(streak.y.mul(long)))
@@ -128,6 +139,7 @@ export function createRainMaterial (wind: WindNodes, day: DaylightNodes, lee: re
   const toEye = cameraPosition.sub(at)
   const wide  = clamp(length(toEye).mul(FINE), THIN, THICK).mul(presence)
     .mul(smoothstep(0, 0.06, fallen))
+    .mul(snow.mul(SNOW_WIDE - 1).add(1))
 
   material.positionNode = at.add(normalize(cross(line, toEye)).mul(streak.x)
     .mul(wide.mul(0.5)))
@@ -135,14 +147,18 @@ export function createRainMaterial (wind: WindNodes, day: DaylightNodes, lee: re
   const far  = distance(cameraPosition, positionWorld).mul(HAZE)
   const haze = exp(far.mul(far).negate()).oneMinus()
 
-  material.name         = 'rain'
-  material.fragmentNode = vec4(printed(mix(mix(day.cloudShade, day.horizon, PALE), day.horizon, haze)), 1)
+  material.name = 'rain'
+
+  const fall    = mix(mix(day.cloudShade, day.horizon, PALE), mix(day.cloudLit, day.horizon, SNOW_PALE), snow)
+
+  material.fragmentNode = vec4(printed(mix(fall, day.horizon, haze)), 1)
   material.fog          = false
   material.side         = THREE.DoubleSide
 
   return material
 }
 
-// perf: cheap — one draw call, two triangles a streak: 4k for five
-// showers, on every tier. A `mod`, a `fract`, a cross product and two
-// normalisations a vertex; a mix and an `exp` a fragment. Nothing on the CPU.
+// perf: cheap — one draw call, two triangles a streak: 8k for eight
+// showers and 4k for the squall's five cells, on every tier. A `mod`, a
+// `fract`, a cross product and two normalisations a vertex; two mixes and an
+// `exp` a fragment. Nothing on the CPU.

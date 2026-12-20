@@ -135,6 +135,7 @@ export function layOutSquall ({ rng, along, drift }: SquallOptions): Shower[] {
       row:   across,
       reach: [ SPACING * 0.5, 30 ],
       heft:  SQUALL_HEFT,
+      snow:  true,
     }
   })
 }

@@ -10,6 +10,7 @@ import { WEATHER_SPAN, createWind } from '../../shared/wind.ts'
 import { findView, resolveView } from '../../views.ts'
 import { WORLD_SEED } from '../../world.ts'
 import { PUFF_FLOOR } from './layout.ts'
+import { STREAKS, createRainGeometry } from './rain.ts'
 import { SHOWER_BASE, layOutShowers } from './showers.ts'
 import { CELLS, SQUALL, SQUALL_BASE, layOutSquall } from './squall.ts'
 
@@ -136,5 +137,16 @@ describe('the squall', () => {
 
     // Its heads stand well up the sky, over the island.
     expect(towers.some(tower => tower.head.y > cairn.y + 0.2 && Math.abs(tower.head.x) < 1)).toBe(true)
+  })
+
+  test('lets fall snow where a shower lets fall rain: every streak under it is snow, none under a shower', () => {
+    const showers = layOutShowers({ rng: createSeededRng(5).fork('test'), count: 2, along: wind.direction, drift })
+    const snow    = createRainGeometry([ ...showers, ...cells ], createSeededRng(9).fork('rain')).getAttribute('aSnow')
+    const rained  = showers.length * STREAKS * 4
+
+    expect(snow.count).toBe((showers.length + cells.length) * STREAKS * 4)
+
+    for (let index = 0; index < snow.count; index += 1)
+      expect(snow.getX(index)).toBe(index < rained ? 0 : 1)
   })
 })

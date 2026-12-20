@@ -240,7 +240,8 @@ export function createClouds (world: World): Feature {
 }
 
 // perf: cheap — two draw calls and no shadow pass (the shadow is a texture).
-// Some 370 puffs of 80 triangles, 30k (36 and 13k on a phone), and 6k of rain
-// (`rain.ts`): the sky is one thing, like the cairn. The sea draws them
-// again: 7k of them (the coarser copy), all 30k on the largest tier. Placed
-// once; the drift is a uniform the environment writes.
+// Some 450 puffs of 80 triangles, 36k (36 and 16k on a phone), the squall's
+// eighty of them, and 10k of rain and snow (`rain.ts`): the sky is one
+// thing, like the cairn. The sea draws them again: 9k of them (the coarser
+// copy), all 36k on the largest tier. Placed once; the drift is a uniform
+// the environment writes.

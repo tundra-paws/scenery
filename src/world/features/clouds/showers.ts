@@ -67,6 +67,9 @@ export interface Shower extends Cloud {
 
   /** Half the length and half the width of the ground its rain falls on. */
   reach: readonly [number, number]
+
+  /** What falls from it is snow, not rain: the squall's (`squall.ts`). */
+  snow?: true
 }
 
 /** A place on the sea or the land. */

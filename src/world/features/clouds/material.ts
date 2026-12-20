@@ -86,6 +86,6 @@ export function createCloudMaterial (wind: WindNodes, day: DaylightNodes): NodeM
   return material
 }
 
-// perf: cheap — the drift is one `mod` a vertex and the shading two
-// `smoothstep`s and an `exp` a fragment. Opaque, so a cloud in front of
-// another costs nothing twice.
+// perf: cheap — the drift is one `mod` a vertex and the shading three
+// `smoothstep`s, a square root and an `exp` a fragment. Opaque, so a cloud in
+// front of another costs nothing twice.
