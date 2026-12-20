@@ -158,7 +158,7 @@ export function createRainMaterial (wind: WindNodes, day: DaylightNodes, lee: re
   return material
 }
 
-// perf: cheap — one draw call, two triangles a streak: 8k for eight
+// perf: cheap — one draw call, two triangles a streak: 6k for eight
 // showers and 4k for the squall's five cells, on every tier. A `mod`, a
 // `fract`, a cross product and two normalisations a vertex; two mixes and an
 // `exp` a fragment. Nothing on the CPU.
