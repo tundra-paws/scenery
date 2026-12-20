@@ -10,9 +10,11 @@ import { keepOutOfMirror, showOnlyInMirror } from '../../shared/mirror.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { PUFF_FLOOR, layOutClouds } from './layout.ts'
+import type { Cloud } from './layout.ts'
 import { createCloudMaterial } from './material.ts'
 import { createRainGeometry, createRainMaterial } from './rain.ts'
 import { ASTERN, MORNING, layOutPassing, layOutShowers, layOutStanding } from './showers.ts'
+import { layOutSquall } from './squall.ts'
 
 
 /**
@@ -76,9 +78,47 @@ function createCoarseCopy (clouds: THREE.InstancedMesh, puff: THREE.BufferGeomet
 
   copy.instanceMatrix.copyArray(clouds.instanceMatrix.array)
   puff.setAttribute('aCloud', clouds.geometry.getAttribute('aCloud').clone())
+  puff.setAttribute('aHeft', clouds.geometry.getAttribute('aHeft').clone())
   copy.instanceMatrix.needsUpdate = true
 
   return copy
+}
+
+/**
+ * Every puff of every cloud into its instance: its place in its cloud in the
+ * matrix, where its cloud is at home (`aCloud`) and how heavy (`aHeft`) as
+ * attributes. Returns the blot each lays on the clouds' shadow.
+ */
+function placePuffs (mesh: THREE.InstancedMesh, clouds: readonly Cloud[]): Blot[] {
+  const homes         = new Float32Array(mesh.count * 3)
+  const hefts         = new Float32Array(mesh.count)
+  const blots: Blot[] = []
+
+  let index = 0
+
+  for (const cloud of clouds)
+    for (const puff of cloud.puffs) {
+      dummy.position.set(...puff.offset)
+      dummy.rotation.set(0, puff.turn, 0)
+      dummy.scale.set(...puff.scale)
+      dummy.updateMatrix()
+
+      mesh.setMatrixAt(index, dummy.matrix)
+      homes.set([ cloud.x, cloud.y, cloud.z ], index * 3)
+      hefts[index] = cloud.heft ?? 0
+      index += 1
+
+      blots.push({
+        x:      cloud.x + puff.offset[0],
+        z:      cloud.z + puff.offset[2],
+        radius: (puff.scale[0] + puff.scale[2]) / 2,
+      })
+    }
+
+  mesh.geometry.setAttribute('aCloud', new THREE.InstancedBufferAttribute(homes, 3))
+  mesh.geometry.setAttribute('aHeft', new THREE.InstancedBufferAttribute(hefts, 1))
+
+  return blots
 }
 
 /**
@@ -115,12 +155,13 @@ export function createClouds (world: World): Feature {
         layOutStanding({ rng: stream, along: wind.direction, drift }, 'astern', ASTERN),
         layOutStanding({ rng: stream, along: wind.direction, drift: wind.driftAt(MORNING.at) }, 'morning', MORNING),
       ]
-      const clouds = [ ...layOutClouds({ rng: rng.fork('clouds:layout'), count: COUNT, along: wind.direction }), ...showers ]
+      // The squall line that brought the snow, going north: its own stream, so the rest are the sky they were.
+      const squall = layOutSquall({ rng: rng.fork('clouds:squall'), along: wind.direction, drift })
+      const clouds = [ ...layOutClouds({ rng: rng.fork('clouds:layout'), count: COUNT, along: wind.direction }), ...showers, ...squall ]
       const puffs  = clouds.reduce((sum, cloud) => sum + cloud.puffs.length, 0)
 
       const seed     = rng.fork('clouds:puff').int(1, 1_000_000)
       const geometry = createPuffGeometry(seed, world.quality.tier === 'mobile' ? COARSE : 1)
-      const homes    = new Float32Array(puffs * 3)
 
       // The lit face is the light's own colour and the far side the sky's,
       // whatever the hour makes of either, so a cloud belongs to the sky it
@@ -134,29 +175,8 @@ export function createClouds (world: World): Feature {
       // nowhere near them. There is always some cloud in sight anyway.
       mesh.frustumCulled = false
 
-      const blots: Blot[] = []
+      const blots = placePuffs(mesh, clouds)
 
-      let index = 0
-
-      for (const cloud of clouds)
-        for (const puff of cloud.puffs) {
-          dummy.position.set(...puff.offset)
-          dummy.rotation.set(0, puff.turn, 0)
-          dummy.scale.set(...puff.scale)
-          dummy.updateMatrix()
-
-          mesh.setMatrixAt(index, dummy.matrix)
-          homes.set([ cloud.x, cloud.y, cloud.z ], index * 3)
-          index += 1
-
-          blots.push({
-            x:      cloud.x + puff.offset[0],
-            z:      cloud.z + puff.offset[2],
-            radius: (puff.scale[0] + puff.scale[2]) / 2,
-          })
-        }
-
-      geometry.setAttribute('aCloud', new THREE.InstancedBufferAttribute(homes, 3))
       mesh.instanceMatrix.needsUpdate = true
 
       shadow = createCloudShadowTexture(blots, SHADOW_SIDE[world.quality.tier])
@@ -164,7 +184,8 @@ export function createClouds (world: World): Feature {
       world.clouds.cover(shadow)
       world.weather.fall(showers)
 
-      rain               = new THREE.Mesh(createRainGeometry(showers, rng.fork('clouds:rain')), createRainMaterial(wind.nodes, world.day.nodes, wind.direction))
+      // The squall's snow after the showers' rain, from the same stream: every streak of theirs falls where it did.
+      rain               = new THREE.Mesh(createRainGeometry([ ...showers, ...squall ], rng.fork('clouds:rain')), createRainMaterial(wind.nodes, world.day.nodes, wind.direction))
       rain.name          = 'rain'
       rain.frustumCulled = false
 

@@ -45,6 +45,9 @@ export const MORNING = { x: -22, z: 43, at: 258.25 } as const
 /** World height of a shower's flat underside: lower and heavier than the fair-weather clouds over it. */
 export const SHOWER_BASE = 78
 
+/** How heavy a shower is (`aHeft` in `material.ts`): a rain cloud's base is darker than a fair-weather one's. */
+export const SHOWER_HEFT = 0.5
+
 /** How long a shower is along the wind, from and to, and its girth as a part of that. */
 const LENGTH = [ 66, 84 ] as const
 const GIRTH  = 0.3
@@ -133,7 +136,7 @@ function heap (rng: SeededRng, along: readonly [number, number], length: number)
 function grow (shape: SeededRng, along: readonly [number, number], x: number, z: number): Shower {
   const length = shape.range(LENGTH[0], LENGTH[1])
 
-  return { x, y: SHOWER_BASE + shape.range(-4, 6), z, puffs: heap(shape, along, length), row: along, reach: [ length * 0.46, length * GIRTH * 0.62 ]}
+  return { x, y: SHOWER_BASE + shape.range(-4, 6), z, puffs: heap(shape, along, length), row: along, reach: [ length * 0.46, length * GIRTH * 0.62 ], heft: SHOWER_HEFT }
 }
 
 /**

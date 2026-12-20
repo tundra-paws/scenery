@@ -29,6 +29,9 @@ export interface Cloud {
   y:     number
   z:     number
   puffs: Puff[]
+
+  /** How heavy it is, 0 a fair-weather heap to 1 a squall's tower: how dark it is let be (`aHeft` in `material.ts`). None is 0. */
+  heft?: number
 }
 
 interface LayoutOptions {
