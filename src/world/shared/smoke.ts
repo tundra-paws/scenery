@@ -5,6 +5,7 @@ import { vec3 } from 'three/tsl'
 import { createNoise3D, hash2, smoothstep } from 'threejs-scenes/primitives'
 
 import { createLitMaterial } from './lit.ts'
+import type { LitMaterial } from './lit.ts'
 import { heldColour } from './nodes.ts'
 import { PALETTE } from './palette.ts'
 import type { Wind } from './wind.ts'
@@ -145,7 +146,7 @@ export function createPuffGeometry (seed: number, tier: QualityTier): THREE.Buff
  * so smoke at night is not lit from within by the day's sky, and peat smoke
  * at sunset is still blue.
  */
-export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color, colour: THREE.Color = REEK): THREE.Material {
+export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color, colour: THREE.Color = REEK): LitMaterial {
   const material = createLitMaterial(air, { name: 'smoke', color: colour })
 
   material.emissiveNode = heldColour({ value: haze }).mul(vec3(...COOLS))

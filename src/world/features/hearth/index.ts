@@ -11,14 +11,16 @@ import type { Feature, World } from '../../world.ts'
 import { createRoom } from './house.ts'
 import { createKilnFire } from './kiln.ts'
 import { createKelpFires } from '../kelp/fire.ts'
+import { createRingFire } from '../lanterns/fire.ts'
 import { createMillRoom } from './mill.ts'
 import { createTowerStair } from './tower.ts'
 
 /**
  * The fires, and what they light: the room inside the house, with its
  * hearth and what somebody lives among, the fire in the kiln's mouth, the
- * room inside the mill, its stones turning under a lamp, and the stair
- * that winds up inside the light's tower.
+ * room inside the mill, its stones turning under a lamp, the stair
+ * that winds up inside the light's tower, the kelp's slow fires, and the
+ * one fire with no roof over it: the fire in the ring of stones.
  *
  * The house was a shell and its door a dark sheet. Now the door stands
  * open, the window is a hole in the wall, and through both is a room: the
@@ -63,13 +65,15 @@ export function createHearthFeature (world: World): Feature {
 
       const stair   = createTowerStair(placeTower(world.pier), quality.tier === 'mobile')
       const kelp    = createKelpFires(world.kelp)
-      const insides = mergeGeometries([ room, kiln, grist, stair, kelp ])
+      const ring    = createRingFire(world.lanterns.fire)
+      const insides = mergeGeometries([ room, kiln, grist, stair, kelp, ring ])
 
       room.dispose()
       kiln.dispose()
       grist.dispose()
       stair.dispose()
       kelp.dispose()
+      ring.dispose()
       insides.computeBoundingBox()
       insides.computeBoundingSphere()
 

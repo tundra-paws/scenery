@@ -150,6 +150,30 @@ function clearPost ({ x, z, radius }: Post, at: Stood): void {
   at.z = far > 1e-6 ? z + (at.z - z) * reach / far : z
 }
 
+/**
+ * How far a place is from the face of the nearest thing built, whatever its
+ * height: negative inside one. A doorway in a round wall is not left out:
+ * this is for what is to be set down clear of it all.
+ */
+export function clearOf ({ walls, rings, posts }: Pick<Built, 'walls' | 'rings' | 'posts'>, x: number, z: number): number {
+  let nearest = Infinity
+
+  for (const { ax, az, bx, bz, half } of walls) {
+    const long  = Math.hypot(bx - ax, bz - az) || 1
+    const along = Math.min(Math.max(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / long, 0), long)
+
+    nearest = Math.min(nearest, Math.hypot(x - ax - (bx - ax) / long * along, z - az - (bz - az) / long * along) - half)
+  }
+
+  for (const ring of rings)
+    nearest = Math.min(nearest, Math.abs(Math.hypot(x - ring.x, z - ring.z) - ring.radius) - ring.half)
+
+  for (const post of posts)
+    nearest = Math.min(nearest, Math.hypot(x - post.x, z - post.z) - post.radius)
+
+  return nearest
+}
+
 export function createSolids ({ walls, rings, posts, floors }: Built): Solids {
   return {
     walls,

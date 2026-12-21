@@ -1,10 +1,12 @@
 // src/world/features/terrain/wear.ts
 import * as THREE from 'three'
-import { fwidth, max, mix, positionWorld, smoothstep, texture, uniform } from 'three/tsl'
+import { diffuseColor, fwidth, max, mix, positionWorld, smoothstep, texture, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import type { QualityTier } from 'threejs-scenes'
 
+import type { Lanterns } from '../../shared/lanterns.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
+import { heldFloat } from '../../shared/nodes.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { distanceToSpan } from '../../shared/path.ts'
 import type { Path, Waypoint } from '../../shared/path.ts'
@@ -45,17 +47,34 @@ const GRAVEL = 0.2
 /** Height over the water between which grass takes over from sand: only grass has a verge to yellow. */
 const TURF = [ 0.7, 2.4 ] as const
 
+/**
+ * A lantern's light on the ground: how far from it the picture's third
+ * channel still knows it, in world units, and how much quicker than that
+ * distance it falls away: a pool about the lantern's foot, not a disc.
+ */
+const POOL      = 6.2
+const POOL_FALL = 1.7
+
+/** How far round a lantern the picture's fourth channel says which lantern it is: past the pool's edge, so the edge is never read as another's. */
+const NAMED = POOL + 1.2
+
+/** The light on the ground: the lamp's amber gone a little toward the pennant's red, as a small flame's is, so it is still amber after the snow's white and the tone curve. */
+const POOL_LIGHT = new THREE.Color(PALETTE.lamp).lerp(new THREE.Color(PALETTE.pennant), 0.3)
+
+/** Channels a texel: the path, the trods, a lantern's light, and which lantern. */
+const CHANNELS = 4
+
 /** The path as something the terrain's shader can look up. */
 export interface PathWear {
 
-  /** Two channels: red 255 on the middle of the path, 0 from `REACH` half-widths away; green the same for the trods. */
+  /** Four channels: red 255 on the middle of the path, 0 from `REACH` half-widths away; green the same for the trods; blue the light of the nearest lantern, and alpha which one it is, counted from one. */
   texture: THREE.DataTexture
 
   /** World position to texture coordinate: `uv = (xz - frame.xy) * frame.zw`. */
   frame: THREE.Vector4
 }
 
-/** The picture being painted: its texels (two channels each), how many, how big, and where its corner is in the world. */
+/** The picture being painted: its texels (`CHANNELS` each), how many, how big, and where its corner is in the world. */
 interface Canvas {
   data:    Uint8Array<ArrayBuffer>
   columns: number
@@ -86,9 +105,32 @@ function stamp ({ data, columns, rows, texel, minX, minZ }: Canvas, from: Waypoi
     for (let column = left; column <= right; column += 1) {
       const away  = distanceToSpan(minX + (column + 0.5) * texel, minZ + (row + 0.5) * texel, from, to) / half
       const value = Math.round(255 * (1 - away / extent))
-      const at    = (row * columns + column) * 2 + channel
+      const at    = (row * columns + column) * CHANNELS + channel
 
       data[at] = Math.max(data[at]!, value)
+    }
+}
+
+/**
+ * Stamp one lantern into the texels round it: how much of its light falls
+ * on each, and which lantern it is, so the land can tell whether it is lit.
+ * Where two pools meet a texel is the nearer one's.
+ */
+function shine ({ data, columns, rows, texel, minX, minZ }: Canvas, { x, z, order }: Lanterns['lights'][number]): void {
+  const reach = Math.ceil(NAMED / texel) + 1
+  const mx    = Math.floor((x - minX) / texel)
+  const mz    = Math.floor((z - minZ) / texel)
+
+  for (let row = Math.max(0, mz - reach); row <= Math.min(rows - 1, mz + reach); row += 1)
+    for (let column = Math.max(0, mx - reach); column <= Math.min(columns - 1, mx + reach); column += 1) {
+      const away  = Math.hypot(minX + (column + 0.5) * texel - x, minZ + (row + 0.5) * texel - z)
+      const value = Math.round(255 * Math.max(0, 1 - away / POOL) ** POOL_FALL)
+      const at    = (row * columns + column) * CHANNELS
+
+      if (away <= NAMED && value >= data[at + 2]!) {
+        data[at + 2] = value
+        data[at + 3] = order + 1
+      }
     }
 }
 
@@ -99,9 +141,10 @@ function stamp ({ data, columns, rows, texel, minX, minZ }: Canvas, from: Waypoi
  * The picture covers the bounds of all of them and a margin; everything
  * outside reads as its edge, which is zero. The sheep's trods go in its
  * second channel, as far as it reaches: it is not made bigger for them, so
- * the path keeps its texels, and a trod off its edge is not worn.
+ * the path keeps its texels, and a trod off its edge is not worn. The
+ * lanterns beside the path go in its third and fourth (`shine`).
  */
-export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (readonly Waypoint[])[] = [], trods: readonly (readonly Waypoint[])[] = []): PathWear {
+export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (readonly Waypoint[])[] = [], trods: readonly (readonly Waypoint[])[] = [], lights: Lanterns['lights'] = []): PathWear {
   const { points } = path
   const all        = [ ...points, ...spurs.flat() ]
   const pad        = REACH * HALF_WIDTH * (1 + WANDER) + 2
@@ -112,7 +155,7 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
   const texel      = Math.max(spanX, spanZ) / SIDE[tier]
   const columns    = Math.ceil(spanX / texel)
   const rows       = Math.ceil(spanZ / texel)
-  const canvas     = { data: new Uint8Array(columns * rows * 2), columns, rows, texel, minX, minZ }
+  const canvas     = { data: new Uint8Array(columns * rows * CHANNELS), columns, rows, texel, minX, minZ }
 
   for (let index = 1; index < points.length; index += 1)
     stamp(canvas, points[index - 1]!, points[index]!, halfWidthAt(index * path.spacing))
@@ -125,7 +168,10 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
     for (let index = 1; index < trod.length; index += 1)
       stamp(canvas, trod[index - 1]!, trod[index]!, TROD_HALF, [ 1, TROD_REACH ])
 
-  const texture = new THREE.DataTexture(canvas.data, columns, rows, THREE.RGFormat, THREE.UnsignedByteType)
+  for (const light of lights)
+    shine(canvas, light)
+
+  const texture = new THREE.DataTexture(canvas.data, columns, rows, THREE.RGBAFormat, THREE.UnsignedByteType)
 
   texture.name        = 'path-wear'
   texture.magFilter   = THREE.LinearFilter
@@ -145,7 +191,7 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
  * found between texels the way a distance-field font's is and stays clean
  * however coarse the terrain's own grid is on this tier.
  */
-export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'float'>): Node<'float'> {
+export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'float'>, lanterns?: Lanterns): Node<'float'> {
   const frame = uniform(wear.frame)
   const worn  = texture(wear.texture, positionWorld.xz.sub(frame.xy).mul(frame.zw))
   const bare  = uniform(new THREE.Color(PALETTE.path)).mul(grit.mul(GRAVEL).add(1))
@@ -169,10 +215,24 @@ export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'flo
       .mul(TROD_BARE))
   })
 
+  // The lanterns' light, on whatever the land is there: snow takes all of
+  // it, bare earth little. A pool comes up as its lantern is lit, the
+  // lantern being the one whose number the count has reached.
+  if (lanterns) {
+    const warm  = uniform(POOL_LIGHT) as unknown as Node<'vec3'>
+    const which = worn.a.mul(255)
+    const lit   = smoothstep(which.sub(0.5), which, heldFloat(lanterns.lit)).mul(smoothstep(0.5, 1, which))
+
+    material.emissiveNode = warm.mul(diffuseColor.rgb.add(0.2))
+      .mul(worn.b)
+      .mul(lit)
+      .mul(heldFloat(lanterns.glow))
+  }
+
   return onPath
 }
 
-// perf: cheap — one two-channel texture of at most 160, 256 or 384 texels a
-// side (52 KB to 295 KB), painted once from the path's hundred-odd spans and
-// the trods' few hundred, and two lookups a fragment of the terrain. Nothing
-// per frame.
+// perf: cheap — one four-channel texture of at most 160, 256 or 384 texels a
+// side (0.1 MB to 0.6 MB), painted once from the path's hundred-odd spans, the
+// trods' few hundred and a disc a lantern, and one lookup a fragment of the
+// terrain. Nothing per frame.

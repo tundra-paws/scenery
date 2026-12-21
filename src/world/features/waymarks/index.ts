@@ -5,6 +5,8 @@ import type { SeededRng } from 'threejs-scenes'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { Ground } from '../../shared/ground.ts'
+import { HEARTH, LANTERN } from '../../shared/lanterns.ts'
+import type { Lanterns } from '../../shared/lanterns.ts'
 import { commitInstances, disposeInstances } from '../../shared/instances.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Path, Waypoint } from '../../shared/path.ts'
@@ -42,6 +44,14 @@ const SLIP_STEP = 1.5
 /** Stones in the two rows, and the two stood on end at their head. */
 const SLIP_STONES = (Math.floor((SLIP_UP + SLIP_OUT) / SLIP_STEP) + 1) * 2 + 2
 
+/** Stones in the kerb round the fire in the ring, and how big one is. */
+const KERB       = 7
+const KERB_STONE = 0.42
+
+/** Ice: the cold white gone a little toward the sky it froze under, and how much one block differs from the next. */
+const ICE        = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.zenith), 0.22)
+const ICE_VARIES = 0.03
+
 /** Module-scope scratch, so placing an instance allocates nothing. */
 const dummy = new THREE.Object3D()
 const tint  = new THREE.Color()
@@ -54,12 +64,41 @@ interface Mason {
   lay:    SeededRng
 }
 
-/** Put the stone that `dummy` describes into the mesh. */
-function set (mason: Mason, lightness: number): void {
+/** Put the stone that `dummy` describes into the mesh: the cairn's grey, unless it is something else. */
+function set (mason: Mason, lightness: number, colour: THREE.ColorRepresentation = PALETTE.cairn): void {
   dummy.updateMatrix()
   mason.mesh.setMatrixAt(mason.laid, dummy.matrix)
-  mason.mesh.setColorAt(mason.laid, tint.set(PALETTE.cairn).offsetHSL(0, 0, lightness))
+  mason.mesh.setColorAt(mason.laid, tint.set(colour).offsetHSL(0, 0, lightness))
   mason.laid += 1
+}
+
+/**
+ * The lanterns' ice (`shared/lanterns.ts`): a block beside the path for
+ * each, the stone's own shape stood up straight, since ice turned out of a
+ * bucket is a lump too. Its light is `features/lanterns`. And the kerb of
+ * small stones round the fire in the ring.
+ */
+function setLanterns (mason: Mason, { lights, fire }: Lanterns): void {
+  const { ground, lay } = mason
+
+  for (const { x, z, foot } of lights) {
+    dummy.position.set(x, foot + LANTERN.tall * 0.42, z)
+    dummy.rotation.set(0, lay.range(0, Math.PI * 2), 0)
+    dummy.scale.set(LANTERN.wide * 0.44, LANTERN.tall * 0.56 / SQUAT, LANTERN.wide * 0.44)
+    set(mason, lay.range(-ICE_VARIES, ICE_VARIES), ICE)
+  }
+
+  for (let stone = 0; stone < KERB; stone += 1) {
+    const angle = (stone + lay.range(-0.2, 0.2)) / KERB * Math.PI * 2
+    const size  = KERB_STONE * lay.range(0.8, 1.2)
+    const sx    = fire.x + Math.cos(angle) * HEARTH
+    const sz    = fire.z + Math.sin(angle) * HEARTH
+
+    dummy.position.set(sx, ground.heightAt(sx, sz) + size * 0.2, sz)
+    dummy.rotation.set(lay.range(-0.2, 0.2), lay.range(0, Math.PI * 2), lay.range(-0.2, 0.2))
+    dummy.scale.set(size, size * lay.range(0.75, 1), size * lay.range(0.85, 1.15))
+    set(mason, lay.range(-0.1, -0.02))
+  }
 }
 
 /** A waymark: the summit cairn in small, four flat stones and one stood on end, chest high. */
@@ -143,10 +182,13 @@ function layLanding (mason: Mason, path: Path, wash: Wash): void {
 
 /**
  * What marks the way: a landing on the shore where the path begins, and small
- * cairns beside the path so it can be followed up to the big one.
+ * cairns beside the path so it can be followed up to the big one. And what
+ * marks it on the longest night: a lantern of ice every few strides, and the
+ * kerb of the fire they lead to.
  *
  * Placed stone, all of it: the boulders' own shape in the cairn's paler grey,
  * one instanced mesh, the same stones on every tier because each is a sign.
+ * The ice is the same shape and the same mesh, in the snow's white.
  */
 export function createWaymarks (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
@@ -168,7 +210,7 @@ export function createWaymarks (world: World): Feature {
 
       material.finish(stone(inWorld(world.quality.tier)))
 
-      mesh = new THREE.InstancedMesh(geometry, material, marks.length * (COURSES + 1) + SLIP_STONES)
+      mesh = new THREE.InstancedMesh(geometry, material, marks.length * (COURSES + 1) + SLIP_STONES + world.lanterns.lights.length + KERB)
       mesh.name          = 'waymarks'
       mesh.castShadow    = true
       mesh.receiveShadow = true
@@ -179,6 +221,10 @@ export function createWaymarks (world: World): Feature {
         stack(mason, standBeside(path, ground, distance))
 
       layLanding(mason, path, world.wash)
+
+      // On a stream of their own, so the stones laid before them lie as they did.
+      setLanterns({ ...mason, lay: rng.fork('waymarks:lanterns') }, world.lanterns)
+      mason.laid += world.lanterns.lights.length + KERB
 
       mesh.count = mason.laid
 
@@ -199,5 +245,5 @@ export function createWaymarks (world: World): Feature {
 }
 
 // perf: cheap — one draw call (two with its shadow pass). Five waymarks of
-// five stones and a landing of twenty: 3.6k triangles, 0.9k on a phone. Built
-// once; nothing per frame.
+// five stones, a landing of twenty, seventeen blocks of ice and a kerb of
+// seven: 5.5k triangles, 1.4k on a phone. Built once; nothing per frame.

@@ -24,6 +24,8 @@ import { createInfield } from './shared/infield.ts'
 import type { Infield } from './shared/infield.ts'
 import { createKelp } from './shared/kelp.ts'
 import type { Kelp } from './shared/kelp.ts'
+import { createLanterns } from './shared/lanterns.ts'
+import type { Lanterns } from './shared/lanterns.ts'
 import { createMill } from './shared/mill.ts'
 import type { Mill } from './shared/mill.ts'
 import { createMoor } from './shared/moor.ts'
@@ -32,7 +34,7 @@ import { createNoost } from './shared/noost.ts'
 import type { Noost } from './shared/noost.ts'
 import { createWreck } from './shared/wreck.ts'
 import type { Wreck } from './shared/wreck.ts'
-import { createPath, findSummit } from './shared/path.ts'
+import { createPath, distanceToSpan, findSummit } from './shared/path.ts'
 import type { Path, Waypoint } from './shared/path.ts'
 import { createPeats } from './shared/peats.ts'
 import type { Peats } from './shared/peats.ts'
@@ -56,6 +58,7 @@ import { createRing } from './shared/ring.ts'
 import type { StoneRing } from './shared/ring.ts'
 import { createStack } from './shared/stack.ts'
 import type { Stack } from './shared/stack.ts'
+import { clearOf } from './shared/solid.ts'
 import type { Solids } from './shared/solid.ts'
 import { createTide } from './shared/tide.ts'
 import type { Tide } from './shared/tide.ts'
@@ -74,6 +77,7 @@ import type { Yair } from './shared/yair.ts'
 import { createYard } from './shared/yard.ts'
 import type { Yard } from './shared/yard.ts'
 import { raiseSolids } from './solids.ts'
+import { VIEWS } from './views.ts'
 
 
 /**
@@ -84,6 +88,9 @@ import { raiseSolids } from './solids.ts'
  * a capture of frame 600 has to be the same picture today and next year.
  */
 export const STEP = 1 / 60
+
+/** How far along the line a postcard looks no lantern is set down, and how far either side of it: none stands in the middle of a picture's foot. */
+const SIGHT = { long: 7, clear: 1.2 } as const
 
 /** The seed the published world is built from. `?seed=` overrides it for experiments. */
 export const WORLD_SEED = 20_261_123
@@ -128,6 +135,7 @@ export type Feature = AppModule<WorldState>
  * And for what is burnt beyond them: the kelp, in its kilns at the beach's top.
  * And for what the boats bring home: the catch, on its flakes over the landing.
  * And for what was set up before any of it: the ring of stones on the shoulder.
+ * And for what is lit on the longest night: the lanterns up the path, the fire in the ring.
  * And for what all of that is to somebody walking: solid, but for its doors.
  */
 export interface World {
@@ -213,6 +221,9 @@ export interface World {
   /** The ring of stones on the shoulder, older than anything else anybody left. */
   ring: StoneRing
 
+  /** The lanterns of ice up the path and the fire in the ring, and how many are alight. */
+  lanterns: Lanterns
+
   /** The scarfs that dry their wings on the skerry, and the eiders rafted on the bay. */
   seabirds: Seabirds
 
@@ -256,6 +267,31 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const weather = createWeather(wind)
   const ring    = createRing(ground, seed, path)
   const day     = createDaylight(createSkyline(beyond))
+  const peats   = createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z)))
+  const kelp    = createKelp(ground, noost)
+  const drying  = createCatch(ground, path, burn, noost, pier)
+  const washing = createWashing(ground)
+  const solids  = raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood, noost, ring })
+
+  // Every way that leaves the path, and everything set down beside it: a lantern keeps off them all,
+  // and out from under every postcard: off the line each looks along, for its first strides.
+  const sights = VIEWS.map(({ at, look }) => {
+    const far = Math.hypot(look[0] - at[0], look[1] - at[1]) || 1
+
+    return [{ x: at[0], z: at[1] }, { x: at[0] + (look[0] - at[0]) / far * SIGHT.long, z: at[1] + (look[1] - at[1]) / far * SIGHT.long }] as const
+  })
+  const ways = [ shelter.spur, infield.track, mill.spur, ...yard.ways, pier.way, peats.road, noost.way, kelp.way, drying.way, drying.lane ]
+  const room = (x: number, z: number): number => Math.min(
+    clearOf(solids, x, z),
+    ring.distanceTo(x, z) - 0.6,
+    burn.distanceTo(x, z) - 1.2,
+    yard.distanceTo(x, z),
+    peats.distanceTo(x, z),
+    drying.distanceTo(x, z),
+    washing.distanceTo(x, z),
+    ...sights.map(([ from, to ]) => distanceToSpan(x, z, from, to) - SIGHT.clear),
+    ...ways.map(way => way.slice(1).reduce((nearest, point, index) => Math.min(nearest, distanceToSpan(x, z, way[index]!, point)), Infinity) - 0.4),
+  )
 
   return {
     seed,
@@ -276,15 +312,15 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     burn,
     mill,
     yard,
-    peats:    createPeats(ground, shelter, yard.kiln, (x, z) => Math.min(shelter.distanceTo(x, z), yard.distanceTo(x, z), wood.distanceTo(x, z))),
+    peats,
     pier,
     noost,
-    kelp:     createKelp(ground, noost),
-    catch:    createCatch(ground, path, burn, noost, pier),
+    kelp,
+    catch:    drying,
     yair:     createYair(ground, burn),
     wreck:    createWreck(ground, seed),
     infield,
-    washing:  createWashing(ground),
+    washing,
     wood,
     moor,
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
@@ -294,7 +330,8 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
     gannets:  createGannets(ground.waterLevel, seed, quality.tier),
     string:   createScarfString(ground.waterLevel, quality.tier),
-    solids:   raiseSolids({ ground, summit, shelter, mill, pier, infield, yard, wood, noost, ring }),
+    lanterns: createLanterns(ground, path, room),
+    solids,
     wash:     createWash(),
     clutter:  createClutter(),
   }

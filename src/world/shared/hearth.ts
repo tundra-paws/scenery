@@ -256,8 +256,8 @@ export class Interior {
     })
   }
 
-  /** One tongue of flame: three faces up to a tip that strays. */
-  tongue (at: Triple, wide: number, tall: number, turn: number): void {
+  /** One tongue of flame: three faces up to a tip that strays, the flame's own colour unless it is said. */
+  tongue (at: Triple, wide: number, tall: number, turn: number, tipped = FLAME_COLOUR): void {
     const tip  = [ at[0], at[1] + tall, at[2] ] as const
     const foot = Array.from({ length: 3 }, (_, index): Triple => {
       const angle = turn + index / 3 * Math.PI * 2
@@ -265,7 +265,7 @@ export class Interior {
       return [ at[0] + Math.cos(angle) * wide / 2, at[1], at[2] + Math.sin(angle) * wide / 2 ]
     })
 
-    foot.forEach((point, index) => this.glowing(foot[(index + 1) % 3]!, point, tip, EMBER_COLOUR, [ 0, 0, tall ], FLAME_COLOUR))
+    foot.forEach((point, index) => this.glowing(foot[(index + 1) % 3]!, point, tip, EMBER_COLOUR, [ 0, 0, tall ], tipped))
   }
 
   /** A round of `sides` faces about an upright, `radius` out, from `foot` up to `head`, with a lid on it: a stone, a tub. */

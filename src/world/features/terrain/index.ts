@@ -1,10 +1,12 @@
 // src/world/features/terrain/index.ts
 import * as THREE from 'three'
-import { max, normalWorldGeometry, positionWorld, vec2 } from 'three/tsl'
+import { max, mix, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2 } from 'three/tsl'
 
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { DEEP_WATER } from '../../shared/ground.ts'
+import { HEARTH } from '../../shared/lanterns.ts'
+import { PALETTE } from '../../shared/palette.ts'
 import { BANK, INSIDE } from '../../shared/peats.ts'
 import type { Noost } from '../../shared/noost.ts'
 import type { Peats } from '../../shared/peats.ts'
@@ -35,6 +37,14 @@ const TRODDEN = 0.86
 /** How white a frozen puddle is, and how much of the land's grit shows in that: the air caught in it, the cracks across it. */
 const ICE_WHITE = 0.4
 const ICE_GRAIN = 0.3
+
+/**
+ * Round the fire in the ring: how far from its middle, in kerbs, the snow
+ * and the frost are gone and how far till they lie as they did; and inside
+ * the kerb, how black the ground is burnt, toward the peat's own dark.
+ */
+const THAWED = [ 1.25, 3.1 ] as const
+const BURNT  = 0.75
 
 /** How far past the room's own walls the land is left out: into the thickness of the house's wall, where nothing sees its edge. */
 const CUT = 0.15
@@ -139,21 +149,31 @@ export function createTerrain (world: World): Feature {
       material.finish(land.surface)
       material.positionNode = land.position
 
-      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way, world.kelp.way, world.catch.way, world.catch.lane ], traceTrods(world, world.seed))
+      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way, world.kelp.way, world.catch.way, world.catch.lane ], traceTrods(world, world.seed), world.lanterns.lights)
 
       shore = wetTheShore(material, world.wind, world.tide)
 
-      const onPath = wearPath(material, wear, land.grit)
+      const onPath = wearPath(material, wear, land.grit, world.lanterns)
 
       const ice = poolTheRain(material, world.weather, world.day.nodes, onPath, land.stony, shore.strand, heldByTheYair(world.yair, world.tide), world.frost.nodes.on(normalWorldGeometry))
 
+      // The fire in the ring has the ground round it: black inside its kerb,
+      // and bare of snow and frost a stride or two out, raggedly.
+      const { fire } = world.lanterns
+      const fromFire = positionWorld.xz.sub(vec2(fire.x, fire.z)).length()
+        .div(HEARTH)
+      const kept = smoothstep(THAWED[0], THAWED[1], fromFire.add(land.grit.mul(0.5)))
+      const ash  = uniform(new THREE.Color(PALETTE.peat).multiplyScalar(0.5))
+
+      material.dye(colour => mix(colour, ash, smoothstep(1.15, 0.7, fromFire.add(land.grit.mul(0.25))).mul(BURNT)))
+
       // The snow lies by the land's own word, not by its facets', and the
       // path is trodden through it: somebody has been up since it fell.
-      material.snows(world.snow.nodes, land.snow.mul(onPath.mul(TRODDEN).oneMinus()))
+      material.snows(world.snow.nodes, land.snow.mul(onPath.mul(TRODDEN).oneMinus()).mul(kept))
 
       // The frost lies by the land's grain, and the feet that wore the path
       // have broken it there too.
-      material.rimes(world.frost.nodes, max(land.frost.mul(onPath.mul(TRODDEN).oneMinus()), ice.mul(land.grit.mul(ICE_GRAIN).add(ICE_WHITE))))
+      material.rimes(world.frost.nodes, max(land.frost.mul(onPath.mul(TRODDEN).oneMinus()).mul(kept), ice.mul(land.grit.mul(ICE_GRAIN).add(ICE_WHITE))))
       openTheFloor(material, world.shelter, world.peats, world.noost)
 
       mesh               = new THREE.Mesh(geometry, material)

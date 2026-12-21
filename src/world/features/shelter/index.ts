@@ -1,7 +1,7 @@
 // src/world/features/shelter/index.ts
 import * as THREE from 'three'
 
-import { createLitMaterial, createUnlitMaterial } from '../../shared/lit.ts'
+import { createLitMaterial } from '../../shared/lit.ts'
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { createStoneGeometry } from '../../shared/stone.ts'
@@ -9,7 +9,7 @@ import { inWorld, stone as stonework, turf } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
-import { createLamp, createLightGeometry, lampGlow, lampReach } from './light.ts'
+import { createLamp, lampGlow, lampReach } from './light.ts'
 import { HALF_DEEP, HALF_LONG } from './plan.ts'
 import { layWalls } from './walls.ts'
 
@@ -38,7 +38,6 @@ export function createShelterFeature (world: World): Feature {
   let house: THREE.Group | null         = null
   let walls: THREE.InstancedMesh | null = null
   let body: THREE.Mesh | null           = null
-  let light: THREE.Mesh | null          = null
   let lamp: THREE.PointLight | null     = null
 
   return {
@@ -83,16 +82,14 @@ export function createShelterFeature (world: World): Feature {
       body.castShadow    = true
       body.receiveShadow = true
 
-      light      = new THREE.Mesh(createLightGeometry(), createUnlitMaterial(world, { name: 'shelter-light', vertexColors: true }))
-      light.name = 'shelter-light'
-
+      // The lamp's flame is drawn with every other small flame under the sky (`features/lanterns`); its light is here.
       lamp = createLamp()
 
       house      = new THREE.Group()
       house.name = 'shelter'
       house.position.set(shelter.x, shelter.floor, shelter.z)
       house.rotation.y = shelter.yaw
-      house.add(walls, body, light, lamp)
+      house.add(walls, body, lamp)
 
       scene.add(house)
     },
@@ -109,19 +106,17 @@ export function createShelterFeature (world: World): Feature {
     dispose () {
       disposeInstances(walls)
       free(body)
-      free(light)
       lamp?.dispose()
       house?.removeFromParent()
 
       house = null
       walls = null
       body  = null
-      light = null
       lamp  = null
     },
   }
 }
 
-// perf: cheap — three draw calls and two shadow passes: the stones (4k
-// triangles), the body and the lamp's flame. One point light without a
-// shadow. A step sets two numbers on the lamp.
+// perf: cheap — two draw calls and two shadow passes: the stones (4k
+// triangles) and the body. One point light without a shadow. A step sets
+// two numbers on the lamp.
