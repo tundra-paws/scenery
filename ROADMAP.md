@@ -216,7 +216,7 @@ waders that rise; eiders that dive; a lamp in the böd; glitter on the snow.
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
   the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 94%, mobile 97%; draws 140 of 160 and 98 of 100. Programs 40 of 40:
-  the dust's is drawn in `hero`; merge two before adding one. The land is drawn three times. On a phone no
+- Triangles: desktop 94%, mobile 97%; draws 140 of 160 and 98 of 100. Programs 39 of 40,
+  the flurry's drawn in `hero` now: make room before adding one. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.

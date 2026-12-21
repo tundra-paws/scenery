@@ -39,12 +39,12 @@ the night's pillars over the round that was lit yesterday.
 
 **What it cost** (hero, from the gate). Desktop 139 → 140 draws, 736k → 754k triangles
 (the crystals: two triangles each, 9000 of them). Phone 97 → 98 draws, 288k → 292k
-(1800). Programs 39 → 40 of 40: the flurry's program used to be made only when snow
-first fell; the dust draws it in `hero`. The pillars' program is the night's only.
+(1800). Programs 39 of 40, as before, though the flurry is now drawn in `hero`; the
+pillars' program is the night's only. New bytes 546k of 1.5M.
 
 **Looked at.** `hero` before and after at thumbnail size, both tiers; every postcard at
 second ten; `hero`, `landing`, `climb`, `seaward`, `summit`, `island`, `pier` and
 `gannets` at `--t 75` and `--t 110`: the round's pillars, the beacon's, the moon's.
 
-**Next.** Programs are full in `hero`: merge two before any new material. The night's
+**Next.** One program and two phone draws are left in `hero`: make room first. The night's
 pillars are the strongest case yet for a second thumbnail, of the night (roadmap 1).
