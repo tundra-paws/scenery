@@ -1,11 +1,8 @@
 // src/world/features/smoke/index.ts
 import * as THREE from 'three'
-import { positionWorld, smoothstep, uniform, vec3 } from 'three/tsl'
-import type { Node } from 'three/webgpu'
 
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { PALETTE } from '../../shared/palette.ts'
 import { REEK, createSmoke, createSmokeMaterial } from '../../shared/smoke.ts'
 import type { Plume, Smoke } from '../../shared/smoke.ts'
 import { STEP } from '../../world.ts'
@@ -21,7 +18,7 @@ const BANKED = 0.62
 /** The fire in the ring against the house's: how big, how thick its smoke, how long a puff of it lasts and how fast it goes up. Dry wood, burning open: its smoke stands up off the shoulder and goes away down the wind in a banner the whole bay can see. */
 const BONFIRE = { fire: 2, thick: 2.2, last: 1.3, rise: 1.5 } as const
 
-/** The fire's light in its own smoke: how far up from the fire's top a puff is still lit from under, and how bright the lowest are. */
+/** The fire's light in its own smoke (`Underlit`): how far up from the fire's top a puff is still lit from under, and how bright the lowest are. */
 const UNDERLIT = { reach: 10, gain: 0.9 } as const
 
 /** What every puff is drawn with before its own colour: all of it. */
@@ -55,24 +52,14 @@ export function createSmokeFeature (world: World): Feature {
         { from: new THREE.Vector3(lanterns.fire.x, lanterns.fire.foot + FIRE_TOP, lanterns.fire.z), ...BONFIRE, colour: REEK },
       ]
 
-      // An open fire lights its own smoke from under: the lowest puffs
-      // over the ring are the lamp's amber, and it is gone a little way up.
-      const material = createSmokeMaterial(world, world.day.haze, PLAIN)
-      const top      = vec3(lanterns.fire.x, lanterns.fire.foot + FIRE_TOP - 1, lanterns.fire.z)
-      const amber    = uniform(new THREE.Color(PALETTE.lamp)) as unknown as Node<'vec3'>
-
-      if (material.emissiveNode)
-        material.emissiveNode = (material.emissiveNode as Node<'vec3'>).add(amber.mul(smoothstep(UNDERLIT.reach, 0, positionWorld.sub(top).length()).pow(2)
-          .mul(UNDERLIT.gain)))
-
       smoke = createSmoke({
-        tier:  quality.tier,
-        seed:  rng.fork('smoke:puff').int(1, 1_000_000),
-        wind:  world.wind,
-        from:  plumes,
-        material,
-        name:  'smoke',
-        floor: (x, z) => ground.heightAt(x, z),
+        tier:     quality.tier,
+        seed:     rng.fork('smoke:puff').int(1, 1_000_000),
+        wind:     world.wind,
+        from:     plumes,
+        material: createSmokeMaterial(world, world.day.haze, PLAIN, { from: new THREE.Vector3(lanterns.fire.x, lanterns.fire.foot + FIRE_TOP - 1, lanterns.fire.z), ...UNDERLIT }),
+        name:     'smoke',
+        floor:    (x, z) => ground.heightAt(x, z),
       })
 
       smoke.drift(0)

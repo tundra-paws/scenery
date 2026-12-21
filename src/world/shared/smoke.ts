@@ -1,7 +1,8 @@
 // src/world/shared/smoke.ts
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
-import { vec3 } from 'three/tsl'
+import { positionWorld, smoothstep as fading, uniform, vec3 } from 'three/tsl'
+import type { Node } from 'three/webgpu'
 import { createNoise3D, hash2, smoothstep } from 'threejs-scenes/primitives'
 
 import { createLitMaterial } from './lit.ts'
@@ -76,6 +77,17 @@ export interface Plume {
   colour?: THREE.Color
 }
 
+/**
+ * An open fire under a smoke, which lights it from below: where the fire's
+ * top is, how far up from there a puff is still lit, and how bright the
+ * lowest are, in the lamp's amber.
+ */
+export interface Underlit {
+  from:  THREE.Vector3
+  reach: number
+  gain:  number
+}
+
 /** The smoke: its mesh, and the one thing done to it every step. */
 export interface Smoke {
   mesh: THREE.InstancedMesh
@@ -146,12 +158,20 @@ export function createPuffGeometry (seed: number, tier: QualityTier): THREE.Buff
  * the same colour object whoever turns the day keeps, not a copy), cooled,
  * so smoke at night is not lit from within by the day's sky, and peat smoke
  * at sunset is still blue.
+ *
+ * And the light of the fire under it, if it has one open to the sky
+ * (`underlit`): the puffs nearest the flames are amber. Every smoke carries
+ * the term, with nothing in it where there is no such fire, so the smoke
+ * and the spray are still one program.
  */
-export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color, colour: THREE.Color = REEK): LitMaterial {
+export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0], haze: THREE.Color, colour: THREE.Color = REEK, underlit?: Underlit): LitMaterial {
   const material = createLitMaterial(air, { name: 'smoke', color: colour })
+  const fire     = uniform(new THREE.Vector4(underlit?.from.x ?? 0, underlit?.from.y ?? 0, underlit?.from.z ?? 0, underlit?.reach ?? 1))
+  const amber    = uniform(new THREE.Color(PALETTE.lamp).multiplyScalar(underlit?.gain ?? 0)) as unknown as Node<'vec3'>
 
   material.emissiveNode = heldColour({ value: haze }).mul(vec3(...COOLS))
     .mul(THIN)
+    .add(amber.mul(fading(fire.w, 0, positionWorld.sub(fire.xyz).length()).pow(2)))
 
   // Smoke is not rained on, nor rimed: it is in the air, and warm.
   material.wets(null)

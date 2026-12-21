@@ -110,7 +110,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The squall.* The line of snow showers that brought the snow, going north as the
   visit opens: towers dark from the foot up, lit at the head, a pale veil under.
 - *The first snow.* The same shower is white on the high ground (`world.snow`): above
-  a ragged line, the mill's roof in it, the heather capped, the path trodden through.
+  a ragged line, the heather capped, the path trodden through.
   It thaws from the foot up till the next; flakes fall while one crosses.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
@@ -118,7 +118,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   bushes on a mauve ground.
 - *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
   sky, the one light, the haze and the sea's colours. Sun and
-  moon are one light; the lamps are the only lights that are somebody's, lit at dusk.
+  moon are one light; the lamps are somebody's, lit at dusk.
 - *The tide.* The sea's clock (`world.tide`): it falls a fathom and comes back twice
   a day, and is out as the visit opens. It bares the strand: runnels that hold
   the sky, the burn fanned out over it, weed on every stone below the mark.
@@ -146,14 +146,14 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   somebody is about, and is never seen.
 - *Inside.* A room is lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
+- *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
+  home by the peat road, amber on the snow; a fire in the ring.
 - *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
   surface a noise of grain and relief, no colour.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
 as it was. Not photoreal: its textures stop at grain.
-
-**The chapters ahead.** The journal holds the ones done; the last was the sea smoke.
 
 ## Where it starts
 
