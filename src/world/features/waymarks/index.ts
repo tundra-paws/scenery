@@ -203,9 +203,9 @@ export function createWaymarks (world: World): Feature {
       for (let distance = FIRST; distance < path.length - LAST; distance += GAP)
         marks.push(distance)
 
-      // A phone cuts them with a quarter of the facets, as it does every wall:
-      // the stone's grain carries them, and they are drawn three times.
-      const geometry = createStoneGeometry(rng.fork('waymarks:shape').int(1, 1_000_000), world.quality.tier === 'mobile' ? 0 : 1)
+      // Twenty facets a stone on every tier, as every wall has: the stone's
+      // grain carries them, the ice's too, and they are drawn three times.
+      const geometry = createStoneGeometry(rng.fork('waymarks:shape').int(1, 1_000_000), 0)
       const material = createLitMaterial(world, { name: 'waymark' })
 
       material.finish(stone(inWorld(world.quality.tier)))
@@ -246,4 +246,4 @@ export function createWaymarks (world: World): Feature {
 
 // perf: cheap — one draw call (two with its shadow pass). Five waymarks of
 // five stones, a landing of twenty, twenty-five blocks of ice and a kerb of
-// seven: 6.3k triangles, 1.6k on a phone. Built once; nothing per frame.
+// seven: 1.6k triangles on every tier. Built once; nothing per frame.

@@ -97,6 +97,6 @@ export function createSmokeFeature (world: World): Feature {
 
 // perf: cheap — one draw call for every smoke on the island, no shadow
 // pass, one more in the sea's mirror on desktop: the house's 26 puffs, the
-// kiln's 26, the kelp's 146 and the ring's 31, at 36 triangles (16, 16, 90
-// and 19 on a phone): 8k triangles, 5k on a phone. A step moves every puff and asks the
+// kiln's 26, the kelp's 146 and the ring's 57, at 36 triangles (16, 16, 90
+// and 35 on a phone, at 20): 9k triangles, 3k on a phone. A step moves every puff and asks the
 // ground under the kelp's.
