@@ -2,12 +2,14 @@
 import * as THREE from 'three'
 import { acos, atan, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cross, dot, exp, max, normalize, positionGeometry, pow, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl'
 import { NodeMaterial } from 'three/webgpu'
+import type { Node } from 'three/webgpu'
 
 import { heldColour, heldFloat, heldVec3, vec3Attribute } from '../../shared/nodes.ts'
 import type { Held } from '../../shared/nodes.ts'
 import { printed } from '../../shared/output.ts'
 import { CAP } from '../../shared/shafts.ts'
 import type { Ceiling } from '../../shared/shafts.ts'
+import { pillarLight } from '../../shared/halo.ts'
 import type { TideNodes } from '../../shared/tide.ts'
 
 
@@ -43,6 +45,9 @@ const SOFT = 5
 /** How much of what a cloud's shadow takes from what is behind it the land's shadow takes: the hill is dark enough already. */
 const LAND_DIM = 0.5
 
+/** How much more the lit air gives back down the pillar the diamond dust makes of the light (`pillarLight`): it is the same ice, nearer. */
+const PILLAR = 4
+
 /** What the shells read that the feature writes. */
 export interface ShaftUniforms {
 
@@ -67,6 +72,9 @@ interface ShaftOptions {
 
   /** What stands in the light's way round it (`Rays`), as the picture the feature keeps. */
   rays: THREE.Texture
+
+  /** How much ice is in the air (`frost`). */
+  dust: Node<'float'>
 }
 
 /**
@@ -82,7 +90,7 @@ interface ShaftOptions {
  * every shell it points at the sun, and the shells together draw it as a
  * shaft that passes behind what is near and in front of what is far.
  */
-export function createShaftMaterial ({ uniforms, tide, ceiling, shade, rays }: ShaftOptions): NodeMaterial {
+export function createShaftMaterial ({ uniforms, tide, ceiling, shade, rays, dust }: ShaftOptions): NodeMaterial {
   const material = new NodeMaterial()
   const centre   = heldVec3(uniforms.uShaftCentre)
   const shell    = vec3Attribute('aShell')
@@ -122,10 +130,17 @@ export function createShaftMaterial ({ uniforms, tide, ceiling, shade, rays }: S
     .mul(smoothstep(0, varying(shell.x.mul(SKIM).add(0.4)), high))
   const stuff  = back.mul(air).mul(varying(shell.y))
 
+  // The diamond dust's pillar is light given back, never a shadow's: it is
+  // only in what is added.
+  const pillar = pillarLight(sight, centre, dust).mul(PILLAR)
+    .mul(air)
+    .mul(varying(shell.y))
+
   // Laid over what is behind it: that, less what the shadow takes, and the light.
   material.name         = 'shafts'
   material.fragmentNode = vec4(
-    printed(heldColour(uniforms.uShaftGlow)).mul(stuff.mul(open).mul(clouded.oneMinus())
+    printed(heldColour(uniforms.uShaftGlow)).mul(stuff.add(pillar).mul(open)
+      .mul(clouded.oneMinus())
       .mul(heldFloat(uniforms.uShaftLight))),
     stuff.mul(max(clouded, open.oneMinus().mul(LAND_DIM))).mul(heldFloat(uniforms.uShaftDim))
       .min(1),

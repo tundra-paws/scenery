@@ -19,6 +19,7 @@ import { createLanternsFeature } from './features/lanterns/index.ts'
 import { createMillFeature } from './features/mill/index.ts'
 import { createPeatsFeature } from './features/peats/index.ts'
 import { createPierFeature } from './features/pier/index.ts'
+import { createPillarsFeature } from './features/pillars/index.ts'
 import { createRingFeature } from './features/ring/index.ts'
 import { createRocks } from './features/rocks/index.ts'
 import { createSeaSmoke } from './features/sea-smoke/index.ts'
@@ -73,6 +74,7 @@ export function createFeatures (world: World): Feature[] {
     createRingFeature(world),
     createWaymarks(world),
     createLanternsFeature(world),
+    createPillarsFeature(world),
     createBurnFeature(world),
     createMillFeature(world),
     createShelterFeature(world),

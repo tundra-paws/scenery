@@ -91,7 +91,7 @@ export function createEnvironment (world: World): Feature {
 
       fill = createHemisphereFill()
 
-      sky = new THREE.Mesh(new THREE.SphereGeometry(SKY_RADIUS, 24, 12), createSkyMaterial(world.day.nodes, world.wind.nodes))
+      sky = new THREE.Mesh(new THREE.SphereGeometry(SKY_RADIUS, 24, 12), createSkyMaterial(world.day.nodes, world.wind.nodes, world.frost.nodes.dust))
       sky.name          = 'sky'
       sky.frustumCulled = false
       sky.renderOrder   = -1

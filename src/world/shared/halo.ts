@@ -1,5 +1,5 @@
 // src/world/shared/halo.ts
-import { acos, clamp, dot, exp, max, mix, pow, smoothstep, sqrt, vec3 } from 'three/tsl'
+import { acos, asin, clamp, dot, exp, max, mix, normalize, pow, smoothstep, sqrt, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
 /**
@@ -34,6 +34,21 @@ const DOG_GLOW = 0.55
  */
 const ARMS     = 34
 const ARC_GLOW = 0.5
+
+/**
+ * The pillar the ice in the air near the ground makes of a low body: plates
+ * of it lying flat as they drift down, each tipped a little, give the light
+ * back from straight over and straight under the body. How wide it is
+ * either side of its middle, in degrees, and how much wider it grows for
+ * every unit of sine it climbs; how far it reaches up and down, as the sine
+ * of a height over which it loses two thirds of its light; and how bright
+ * it is at the body, and how much of that the dust far off the body keeps.
+ */
+const PILLAR_WIDE  = 1.1
+const PILLAR_FLARE = 1.6
+const PILLAR_UP    = 0.32
+const PILLAR_DOWN  = 0.09
+const PILLAR_GLOW  = 1.6
 
 /** The inner edge of everything the ice makes is red: the body's colour with its blue and half its green taken out. */
 const RED = vec3(1, 0.62, 0.34)
@@ -90,6 +105,32 @@ export function haloLight (direction: Node<'vec3'>, body: Node<'vec3'>, ice: Nod
     .add(tint(arms).mul(arc))
 
   return made.mul(mix(THIN, 1, ice))
+}
+
+/**
+ * The light the diamond dust makes of a low body, toward `direction`: a
+ * pillar standing straight up out of it and a shorter one straight down,
+ * as a share of the body's own colour. White: the plates give the light
+ * back, they do not bend it. `dust` is how much ice is in the air (`frost`).
+ */
+export function pillarLight (direction: Node<'vec3'>, body: Node<'vec3'>, dust: Node<'float'>): Node<'float'> {
+  const flat = normalize(vec2(body.x, body.z).add(vec2(0.0001, 0)))
+
+  // How far this way is from the upright through the body, in degrees, and
+  // how far up or down it is from the body, as a sine.
+  const aside  = asin(clamp(direction.x.mul(flat.y).sub(direction.z.mul(flat.x)), -1, 1)).mul(180 / Math.PI)
+  const facing = smoothstep(0, 0.2, dot(vec2(direction.x, direction.z), flat))
+  const rise   = direction.y.sub(body.y)
+  const wide   = max(rise, 0).mul(PILLAR_FLARE)
+    .add(1)
+    .mul(PILLAR_WIDE)
+  const across = exp(squared(aside.div(wide)).negate())
+  const along  = exp(max(rise, 0).div(-PILLAR_UP)
+    .sub(max(rise.negate(), 0).div(PILLAR_DOWN)))
+
+  return across.mul(along).mul(facing)
+    .mul(dust)
+    .mul(PILLAR_GLOW)
 }
 
 // perf: an arc cosine, four exponentials and two square roots a fragment

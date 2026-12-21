@@ -46,6 +46,15 @@ const HOLDS = [ -0.25, 0.6 ] as const
 /** The height over high water under which the salt keeps it off: the shore stays dark. */
 const SALT = [ 0.5, 1.6 ] as const
 
+/**
+ * The diamond dust: the sun's height, in degrees, under which the air
+ * itself has frozen out all of it, and over which none is left. Ice
+ * glittering in clear still air is the cold's, from the low sun of the
+ * afternoon through the night to the low sun of the morning; a high noon
+ * takes it.
+ */
+const DUST = [ 6, 17 ] as const
+
 /** How much of a surface's own colour the frost takes where it is hardest: a hoar, not a cover. Grain shows through it. */
 const HOAR = 0.5
 
@@ -71,6 +80,9 @@ export interface Frost {
   /** How much it lies on lit faces too, 0 only in the shade to 1 everywhere: written each step. */
   readonly open: Held<number>
 
+  /** How much ice is in the air, 0 none to 1 all of it: the diamond dust. Written each step. */
+  readonly dust: Held<number>
+
   /** What a shader reads. */
   readonly nodes: FrostNodes
 
@@ -79,6 +91,9 @@ export interface Frost {
 
   /** How much it lies on what the sun lights at `time`. */
   openAt (time: number): number
+
+  /** How much ice is in the air at `time`. */
+  dustAt (time: number): number
 
   /** Put the frost where it is at `time`. */
   step (time: number): void
@@ -94,6 +109,9 @@ export interface FrostNodes {
 
   /** How much lies on the fragment being drawn: by its facet, its height over the salt, and a patchiness of its own. */
   lies: Node<'float'>
+
+  /** How much ice is in the air: `dust`. */
+  dust: Node<'float'>
 }
 
 /** How hard the frost is in the shade, for the sun this high in degrees. */
@@ -104,6 +122,11 @@ export function hardFor (elevation: number): number {
 /** How much it lies on lit faces, for the sun this high in degrees. */
 export function openFor (elevation: number): number {
   return THREE.MathUtils.smoothstep(OPEN[0] - elevation, 0, OPEN[0] - OPEN[1])
+}
+
+/** How much ice is in the air, for the sun this high in degrees. */
+export function dustFor (elevation: number): number {
+  return THREE.MathUtils.smoothstep(DUST[1] - elevation, 0, DUST[1] - DUST[0])
 }
 
 /** How much it lies on lit faces at `time`: what the night left, less what the sun has taken since it came up. */
@@ -119,6 +142,7 @@ export function openAt (time: number): number {
 export function createFrost (day: DaylightNodes): Frost {
   const hard = { value: 1 }
   const open = { value: 1 }
+  const dust = { value: 1 }
 
   const hardNode = heldFloat(hard)
   const openNode = heldFloat(open)
@@ -136,6 +160,7 @@ export function createFrost (day: DaylightNodes): Frost {
   return {
     hard,
     open,
+    dust,
 
     nodes: {
       white: uniform(new THREE.Color(PALETTE.foam)) as unknown as Node<'vec3'>,
@@ -144,15 +169,21 @@ export function createFrost (day: DaylightNodes): Frost {
         .mul(salted)
         .mul(patches)
         .clamp(0, 1),
+      dust: heldFloat(dust),
     },
 
     hardAt: time => hardFor(elevationAt(time)),
 
     openAt,
 
+    dustAt: time => dustFor(elevationAt(time)),
+
     step (time) {
-      hard.value = hardFor(elevationAt(time))
+      const elevation = elevationAt(time)
+
+      hard.value = hardFor(elevation)
       open.value = openAt(time)
+      dust.value = dustFor(elevation)
     },
   }
 }

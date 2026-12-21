@@ -1,6 +1,6 @@
 // src/world/features/flurry/index.ts
 import * as THREE from 'three'
-import { cameraPosition, cross, length, max, mix, mod, normalize, positionGeometry, sin, smoothstep, uniform, vec3, vec4 } from 'three/tsl'
+import { cameraPosition, cross, dot, fract, length, max, mix, mod, normalize, positionGeometry, pow, sin, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl'
 import { NodeMaterial } from 'three/webgpu'
 import type { QualityTier, SeededRng } from 'threejs-scenes'
 
@@ -12,8 +12,11 @@ import { SNOW_LINE } from '../../shared/snow.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
-/** Flakes in the air round whoever is looking, by tier. */
-const FLAKES: Record<QualityTier, number> = { mobile: 900, desktop: 2600, highEnd: 3600 }
+/** Flakes in the air round whoever is looking, by tier: in the hard cold every one of them is a crystal of the diamond dust instead. */
+const FLAKES: Record<QualityTier, number> = { mobile: 2400, desktop: 9000, highEnd: 10000 }
+
+/** How many of them come down as snow, by tier: as many as there were before the dust. */
+const SNOWING: Record<QualityTier, number> = { mobile: 900, desktop: 2600, highEnd: 3600 }
 
 /** The box of air the flakes are gathered in, round the eye: its side and its height. */
 const SIDE = 36
@@ -41,6 +44,24 @@ const NEAR = [ 0.6, 2.2 ] as const
 const LIT  = 0.3
 const PALE = 0.12
 
+/**
+ * The diamond dust: a crystal is a plate of ice turning as it drifts, and
+ * is seen only in the moment a face of it gives the light to the eye. How
+ * wide it is then; how short that moment is (the power its turn is taken
+ * to), and how much the way the eye looks at it moves it; and how much of
+ * it is left away from the light, which it gives back best straight on.
+ */
+const GLINT       = 0.11
+const SHARP       = 7
+const TURN_BY_EYE = vec3(3.1, 5.3, 2.7)
+const AWAY_LIGHT  = 0.3
+
+/** How much brighter than the body's own colour a crystal is as it catches it: a spark, not a flake. */
+const SPARK = 1.4
+
+/** How much ice must be in the air before a crystal is drawn at all. */
+const DUST_SEEN = 0.02
+
 /** What the flakes are told each step: how far they have fallen and drifted, where in their sway they are, and how hard it is coming down. */
 interface Fallen {
   gone:    { value: THREE.Vector3 }
@@ -53,7 +74,7 @@ interface Fallen {
  * `position` is where in the box one starts; `aFlake` is which corner of the
  * diamond a vertex is, where in its sway the flake is, and how wide it is.
  */
-function createFlakeGeometry (count: number, rng: SeededRng): THREE.BufferGeometry {
+function createFlakeGeometry (count: number, snowing: number, rng: SeededRng): THREE.BufferGeometry {
   const position = new Float32Array(count * 12)
   const flake    = new Float32Array(count * 16)
   const index    = new Uint16Array(count * 6)
@@ -62,7 +83,7 @@ function createFlakeGeometry (count: number, rng: SeededRng): THREE.BufferGeomet
   for (let each = 0; each < count; each += 1) {
     const at    = [ rng.range(0, SIDE), rng.range(0, TALL), rng.range(0, SIDE) ] as const
     const phase = rng.next()
-    const wide  = rng.range(WIDE[0], WIDE[1])
+    const wide  = rng.range(WIDE[0], WIDE[1]) * (each < snowing ? 1 : -1)
 
     corners.forEach(([ across, up ], corner) => {
       position.set(at, each * 12 + corner * 3)
@@ -107,9 +128,28 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
   const away  = length(toEye)
   const rim   = smoothstep(SIDE * 0.5, SIDE * 0.36, length(toEye.xz)).mul(smoothstep(TALL * 0.5, TALL * 0.38, toEye.y.abs()))
   const snows = smoothstep(SNOW_LINE - MELT, SNOW_LINE + 1, at.y.sub(HIGH_WATER)).mul(smoothstep(flake.z.mul(0.9), flake.z.mul(0.9).add(0.1), heldFloat(falling)))
-  const wide  = max(flake.w, away.mul(FINE)).mul(rim)
-    .mul(snows)
+    .mul(step(0, flake.w))
+
+  // In the hard cold, while nothing falls: a crystal, seen as it turns its
+  // face to give the light to the eye, most of all looking toward the light.
+  const day    = world.day.nodes
+  const sight  = normalize(at.sub(cameraPosition))
+  const turned = sin(heldFloat(sway).add(fract(flake.z.mul(7.13)).mul(Math.PI * 2 * 5))
+    .add(dot(sight, TURN_BY_EYE)))
+  const sunUp   = smoothstep(-0.06, 0.01, day.sunDirection.y)
+  const toLight = smoothstep(0.2, 0.97, dot(sight, day.bodyDirection)).mul(1 - AWAY_LIGHT)
+    .add(AWAY_LIGHT)
+  const glints   = pow(max(turned, 0), SHARP).mul(toLight)
+    .mul(world.frost.nodes.dust)
+    .mul(heldFloat(falling).mul(4)
+      .oneMinus()
+      .max(0))
+    .mul(smoothstep(-0.2, 0.3, at.y.sub(HIGH_WATER)))
+  const flaked = max(flake.w.abs(), away.mul(FINE)).mul(snows)
+  const glint  = max(GLINT, away.mul(FINE)).mul(glints)
+  const wide   = max(flaked, glint).mul(rim)
     .mul(smoothstep(NEAR[0], NEAR[1], away))
+  const spark  = varying(smoothstep(0, 1, glint.div(max(flaked.add(glint), 0.0001))))
 
   // Turned to the eye: a diamond, its corners along the eye's right and up.
   const right = normalize(cross(vec3(0, 1, 0), toEye))
@@ -118,8 +158,13 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
   material.positionNode = at.add(right.mul(flake.x).add(up.mul(flake.y))
     .mul(wide))
 
-  material.name         = 'flurry'
-  material.fragmentNode = vec4(printed(mix(mix(world.snow.nodes.white, world.day.nodes.cloudLit, LIT), world.day.nodes.horizon, PALE)), 1)
+  material.name     = 'flurry'
+
+  const flakeColour = mix(mix(world.snow.nodes.white, day.cloudLit, LIT), day.horizon, PALE)
+  const sparkColour = day.sunDisc.mul(sunUp).add(day.moonDisc.mul(day.night))
+    .mul(SPARK)
+
+  material.fragmentNode = vec4(printed(mix(flakeColour, sparkColour, spark)), 1)
   material.fog          = false
   material.side         = THREE.DoubleSide
 
@@ -127,7 +172,12 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
 }
 
 /**
- * The flurry: the shower falling as snow over the high ground.
+ * The flurry: the shower falling as snow over the high ground, and in the
+ * hard cold, while nothing falls, the diamond dust: the air itself frozen
+ * into plates of ice too small to see, but for the one that turns its face
+ * to the light as the eye passes. The light seen in the same ice standing
+ * over the low sun is the sky's (`pillarLight`), and over the lamps is
+ * `features/pillars`.
  *
  * The rain that wets the landing is white on the top (`shared/snow.ts`), and
  * while a shower is crossing the island whoever is up there is in it: flakes
@@ -144,15 +194,21 @@ export function createFlurryFeature (world: World): Feature {
     name: 'flurry',
 
     build ({ scene, rng }) {
-      mesh               = new THREE.Mesh(createFlakeGeometry(FLAKES[world.quality.tier], rng.fork('flurry:flakes')), createFlakeMaterial(world, fallen))
+      mesh               = new THREE.Mesh(createFlakeGeometry(FLAKES[world.quality.tier], SNOWING[world.quality.tier], rng.fork('flurry:flakes')), createFlakeMaterial(world, fallen))
       mesh.name          = 'flurry'
       mesh.frustumCulled = false
       mesh.visible       = false
 
-      // No flake is lower than the box under the eye: from the shore, or
-      // out on the water, none of them is over the line, and none is sent.
+      // The dust is everywhere, and every one of them is a crystal of it.
+      // Snow is only the first so many, and no flake is lower than the box
+      // under the eye: from the shore, or out on the water, none of them is
+      // over the line, and none is sent.
+      const snowing = SNOWING[world.quality.tier] * 6
+
       mesh.onBeforeRender = (_renderer, _scene, camera, geometry) => {
-        geometry.setDrawRange(0, camera.position.y - HIGH_WATER + TALL / 2 > SNOW_LINE - MELT ? Infinity : 0)
+        const high = camera.position.y - HIGH_WATER + TALL / 2 > SNOW_LINE - MELT
+
+        geometry.setDrawRange(0, world.frost.dust.value > DUST_SEEN ? Infinity : high ? snowing : 0)
       }
 
       // A pixel each, and brief: the ripples would lose them.
@@ -173,7 +229,7 @@ export function createFlurryFeature (world: World): Feature {
       fallen.gone.value.set(ax * DRIFT * time % SIDE, TALL - FALL * time % TALL, az * DRIFT * time % SIDE)
       fallen.sway.value    = time * SWAY_RATE * Math.PI * 2 % (Math.PI * 2)
       fallen.falling.value = world.weather.rainAt(time)
-      mesh.visible         = fallen.falling.value > 0
+      mesh.visible         = fallen.falling.value > 0 || world.frost.dustAt(time) > DUST_SEEN
     },
 
     dispose () {
@@ -188,9 +244,9 @@ export function createFlurryFeature (world: World): Feature {
   }
 }
 
-// perf: cheap, and usually nothing — one draw call of two triangles a flake
-// (1.8k on a phone, 5.2k on desktop), no shadow pass, not in the mirror, and
-// only while a shower is over the island and the eye is high enough to see
-// a flake: never from `hero`. A `mod`, a sine and two cross products a
-// vertex; a mix a fragment. A step is three remainders and the showers'
-// fall on the CPU.
+// perf: cheap — one draw call of two triangles a flake (3.2k on a phone,
+// 10.4k on desktop), no shadow pass, not in the mirror: all of them in the
+// diamond dust (from `hero` too, which pays for them), the snow's share only
+// while a shower is over the island and the eye is high enough to see a
+// flake. A `mod`, two sines, a power and two cross products a vertex; a mix
+// a fragment. A step is three remainders and the showers' fall on the CPU.

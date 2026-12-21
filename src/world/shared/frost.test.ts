@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { createDaylight, elevationAt } from './daylight.ts'
-import { createFrost, hardFor, openFor } from './frost.ts'
+import { createFrost, dustFor, hardFor, openFor } from './frost.ts'
 
 
 describe('the frost', () => {
@@ -48,5 +48,17 @@ describe('the frost', () => {
     frost.step(10)
     expect(frost.hard.value).toBeCloseTo(frost.hardAt(10), 6)
     expect(frost.open.value).toBe(0)
+  })
+
+  test('the air is full of ice at night and in the low sun of second ten, and clear at noon', () => {
+    expect(frost.dustAt(120)).toBeCloseTo(1, 5)
+    expect(frost.dustAt(10)).toBeGreaterThan(0.5)
+    expect(dustFor(44)).toBe(0)
+    expect(dustFor(20)).toBe(0)
+  })
+
+  test('the dust is written into its uniform each step', () => {
+    frost.step(10)
+    expect(frost.dust.value).toBeCloseTo(frost.dustAt(10), 6)
   })
 })

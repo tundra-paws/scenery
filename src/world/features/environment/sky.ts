@@ -2,10 +2,11 @@
 import * as THREE from 'three'
 import { cameraProjectionMatrix, cameraViewMatrix, clamp, dot, max, mix, positionLocal, pow, smoothstep, varying, vec4 } from 'three/tsl'
 import { NodeMaterial } from 'three/webgpu'
+import type { Node } from 'three/webgpu'
 
 import { cirrusColour, highCloud } from '../../shared/cirrus.ts'
 import type { DaylightNodes } from '../../shared/daylight.ts'
-import { haloLight } from '../../shared/halo.ts'
+import { haloLight, pillarLight } from '../../shared/halo.ts'
 import { printed } from '../../shared/output.ts'
 import type { WindNodes } from '../../shared/wind.ts'
 
@@ -25,7 +26,7 @@ const MOON_RING = 0.4
  * colour and direction is the hour's own nodes, and the cloud's drift the
  * wind's, so the dome is told nothing: it turns with the day.
  */
-export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMaterial {
+export function createSkyMaterial (day: DaylightNodes, wind: WindNodes, dust: Node<'float'>): NodeMaterial {
   const material  = new NodeMaterial()
   const direction = varying(positionLocal.normalize()).normalize()
 
@@ -62,7 +63,14 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMat
   // with a ring. The two are never in the sky together, and the light is
   // out as they change places (`bodyDirection`), so it is worked out once.
   const sunUp  = smoothstep(-0.06, 0.01, day.sunDirection.y)
-  const ringed = haloLight(direction, day.bodyDirection, high.ice).mul(day.sunDisc.mul(sunUp).add(day.moonDisc.mul(day.night).mul(MOON_RING)))
+  //
+  // And what the ice in the air near the ground makes of them, in the hard
+  // cold: a pillar standing up out of the low body and down under it.
+  const bodyLight = day.sunDisc.mul(sunUp).add(day.moonDisc.mul(day.night).mul(MOON_RING))
+  // The dust is ice too, nearer and thicker than any up there: in it the
+  // ring and the mock suns are whole and bright, high cloud or none.
+  const ringed    = haloLight(direction, day.bodyDirection, max(high.ice, dust)).add(pillarLight(direction, day.bodyDirection, dust))
+    .mul(bodyLight)
 
   material.name = 'sky'
 
@@ -85,4 +93,5 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes): NodeMat
 }
 
 // perf: one draw call for the dome; a fragment is the high cloud's five
-// value noises and three powers.
+// value noises and three powers, the ring's arc cosine, and the pillar's
+// arc sine and two exponentials.

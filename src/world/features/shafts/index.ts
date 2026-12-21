@@ -197,7 +197,7 @@ export function createShaftsFeature (world: World): Feature {
       // Round the light a bearing comes back to where it began.
       fan.wrapS = THREE.RepeatWrapping
 
-      mesh = new THREE.Mesh(createShells(SHELLS[tier]), createShaftMaterial({ uniforms, tide: world.tide.nodes, ceiling, shade, rays: fan }))
+      mesh = new THREE.Mesh(createShells(SHELLS[tier]), createShaftMaterial({ uniforms, tide: world.tide.nodes, ceiling, shade, rays: fan, dust: world.frost.nodes.dust }))
 
       mesh.name          = 'shafts'
       mesh.frustumCulled = false
