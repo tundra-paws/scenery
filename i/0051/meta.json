@@ -1,0 +1,48 @@
+{
+  "id": 51,
+  "dir": "i/0051/",
+  "date": "2026-12-21",
+  "sha": "5815e8853e1fc4b4ccb0a784453f451ee0183ce3",
+  "title": "Diamond dust, and the light standing up in pillars",
+  "summary": "In the hard cold the air itself freezes. A pillar of light stands straight up out of the low sun, crystals glint round the eye, and at night a column of amber stands over every lamp on the island.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-21-diamond-dust.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 140,
+      "triangles": 754022,
+      "live": {
+        "buffers": 728,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 161
+      }
+    },
+    "mobile": {
+      "draws": 98,
+      "triangles": 291806,
+      "live": {
+        "buffers": 502,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 103
+      }
+    }
+  },
+  "bytes": {
+    "new": 551590,
+    "site": 18434811
+  },
+  "three": "0.184.0",
+  "distHash": "e94731cea1de230d85f1c6491c506613766c7010ab6c2b9880531dbc081ea683",
+  "withdrawn": false
+}
