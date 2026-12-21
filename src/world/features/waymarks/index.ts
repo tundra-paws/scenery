@@ -245,5 +245,5 @@ export function createWaymarks (world: World): Feature {
 }
 
 // perf: cheap — one draw call (two with its shadow pass). Five waymarks of
-// five stones, a landing of twenty, seventeen blocks of ice and a kerb of
-// seven: 5.5k triangles, 1.4k on a phone. Built once; nothing per frame.
+// five stones, a landing of twenty, twenty-five blocks of ice and a kerb of
+// seven: 6.3k triangles, 1.6k on a phone. Built once; nothing per frame.

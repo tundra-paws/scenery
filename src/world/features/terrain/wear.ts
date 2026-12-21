@@ -59,7 +59,7 @@ const POOL_FALL = 1.7
 const NAMED = POOL + 1.2
 
 /** The light on the ground: the lamp's amber gone a little toward the pennant's red, as a small flame's is, so it is still amber after the snow's white and the tone curve. */
-const POOL_LIGHT = new THREE.Color(PALETTE.lamp).lerp(new THREE.Color(PALETTE.pennant), 0.3)
+const POOL_LIGHT = new THREE.Color(PALETTE.lamp).lerp(new THREE.Color(PALETTE.pennant), 0.42)
 
 /** Channels a texel: the path, the trods, a lantern's light, and which lantern. */
 const CHANNELS = 4
@@ -121,8 +121,9 @@ function shine ({ data, columns, rows, texel, minX, minZ }: Canvas, { x, z, orde
   const mx    = Math.floor((x - minX) / texel)
   const mz    = Math.floor((z - minZ) / texel)
 
-  for (let row = Math.max(0, mz - reach); row <= Math.min(rows - 1, mz + reach); row += 1)
-    for (let column = Math.max(0, mx - reach); column <= Math.min(columns - 1, mx + reach); column += 1) {
+  // Never the picture's outermost texels: past its edge the land reads those, and would be lit for ever.
+  for (let row = Math.max(1, mz - reach); row <= Math.min(rows - 2, mz + reach); row += 1)
+    for (let column = Math.max(1, mx - reach); column <= Math.min(columns - 2, mx + reach); column += 1) {
       const away  = Math.hypot(minX + (column + 0.5) * texel - x, minZ + (row + 0.5) * texel - z)
       const value = Math.round(255 * Math.max(0, 1 - away / POOL) ** POOL_FALL)
       const at    = (row * columns + column) * CHANNELS
@@ -168,7 +169,8 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
     for (let index = 1; index < trod.length; index += 1)
       stamp(canvas, trod[index - 1]!, trod[index]!, TROD_HALF, [ 1, TROD_REACH ])
 
-  for (const light of lights)
+  // Those on the land: a lantern on the pier's deck lights no ground, and stands past the picture's edge.
+  for (const light of lights.filter(each => each.way !== 'pier'))
     shine(canvas, light)
 
   const texture = new THREE.DataTexture(canvas.data, columns, rows, THREE.RGBAFormat, THREE.UnsignedByteType)

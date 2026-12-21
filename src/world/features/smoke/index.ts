@@ -18,11 +18,11 @@ import { KILN } from '../yard/plan.ts'
 /** How much of the house's fire the kiln's is: a slow one, banked under the grain. */
 const BANKED = 0.62
 
-/** The fire in the ring against the house's: how big, how thick its smoke, how long a puff of it lasts and how fast it goes up. Dry wood, burning open. */
-const BONFIRE = { fire: 1.3, thick: 1.2, last: 1.25, rise: 1.4 } as const
+/** The fire in the ring against the house's: how big, how thick its smoke, how long a puff of it lasts and how fast it goes up. Dry wood, burning open: its smoke stands up off the shoulder and goes away down the wind in a banner the whole bay can see. */
+const BONFIRE = { fire: 2, thick: 2.2, last: 1.3, rise: 1.5 } as const
 
 /** The fire's light in its own smoke: how far up from the fire's top a puff is still lit from under, and how bright the lowest are. */
-const UNDERLIT = { reach: 7.5, gain: 0.85 } as const
+const UNDERLIT = { reach: 10, gain: 0.9 } as const
 
 /** What every puff is drawn with before its own colour: all of it. */
 const PLAIN = new THREE.Color(1, 1, 1)

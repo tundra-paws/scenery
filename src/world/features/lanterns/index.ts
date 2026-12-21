@@ -18,12 +18,12 @@ import { createLightGeometry } from '../shelter/light.ts'
  * of that its rim keeps, where the ice is thick and the flame far, and how
  * much the hollow seen from over it has, where the flame itself is.
  */
-const FLAME  = 0.95
-const RIM    = 0.55
+const FLAME  = 1
+const RIM    = 0.36
 const HOLLOW = 2.6
 
 /** How much one side of a lit lantern differs from the next: ice is never clear all through, and a block with no sides to it is a patch of colour. */
-const FACETS = 0.16
+const FACETS = 0.3
 
 /** The colours of lit ice: the lamp's gone a little toward the pennant's red at the wick's height, and further at the rim, as embers are. Light that has come through more ice. */
 const GLOW_ICE = new THREE.Color(PALETTE.lamp).lerp(new THREE.Color(PALETTE.pennant), 0.14)
