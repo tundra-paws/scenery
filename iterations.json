@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-20T05:58:31.277Z",
+  "updated": "2026-12-21T04:24:22.025Z",
   "iterations": [
     {
       "id": 1,
@@ -2353,6 +2353,54 @@
       },
       "three": "0.184.0",
       "distHash": "e072fc127a39c9b0a8cced1aca8af3f7c2305cc1c98bbf4a3301390e93081499",
+      "withdrawn": false
+    },
+    {
+      "id": 50,
+      "dir": "i/0050/",
+      "date": "2026-12-21",
+      "sha": "f549fcf6ee99279b4e4da76ff5bfa5ad228eb614",
+      "title": "Lanterns of ice round the ways and a fire in the ring, on the longest night",
+      "summary": "Somebody has lit the island for the longest night. Lanterns of ice stand in along the pier, up the path to the cairn and home by the peat road, amber on the snow, and a fire burns in the ring.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-21-the-longest-night.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 139,
+          "triangles": 736022,
+          "live": {
+            "buffers": 728,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 161
+          }
+        },
+        "mobile": {
+          "draws": 97,
+          "triangles": 288206,
+          "live": {
+            "buffers": 502,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 103
+          }
+        }
+      },
+      "bytes": {
+        "new": 545823,
+        "site": 17883197
+      },
+      "three": "0.184.0",
+      "distHash": "a97f9233148b720797e28e783152d70f8db35cbc637b197185bbc70d42233a88",
       "withdrawn": false
     }
   ]
