@@ -13,7 +13,7 @@ import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
 /** Flakes in the air round whoever is looking, by tier: in the hard cold every one of them is a crystal of the diamond dust instead. */
-const FLAKES: Record<QualityTier, number> = { mobile: 2400, desktop: 9000, highEnd: 10000 }
+const FLAKES: Record<QualityTier, number> = { mobile: 1800, desktop: 9000, highEnd: 10000 }
 
 /** How many of them come down as snow, by tier: as many as there were before the dust. */
 const SNOWING: Record<QualityTier, number> = { mobile: 900, desktop: 2600, highEnd: 3600 }
@@ -55,6 +55,9 @@ const GLINT       = 0.11
 const SHARP       = 7
 const TURN_BY_EYE = vec3(3.1, 5.3, 2.7)
 const AWAY_LIGHT  = 0.3
+
+/** How near the eye a crystal may come before it is let go, from gone to whole: one at the lens is a lamp, not a spark. */
+const NEAR_GLINT = [ 2.5, 7 ] as const
 
 /** How much brighter than the body's own colour a crystal is as it catches it: a spark, not a flake. */
 const SPARK = 1.4
@@ -147,6 +150,7 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
     .mul(smoothstep(-0.2, 0.3, at.y.sub(HIGH_WATER)))
   const flaked = max(flake.w.abs(), away.mul(FINE)).mul(snows)
   const glint  = max(GLINT, away.mul(FINE)).mul(glints)
+    .mul(smoothstep(NEAR_GLINT[0], NEAR_GLINT[1], away))
   const wide   = max(flaked, glint).mul(rim)
     .mul(smoothstep(NEAR[0], NEAR[1], away))
   const spark  = varying(smoothstep(0, 1, glint.div(max(flaked.add(glint), 0.0001))))
@@ -244,8 +248,8 @@ export function createFlurryFeature (world: World): Feature {
   }
 }
 
-// perf: cheap — one draw call of two triangles a flake (3.2k on a phone,
-// 10.4k on desktop), no shadow pass, not in the mirror: all of them in the
+// perf: cheap — one draw call of two triangles a flake (3.6k on a phone,
+// 18k on desktop), no shadow pass, not in the mirror: all of them in the
 // diamond dust (from `hero` too, which pays for them), the snow's share only
 // while a shower is over the island and the eye is high enough to see a
 // flake. A `mod`, two sines, a power and two cross products a vertex; a mix

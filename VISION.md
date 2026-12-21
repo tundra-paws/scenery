@@ -107,8 +107,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   one gone over. What they leave (`world.weather`): stone and turf
   shining with the sky, puddles, run-off, the burn in spate. Opposite a
   low sun a bow stands in their rain.
-- *The squall.* The line of snow showers that brought the snow, going north as the
-  visit opens: towers dark from the foot up, lit at the head, a pale veil under.
+- *The squall.* The snow's showers going north as the visit opens: towers dark from
+  the foot, lit at the head, a veil under.
 - *The first snow.* The same shower is white on the high ground (`world.snow`): above
   a ragged line, the heather capped, the path trodden through.
   It thaws from the foot up till the next; flakes fall while one crosses.
@@ -124,9 +124,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   the sky, the burn fanned out over it, weed on every stone below the mark.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
-- *The ground swell.* Long backs from a far storm: they bend the mirror, break white
-  over the shelf, and on all that stands in it, to its size: the stack white half its height,
-  the door blowing, the skerry smothered.
+- *The ground swell.* Long backs from a far storm: they bend the mirror and break
+  white on all that stands in it, to its size.
 - *Distance.* What is far is seen through air: fainter, bluer.
 - *The flock.* Sheep, never people: grazing, looking round;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
@@ -135,9 +134,11 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The seals.* Pale lumps on dark rock; one shows its head.
 - *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
 - *The gannets.* White, black-handed, high; one folds and dives.
-- *The haar.* Sea fog in long banks lying on the water. In as the sun goes down, the
-  headland's tops over it; over the bay's low ground at night; burnt off by noon.
+- *The haar.* Sea fog in long banks on the water: in as the sun goes down, over the
+  bay's low ground at night, burnt off by noon.
 - *The sea smoke.* In the hard cold the whole sea steams: wisps, gold against a low sun.
+- *The diamond dust* (`frost.dust`). The air freezes too: a crystal glints round
+  the eye as it turns, a pillar stands over the low sun, and at night over every lamp.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
   stir, the yair, an old boat roped down, fish split on flakes.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by

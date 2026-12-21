@@ -10,7 +10,7 @@ lights moved 6% of it).
 
 1. **What `hero` cannot hold.** The next big things want their own postcard and a
    thumbnail of their own (a framework day: a second picture, of the night: every
-   thumbnail is second ten's).
+   thumbnail is second ten's). The lamps' pillars are only seen on the tour.
 2. **The swell on the land beyond**: surf at the mainland's foot. (The island's shore
    shelves: no rock for spray, no cliff for a gloup.)
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
@@ -20,8 +20,8 @@ lights moved 6% of it).
 5. **The drifts**: snow blown into the lee of the dykes and the stones, lasting
    under the line; the far tops whitened by the same fall.
 
-Leftovers: the lanterns' light on walls and stones, the window's on the snow, a meteor, a moonbow; ice on the burn; birds on the wreck; waders that rise and wheel; eiders that dive; dew where the
-haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
+Leftovers: lamplight on walls, a meteor, a moonbow; ice on the burn; birds on the wreck;
+waders that rise; eiders that dive; a lamp in the böd; glitter on the snow.
 
 ## Known problems
 
@@ -32,6 +32,12 @@ haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
   only (the path's picture). The fire is the hearth's mesh, never out, its light a third
   point light; `FIRE` keeps it and its smoke off the tour (tests).
 
+- **The dust is the hour's** (`dustFor` in `shared/frost.ts`): the sun under 17
+  degrees, all of it under 6; no weather. The sun's pillar is the sky's and the shafts'
+  (`pillarLight`); the sky round the sun in `hero` is white already, so the shafts carry
+  it. The crystals are all of the flurry's mesh, drawn in `hero`. The lamps' pillars
+  (`features/pillars`) are the dark's: never drawn, nor a program, by day.
+
 - **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all of
   them from dusk, off lit ones 40 s after sunrise; blind to cast shadow. The land's is a
   mottle (`RIME_*`, `terrain/land.ts`) tuned on `hero`: a phone reads whiter.
@@ -41,14 +47,12 @@ haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
   takes it by height and facet (`lies`), the land by its slope, trodden off the path;
   clumps and blades on their crowns (`over`); what sheds, none. No aspect, no drift.
   The far tops are baked (`beyond.ts`). Flakes (`features/flurry`) fall round the eye
-  over the line only: a program made when they first fall.
+  over the line only.
 - **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in one
   mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own copy of the
   land's height. Not in the mirror.
-- **The bow is drawn round the camera** (`features/bow`, `shared/bow.ts`), in the rain
-  of two typed showers (`ASTERN`, `MORNING` in `clouds/showers.ts`): a foot of it in
-  `seaward` and `ridge` at second ten, all of it over the cairn from `east` and
-  `skerry` at `--t 239` (tests).
+- **The bow is drawn round the camera** (`features/bow`) in two typed showers' rain
+  (`ASTERN`, `MORNING`): whole over the cairn from `east` and `skerry` at `--t 239` (tests).
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks on the shoulder, every face looking at its camera (a test). The cut is
@@ -63,9 +67,8 @@ haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
 - **Wet sand** (`terrain/wet.ts`): drained by height (`DRAINS`), typed for this bay.
 - **The yair is typed in** (`SITE`, `FENCE` in `shared/yair.ts`); in the pier's meshes and
   gulls (`Guests`). The pool is a rule in the land's shader (`heldByTheYair`).
-- **The waders keep to lines** (`shared/waders.ts`) down the strand, the sea's edge asked
-  of a smoothed, tilted copy of the land (`fallAlong`). They never fly. No line crosses
-  the yair (`OFF_WALL`); their stream (`waders:c`) was picked by the tests.
+- **The waders keep to lines** (`shared/waders.ts`, `fallAlong`), never over the yair
+  (`OFF_WALL`), and never fly. Their stream (`waders:c`) was picked by the tests.
 - **The foreshore is three rules** (`shared/shore.ts`): weed on stones and rock below high
   water, a cast-up line (`terrain/land.ts`), tangle under low water (`water/shader.ts`).
 - What stands in the sea tells it for high water and for low (`wash.stand`). The views'
@@ -92,11 +95,9 @@ haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
   unlit mesh for every inside, its light worked out a corner (`Interior`). No shadow
   inside; no fire lights anything past its door. Leaves fall through roofs.
 - **The geese are typed in to fit `hero`** (`SKEINS` in `shared/geese.ts`). They never land.
-- **The ring is typed in to fit `hero`** (`RING`, `WAYS_IN` in `shared/ring.ts`): on the
-  plateau east of the cairn, three ways in (the path's, the moss's, the low sun's at second
-  ten); the avenue is five pairs along the path, two either side of its line. Solid,
-  grazed round; the cairn's program. Tests keep it off the path, the banks, the burn,
-  every postcard and the tour. Only the far stones' tops and the avenue show in `hero`.
+- **The ring is typed in to fit `hero`** (`RING`, `WAYS_IN` in `shared/ring.ts`): east of
+  the cairn, three ways in; the avenue five pairs along the path. Solid; the cairn's
+  program. Tests keep it off the path, the banks, the burn, every postcard and the tour.
 - **The tour's sway is the clock's** (`rig/tour.ts`): a stop added before `grist` moves
   it into the brae unless the time added is about 6.5 s or 18-27 s (`ring` took 6.5).
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
@@ -107,8 +108,7 @@ haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
-- **The kelp is typed in to fit `hero`** (`KILNS` in `shared/kelp.ts`): three kilns, two
-  burning. The smoke is the
+- **The kelp is typed in to fit `hero`** (`KILNS` in `shared/kelp.ts`). The smoke is the
   island's one mesh and rolls up the brae (`floor`, `CLEAR`): too far east it lies under
   `summit`, too far west the leg from `island` to `shore` flies into it (tests). Not solid.
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`). The
@@ -216,7 +216,7 @@ haar lay; a lamp in the böd; a scythe on the dyke, a kailyard.
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
   the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 92%, mobile 96%; draws 139 of 160 and 97 of 100. Programs 39 of 40
-  (40 in a flurry). The next room on desktop is the land, drawn three times. On a phone no
+- Triangles: desktop 94%, mobile 97%; draws 140 of 160 and 98 of 100. Programs 40 of 40:
+  the dust's is drawn in `hero`; merge two before adding one. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
   burn; no sea gives back a sheep's legs.
