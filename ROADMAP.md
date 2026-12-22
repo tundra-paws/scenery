@@ -6,7 +6,7 @@ this short.
 ## Next
 
 Each item is one day: a whole chapter, complete, plain in `hero` (little room: the
-lights moved 6% of it).
+big snow moved the wood and the low ground).
 
 1. **What `hero` cannot hold.** The next big things want their own postcard and a
    thumbnail of their own (a framework day: a second picture, of the night: every
@@ -15,42 +15,43 @@ lights moved 6% of it).
    shelves: no rock for spray, no cliff for a gloup.)
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
    light on the sea under them; the haar and the smoke lit where one crosses.
-4. **The squall comes round**: one of the weather's (`MOST_SHOWERS`), snowing as it
-   crosses.
-5. **The drifts**: snow blown into the lee of the dykes and the stones, lasting
-   under the line; the far tops whitened by the same fall.
+4. **Ice**: on the burn's pool and the mill's lade, a foot of it along the tide's mark.
+5. **The showers snow**: the weather's streaks a veil like the squall's.
 
-Leftovers: lamplight on walls, a meteor, a moonbow; ice on the burn; birds on the wreck;
-waders that rise; eiders that dive; a lamp in the böd; glitter on the snow.
+Leftovers: lamplight on walls, a meteor, a moonbow; birds on the wreck; waders that
+rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behind stones.
 
 ## Known problems
 
 - **The lights are the clock's** (`shared/lanterns.ts`): lit from `DAY - 24`, one every
-  0.85 s (pier, path, ring, peat road), out from the last down from second 214. Each
-  stands by a rule (`room`, `world.ts`). Ice and kerb are the waymarks' mesh; the flames
-  one unlit mesh with the doorway's lamp, drawn by range; their light is on the land
-  only (the path's picture). The fire is the hearth's mesh, never out, its light a third
-  point light; `FIRE` keeps it and its smoke off the tour (tests).
+  0.85 s, out from second 214. Each stands by a rule (`room`, `world.ts`). Ice and kerb
+  are the waymarks' mesh; the flames one unlit mesh with the doorway's lamp; their
+  light is on the land only (the path's picture). The fire is the hearth's mesh, its
+  light a third point light; `FIRE` keeps it and its smoke off the tour (tests).
 
 - **The dust is the hour's** (`dustFor` in `shared/frost.ts`): the sun under 17
   degrees, all of it under 6; no weather. The sun's pillar is the sky's and the shafts'
-  (`pillarLight`); the sky round the sun in `hero` is white already, so the shafts carry
-  it. The crystals are all of the flurry's mesh, drawn in `hero`. The lamps' pillars
-  (`features/pillars`) are the dark's: never drawn, nor a program, by day.
+  (`pillarLight`). The crystals are all of the flurry's mesh, drawn in `hero`. The
+  lamps' pillars (`features/pillars`) are the dark's: not drawn, nor a program, by day.
 
 - **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all of
-  them from dusk, off lit ones 40 s after sunrise; blind to cast shadow. The land's is a
-  mottle (`RIME_*`, `terrain/land.ts`) tuned on `hero`: a phone reads whiter.
+  them from dusk, off lit ones 40 s after sunrise; blind to cast shadow. The land's
+  mottle (`RIME_*`, `terrain/land.ts`) is under the snow till the thaw.
 
-- **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_LINE` fresh,
-  thawing up to `SNOW_GONE`; a shower over any of it lays it, as the wet. What is lit
-  takes it by height and facet (`lies`), the land by its slope, trodden off the path;
-  clumps and blades on their crowns (`over`); what sheds, none. No aspect, no drift.
-  The far tops are baked (`beyond.ts`). Flakes (`features/flurry`) fall round the eye
-  over the line only.
-- **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in one
-  mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own copy of the
-  land's height. Not in the mirror.
+- **The snow is one line for the whole island** (`shared/snow.ts`): at `SNOW_FOOT` on a
+  whole fall; the sun's height thaws it (`SUN`, `MELTS`: no night does) up to
+  `SNOW_LINE`, which lasts. A shower over any of it lays it, as the wet. What is lit
+  takes it by height and facet (`lies`), the land by its slope, off the path and the
+  tide's mark; clumps, blades and crowns on their tops (`over`). No aspect. The far
+  land's line is the island's times `FAR_RISE`. Under a whole fall half the tufts and
+  blades are not drawn (`BURIED`).
+- **The drifts are the land's own triangles** (`shared/drifts.ts`): ribbons either side
+  of every wall in `solids.walls`; `aDrift` lets them down as `snow.drifted` goes; they
+  say they are high ground (`DRIFT_HIGH`) to stay white. None behind stones, stacks or
+  the tower. The lee is north: `hero` sees only the windward banks.
+- **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in
+  one mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own
+  copy of the land's height. Not in the mirror.
 - **The bow is drawn round the camera** (`features/bow`) in two typed showers' rain
   (`ASTERN`, `MORNING`): whole over the cairn from `east` and `skerry` at `--t 239` (tests).
 
@@ -118,10 +119,9 @@ waders that rise; eiders that dive; a lamp in the böd; glitter on the snow.
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
   no boulder, pennant, smoke or waymark. A phone's smoke and spray are icosahedra.
 - **The catch is typed in to fit `hero`** (`FLAKES` in `shared/catch.ts`): three flakes
-  on the brae right of the tower, in the hill's shadow at second ten. Timber, stones and gulls are the
-  pier's (`catch-gulls.ts`); the fish are one mesh in the sail's program, drawn to the
-  hour's count (`hungAt`). Not solid.
-  The yair's gulls fly lower (`HEIGHT`), under the leg from `catch` to `flock`.
+  on the brae right of the tower. Timber, stones and gulls are the pier's
+  (`catch-gulls.ts`); the fish are one mesh in the sail's program, drawn to the hour's
+  count (`hungAt`). Not solid. The yair's gulls fly under the leg from `catch` to `flock`.
 - **The light's tower is the pier's** (`pier/tower.ts`); stair and lantern are the
   hearth's mesh. The lamp is a second point light (`pier/beacon.ts`).
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
@@ -200,7 +200,7 @@ waders that rise; eiders that dive; a lamp in the böd; glitter on the snow.
 - **The wet is one number for the whole island** (`shared/weather.ts`): a shower over any
   of it wets all of it, and it dries in some four minutes (`DRY`). `PASSED` in
   `clouds/showers.ts` is typed in to fit `hero` (a test). Nothing under a roof keeps dry.
-  A wet face gives back the dome's colours (`skyGivenBack`), never a cloud or the land.
+  A wet face gives back the dome's colours, never a cloud or the land.
 - **The run-off faces `hero`** (`TOWARD` in `shared/runoff.ts`): rills on steep high
   faces looking at its camera, in the burn's material, out of the mirror.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
@@ -215,8 +215,7 @@ waders that rise; eiders that dive; a lamp in the böd; glitter on the snow.
 - **The stack is typed in to fit `hero`** (`PILLAR`, `DOOR`, `STUMPS` in `shared/stack.ts`):
   left of the sun at second ten (a test). The rock is one instance in the boulders'
   program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
-  the door's landward end two over it (a test). On a phone the cap is not in the mirror.
-- Triangles: desktop 94%, mobile 97%; draws 140 of 160 and 98 of 100. Programs 39 of 40,
-  the flurry's drawn in `hero` now: make room before adding one. The land is drawn three times. On a phone no
-  building's stones or dyke's cope throw a shadow, and none is in the mirror, nor the
-  burn; no sea gives back a sheep's legs.
+  the door's landward end two over it (a test).
+- Triangles: desktop 94%, mobile 97%; draws 140 of 160 and 98 of 100; programs 39 of
+  40: make room before adding one. The land is drawn three times. On a phone no
+  building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.

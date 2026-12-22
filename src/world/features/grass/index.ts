@@ -5,7 +5,7 @@ import { normalWorldGeometry } from 'three/tsl'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import type { Feature, World } from '../../world.ts'
-import { REACH, createBladeGeometry, growGrass, patchCentre } from './blades.ts'
+import { BLADES, REACH, createBladeGeometry, growGrass, patchCentre } from './blades.ts'
 import { createSward } from './sward.ts'
 
 /** How much of a blade's green the snow takes where it lies: a rime, not a cover. */
@@ -13,6 +13,13 @@ const RIMED = 0.7
 
 /** How much of a blade's green the frost takes where it is hardest: the tips go grey. */
 const HOARY = 0.6
+
+/**
+ * How many of the blades a whole fall buries (`snow.low`): the short grass
+ * is under it, and only the bents stand through. They come back as it
+ * thaws, and while it lies they are not sent to be drawn.
+ */
+const BURIED = 0.5
 
 /** Module-scope scratch, so finding the patch allocates nothing. */
 const forward = new THREE.Vector3()
@@ -65,9 +72,11 @@ export function createGrass (world: World): Feature {
       // The patch is gathered for the camera that is about to draw it, and
       // drawn only if grass grows somewhere in it: from `hero`, out on the
       // water, every blade used to be sent and shrunk to nothing.
+      // The blades were grown in no order, so the first so many of them are
+      // a thinner sward of the same grass: three corners a blade.
       mesh.onBeforeRender = (_renderer, _scene, camera, geometry) => {
         patchCentre(camera, tier, forward, centre)
-        geometry.setDrawRange(0, map.growsNear(centre.x, centre.y, REACH[tier]) ? Infinity : 0)
+        geometry.setDrawRange(0, map.growsNear(centre.x, centre.y, REACH[tier]) ? Math.round(BLADES[tier] * (1 - BURIED * world.snow.low.value)) * 3 : 0)
       }
 
       // The sea gives back the meadow's colour from the land under the blades.
@@ -90,5 +99,6 @@ export function createGrass (world: World): Feature {
 }
 
 // perf: one draw call and one texture (`sward.ts`, `blades.ts`): a triangle a
-// blade, the same number every frame wherever there is grass in the patch,
-// and none where there is not (the draw call is still made, of nothing).
+// blade wherever there is grass in the patch, half as many while a whole
+// fall of snow lies on them, and none where there is no grass (the draw
+// call is still made, of nothing).

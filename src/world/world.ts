@@ -155,7 +155,7 @@ export interface World {
   /** The showers, where each is now, and how wet the island is from those that have crossed it. */
   weather: Weather
 
-  /** The first snow, which the showers leave on the high ground: how far down the hill it lies now. */
+  /** The snow, which the showers leave: on the high ground, and in the hard cold down to the tide's mark, and the drifts by the walls. */
   snow: Snow
 
   /** The frost, which a clear cold evening leaves on what the sun has gone from: how hard it is now. */

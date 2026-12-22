@@ -54,6 +54,13 @@ const SHIVER = 0.08
 const CAP  = [ 0.14, 0.36 ] as const
 const HELD = 0.9
 
+/**
+ * How many of the grass's tufts a whole fall buries (`snow.low`): the low
+ * ones are under it, and are not sent to be drawn till it thaws off them.
+ * The heather and the bracken stand higher, and all of them stand through.
+ */
+const BURIED = 0.5
+
 /** How much of a crown's colour the frost takes where it is hardest (`shared/frost.ts`): less than the snow, it is a fur. */
 const HOARY = 0.65
 
@@ -146,6 +153,7 @@ export function createTufts (world: World): Feature {
   let mesh: THREE.InstancedMesh | null    = null
   let heather: THREE.InstancedMesh | null = null
   let bracken: THREE.InstancedMesh | null = null
+  let planted                             = 0
 
   return {
     name: 'tufts',
@@ -216,6 +224,7 @@ export function createTufts (world: World): Feature {
       }
 
       mesh.count = kept
+      planted    = kept
 
       tellReach(mesh)
       commitInstances(mesh)
@@ -225,6 +234,13 @@ export function createTufts (world: World): Feature {
       heather = plantHeather(world, rng, material)
       bracken = plantBracken(world, rng, material)
       scene.add(mesh, heather, bracken)
+    },
+
+    // They were set down in no order, so the first so many are a thinner
+    // scatter of the same tufts.
+    update () {
+      if (mesh)
+        mesh.count = Math.round(planted * (1 - BURIED * world.snow.low.value))
     },
 
     dispose () {
@@ -243,6 +259,7 @@ export function createTufts (world: World): Feature {
 }
 
 // perf: cheap — three draw calls, no shadow pass. Nine triangles a tuft: 7k on
-// the mobile tier, 20k on desktop, and the heather's bushes and the bracken's
-// clumps (`heather.ts`, `bracken.ts`). Placed once; the sway is four sines a vertex in
-// the shader, from the wind's one uniform, and nothing per frame on the CPU.
+// the mobile tier, 20k on desktop, half of that while a whole fall of snow
+// lies, and the heather's bushes and the bracken's clumps (`heather.ts`,
+// `bracken.ts`). Placed once; the sway is four sines a vertex in the shader,
+// from the wind's one uniform, and a step is one multiply on the CPU.

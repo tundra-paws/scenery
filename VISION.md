@@ -67,7 +67,7 @@ the night is blue, not black, and there is always a light to see by.
 **Palette.** A handful, all in `src/world/shared/palette.ts`. Cool sky blues and a pale horizon
 for distance. Moss and dry-straw greens for the living ground. Warm sand at the edge. Grey stone:
 darker for what lies where it fell (`rock`), paler for what a hand has placed (`cairn`). One cold
-white (`foam`), where the sea runs out on the land, as the first snow, on the far tops and the island's own, and on the gulls and gannets. Bare earth (`path`), sand's duller kin,
+white (`foam`), where the sea runs out on the land, as the snow, on the far land and the island's own, and on the gulls and gannets. Bare earth (`path`), sand's duller kin,
 only where feet have worn the grass away. Two warm notes, both reserved for light itself: the
 sun's cream, and the deeper amber of a flame someone lit (`lamp`): the lamps, the fires, and the roads
 they lay on the water.
@@ -109,9 +109,9 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   low sun a bow stands in their rain.
 - *The squall.* The snow's showers going north as the visit opens: towers dark from
   the foot, lit at the head, a veil under.
-- *The first snow.* The same shower is white on the high ground (`world.snow`): above
-  a ragged line, the heather capped, the path trodden through.
-  It thaws from the foot up till the next; flakes fall while one crosses.
+- *The big snow* (`world.snow`). A shower lays it to the tide's mark: the wood laden,
+  the path trodden through, drifts by every dyke. No night takes it;
+  the morning's sun does, from the foot up, to the line on the top.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
 - *The moor.* Above the worked ground the hill is heather, in patches: low faceted
