@@ -6,6 +6,8 @@ import type { Node } from 'three/webgpu'
 
 import type { CloudShadow } from '../../shared/cloud-shadow.ts'
 import type { Daylight } from '../../shared/daylight.ts'
+import { DRIFT, coverOn, pancakesOn, plateWhite } from '../../shared/floes.ts'
+import type { Pancakes } from '../../shared/floes.ts'
 import { DEEP_WATER } from '../../shared/ground.ts'
 import type { HeightMap } from '../../shared/height-map.ts'
 import { heldFloat, heldVec2, heldVec4 } from '../../shared/nodes.ts'
@@ -125,6 +127,20 @@ const PELT       = 0.85
 const POCK       = 2.6
 const POCK_PACE  = 7
 const POCK_WHITE = 0.5
+
+/**
+ * The pack (`shared/floes.ts`): how much of the ripples the slush stills, how
+ * much of the mirror it dulls, how far it greys the sea's own colour and how
+ * grey that is, and how much of the surf it smothers: ice lies on a swell
+ * and takes the break out of it. And how far from her hull the boat has
+ * pushed the plates off.
+ */
+const STILLED = 0.8
+const DULLED  = 0.82
+const SLUSH   = 0.8
+const GREY    = 0.3
+const SMOTHER = 0.65
+const SHOVED  = [ 0.15, 0.7 ] as const
 
 /** What the sea is made from: the air over it, what stands in it, the land under it, and its own mirror and clock. */
 export interface SeaOptions {
@@ -359,8 +375,51 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     return { at, still }
   }
 
+  /** The pack (`shared/floes.ts`) at a place, drifting before the wind, packed by the sea's depth there at high water. */
+  const packAt = (at: Node<'vec2'>, still: Node<'float'>): Pancakes => {
+    const drifted = at.sub(lee.mul(now.mul(DRIFT)))
+
+    return pancakesOn(drifted, coverOn(drifted, at, still.add(ebb)))
+  }
+
+  /**
+   * Under a cloud, or in the boat's shadow or her sail's, the sea is
+   * duller: its own colour is light that went into it and came back out.
+   * Her wake, and the lane she has pushed through the ice, are looked for
+   * with the sail's shadow, only near her.
+   */
+  type AboutBoatReturnType = { shaded: Node<'float'>, wake: Node<'float'>, lane: Node<'float'> }
+
+  const aboutBoat = (at: Node<'vec2'>, local: Node<'vec2'>, chop: Node<'float'>): AboutBoatReturnType => {
+    const shaded = fade(-0.3, 0.4, hullDistance(local.sub(boatShade))).toVar()
+    const wake   = float(0).toVar()
+    const lane   = float(0).toVar()
+
+    If(length(local).lessThan(ABOUT_BOAT), () => {
+      const astern = wakeOn({ at, boat, hull: hullSize, trail, now, chop })
+
+      shaded.assign(max(shaded, sailShadeOn(local, sailShade).mul(SAIL_SHADE)))
+      wake.assign(astern.white)
+      lane.assign(max(astern.lane, fade(SHOVED[0], SHOVED[1], hullDistance(local))))
+    })
+
+    return { shaded, wake, lane }
+  }
+
+  /** The plates on the open sea's colour, lit as its foam is and shaded with it, except where she has shoved them aside: the colour, and how much of it is ice. */
+  type IcedOverReturnType = { colour: Node<'vec3'>, plate: Node<'float'> }
+
+  const icedOver = (open: Node<'vec3'>, pack: Pancakes, lane: Node<'float'>, shade: Node<'float'>): IcedOverReturnType => {
+    const plate = pack.plate.mul(lane.oneMinus())
+    const ice   = white.mul(plateWhite(pack)).mul(nodes.seaTint)
+      .mul(shade)
+
+    return { colour: mix(open, ice, plate), plate }
+  }
+
   const surface = Fn(() => {
     const { at, still } = followDown()
+    const pack          = packAt(at, still)
 
     // Four travelling sines stand in for a normal map: cheap, endless, and a
     // pure function of position and time. All four run before the wind, two
@@ -407,6 +466,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .div(distance(cameraPosition, positionWorld).mul(0.012)
         .add(1))
       .mul(slick.mul(-0.6).add(1))
+      .mul(pack.slush.mul(-STILLED).add(1))
 
     // Under the ripples, the swell: long low backs that tilt the whole
     // picture in the water one way and then the other as they pass. It
@@ -441,22 +501,13 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       tangle.assign(tangleOn(at, depth.add(ebb)).mul(fade(TANGLE.lost * 0.35, TANGLE.lost, depth)))
     })
 
-    const body = mix(mix(mix(shallow, deep, murk), deep, gust.mul(RUFFLE)), weed, tangle.mul(TANGLE.dark)).mul(nodes.seaTint)
+    const body = mix(mix(mix(mix(shallow, deep, murk), deep, gust.mul(RUFFLE)), weed, tangle.mul(TANGLE.dark)), white.mul(GREY), pack.slush.mul(SLUSH)).mul(nodes.seaTint)
 
-    // Under a cloud, or in the boat's shadow or her sail's, the water is
-    // duller: its own colour is light that went into it and came back out.
-    // Her wake is looked for with the sail's shadow, only near her.
-    const light  = clouds.light(positionWorld)
-    const shaded = fade(-0.3, 0.4, hullDistance(local.sub(boatShade))).toVar()
-    const wake   = float(0).toVar()
-
-    If(length(local).lessThan(ABOUT_BOAT), () => {
-      shaded.assign(max(shaded, sailShadeOn(local, sailShade).mul(SAIL_SHADE)))
-      wake.assign(wakeOn({ at, boat, hull: hullSize, trail, now, chop: along.add(aside) }))
-    })
-
-    const dulled = body.mul(mix(1 - GLOOM, 1, light)).mul(shaded.mul(light).mul(-SHADE)
+    const light                  = clouds.light(positionWorld)
+    const { shaded, wake, lane } = aboutBoat(at, local, along.add(aside))
+    const shade                  = mix(1 - GLOOM, 1, light).mul(shaded.mul(light).mul(-SHADE)
       .add(1))
+    const dulled                  = body.mul(shade)
 
     // On top of that it gives back the world: the sky, the land, whatever
     // stands over it, upside down, more of it the flatter it is looked across
@@ -470,13 +521,13 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .mul(gust.mul(-BREAK).add(1))
       .mul(tangle.mul(fade(AWASH.under * 0.2, AWASH.under, depth)).mul(-AWASH.dulls)
         .add(1))
-    const halfway = normalize(nodes.lightDirection.add(view))
-    const glint   = nodes.seaGlint.mul(pow(max(dot(normal, halfway), 0), 220)).mul(0.9)
+      .mul(pack.slush.mul(-DULLED).add(1))
+    const glint   = nodes.seaGlint.mul(pow(max(dot(normal, normalize(nodes.lightDirection.add(view))), 0), 220)).mul(0.9)
       .mul(light)
       .mul(light)
 
-    const colour      = mix(dulled, mirrored, reflectance).add(glint)
-      .add(roadOn(along, view))
+    const { colour, plate } = icedOver(mix(dulled, mirrored, reflectance).add(glint)
+      .add(roadOn(along, view)), pack, lane, shade)
 
     // The sea has no edge of its own: it thins over the last of the sand until
     // the sand is all there is. Over a couple of pixels at least, so the edge
@@ -493,7 +544,8 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .mul(fade(0.04, 0.25, length(fwidth(at)).mul(POCK)))
       .mul(pelted)
       .mul(POCK_WHITE)
-    const foam  = max(foamOn({ at, still, depth, pixel, local, gust, swell: swell.x, chop: along.add(aside) }), max(pocks, wake))
+    const foam  = max(foamOn({ at, still, depth, pixel, local, gust, swell: swell.x, chop: along.add(aside) }), max(pocks, wake)).mul(pack.slush.mul(lane.oneMinus()).mul(-SMOTHER)
+      .add(1))
 
     // Developed like the land, then the haze by hand: the same fog as the
     // land's, but into the sky's colour in the direction looked in, so toward
@@ -501,7 +553,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     // the two still meet as one.
     const lit = developed(mix(colour, white.mul(nodes.seaTint), foam))
 
-    return vec4(hazed(lit, nodes.horizon.add(nodes.skyGlow(view.negate()))), mix(alpha, 1, foam))
+    return vec4(hazed(lit, nodes.horizon.add(nodes.skyGlow(view.negate()))), mix(alpha, 1, max(foam, plate)))
   })
 
   const material = new NodeMaterial()
@@ -519,7 +571,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
   return material
 }
 
-// perf: some twenty trig calls, the breakers' three noises and four lookups
+// perf: the pack's nine cells and two noises (`floes.ts`), some twenty trig calls, the breakers' three noises and four lookups
 // a fragment (the land under it, the clouds over it, the mirror, what stands
 // in it), with three more only over the shelf or near a stone. It covers a
 // lot of screen, so keep it that small.

@@ -21,6 +21,20 @@ const CHURN = 0.7
 /** The way she must have on, as a part of her best, before she leaves any white, and to leave all of it. */
 const MAKES = [ 0.12, 0.55 ] as const
 
+/**
+ * The lane she leaves through the ice (`shared/floes.ts`): how wide, as a
+ * part of her beam, and how much way she must have on to open one at all.
+ * It closes behind her as the wake fades: the pack drifts back in.
+ */
+const LANE   = [ 1.5, 0.8 ] as const
+const SHOVES = [ 0.02, 0.2 ] as const
+
+/** What a boat under way does to the sea: the white she leaves, and how much of the ice she has pushed aside. */
+export interface Wake {
+  white: Node<'float'>
+  lane:  Node<'float'>
+}
+
 /** What a wake is worked out from: the place, the boat (its middle and the way its bow points), half its length and beam, where it has been, the time and the ripples' sum. */
 export interface Astern {
   at:    Node<'vec2'>
@@ -39,9 +53,10 @@ export interface Astern {
  * Drawn along where she has been (`wash.trail`), not straight astern, so it
  * bends where she turned. At her anchor she has been nowhere: every stretch
  * of it has no length, and there is no white. Nearest of four stretches is
- * found by hand, unrolled: a loop would be the same sums.
+ * found by hand, unrolled: a loop would be the same sums. Down the same
+ * line she has pushed the ice aside.
  */
-export function wakeOn ({ at, boat, hull, trail, now, chop }: Astern): Node<'float'> {
+export function wakeOn ({ at, boat, hull, trail, now, chop }: Astern): Wake {
   const places = [ boat.xy.add(boat.zw.mul(hull.x)), trail[0].xy, trail[0].zw, trail[1].xy, trail[1].zw ]
 
   let off: Node<'float'>    = float(1e3)
@@ -85,7 +100,11 @@ export function wakeOn ({ at, boat, hull, trail, now, chop }: Astern): Node<'flo
     .mul(smoothstep(-1.6, 1.2, chop.add(sin(dot(at, vec2(1.7, 2.3)).sub(now.mul(1.3))))))
     .mul(spent.oneMinus().pow(1.6))
 
-  return max(arm.mul(0.6), churn.mul(0.7)).mul(going)
+  const lane = smoothstep(hull.y.mul(LANE[0]), hull.y.mul(LANE[1]), off)
+    .mul(spent.oneMinus().pow(0.8))
+    .mul(smoothstep(SHOVES[0], SHOVES[1], pace))
+
+  return { white: max(arm.mul(0.6), churn.mul(0.7)).mul(going), lane }
 }
 
 /**

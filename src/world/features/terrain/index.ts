@@ -3,11 +3,12 @@ import * as THREE from 'three'
 import { max, mix, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2, vec3 } from 'three/tsl'
 
 import { DRIFT_EDGE, layDrifts } from '../../shared/drifts.ts'
+import { plateWhite, strandedOn } from '../../shared/floes.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { DEEP_WATER } from '../../shared/ground.ts'
 import { HEARTH } from '../../shared/lanterns.ts'
-import { floatAttribute, heldFloat } from '../../shared/nodes.ts'
+import { floatAttribute, heldFloat, vec4Attribute } from '../../shared/nodes.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { BANK, INSIDE } from '../../shared/peats.ts'
 import type { Noost } from '../../shared/noost.ts'
@@ -218,6 +219,13 @@ export function createTerrain (world: World): Feature {
       const ash  = uniform(new THREE.Color(PALETTE.peat).multiplyScalar(0.5))
 
       material.dye(colour => mix(colour, ash, smoothstep(1.15, 0.7, fromFire.add(land.grit.mul(0.25))).mul(BURNT)))
+
+      // The ice the ebb has set down on the strand (`shared/floes.ts`), its
+      // plates lying where the sea went from.
+      const stranded = strandedOn(positionWorld.xz, vec4Attribute('aLand').x, world.tide.nodes.ebb)
+      const floe     = uniform(new THREE.Color(PALETTE.foam))
+
+      material.dye(colour => mix(colour, floe.mul(plateWhite(stranded)).mul(land.grit.mul(ICE_GRAIN * 0.3).add(1)), stranded.plate))
 
       // The snow lies by the land's own word, not by its facets', and the
       // path is trodden through it: somebody has been up since it fell.
