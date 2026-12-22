@@ -65,6 +65,9 @@ const SNOW_CLINGS = [ 0.3, 0.52 ] as const
 const SNOW_OFF    = 0.9
 const SNOW_SMOOTH = 0.3
 
+/** The height over high water between which the tide's salt keeps the snow off the shore: its hem lies along the weed the last flood cast up. */
+const SNOW_SALT = [ 0.45, 1 ] as const
+
 /**
  * The frost on the land (`shared/frost.ts`): the height over high water
  * between which the salt keeps it off; the land's own grain between which
@@ -178,11 +181,13 @@ export function textureLand (world: World): Land {
   const weed   = wrack()
 
   // The snow: above the hill's line, which wanders, and the land's own
-  // grain in that, drifted a little by the same noise that beds the rock.
+  // grain in that, drifted a little by the same noise that beds the rock;
+  // and never under the tide's mark, however low the line.
   const snow = world.snow.nodes
   const lain = snow.deep(land.x.add(snow.wander(positionWorld.xz)).add(mid.mul(SNOW_GRAIN[0]))
     .add(fine.mul(SNOW_GRAIN[1]))).mul(smoothstep(SNOW_CLINGS[0], SNOW_CLINGS[1], steep).mul(SNOW_OFF)
     .oneMinus())
+    .mul(smoothstep(SNOW_SALT[0], SNOW_SALT[1], high.add(fine.mul(0.2))))
 
   // The frost: on every face the sun has gone from, furred over what
   // stands up of the turf, the heather and the rock, kept off by the salt.

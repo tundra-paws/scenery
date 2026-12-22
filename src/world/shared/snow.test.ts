@@ -8,13 +8,13 @@ import { createGround } from './ground.ts'
 import { createPath, findSummit } from './path.ts'
 import { createPeats } from './peats.ts'
 import { createShelter } from './shelter.ts'
-import { SNOW_GONE, SNOW_LINE, createSnow } from './snow.ts'
+import { SNOW_FOOT, SNOW_GONE, SNOW_LINE, createSnow } from './snow.ts'
 import { createWeather } from './weather.ts'
 import { createWind } from './wind.ts'
 import { createYard } from './yard.ts'
 
 
-describe('the first snow', () => {
+describe('the snow', () => {
   const wind    = createWind()
   const drift   = wind.driftAt(10)
   const stream  = createSeededRng(WORLD_SEED).fork('clouds:showers')
@@ -34,48 +34,82 @@ describe('the first snow', () => {
     layOutStanding({ rng: stream, along: wind.direction, drift: wind.driftAt(MORNING.at) }, 'morning', MORNING),
   ])
 
-  test('the postcards are taken on a fresh fall: the shower that has just gone over left nearly all of it, and none is falling', () => {
+  test('the postcards are taken on a fresh fall: the shower that has just gone over left nearly all of it, to the shore, and none is falling', () => {
     expect(weather.rainAt(10)).toBe(0)
     expect(snow.lyingAt(10)).toBeGreaterThan(0.9)
-    expect(snow.lineAt(10)).toBeLessThan(SNOW_LINE + 1.2)
+    expect(snow.lowAt(10)).toBeGreaterThan(0.95)
+    expect(snow.lineAt(10)).toBeLessThan(-3)
     expect(snow.lyingAt(-45)).toBeLessThan(0.05)
+    expect(snow.lowAt(-45)).toBe(0)
   })
 
-  test('it lies on the top, the cairn\'s dome and the moss, and never comes down to the house', () => {
+  test('a fresh fall lies whole from the top to the tide\'s mark: on the cairn\'s dome, the moss, the house and the strand\'s top', () => {
     expect(snow.coverAt(over(summit.x, summit.z), 10)).toBe(1)
 
     for (const bank of peats.banks)
       expect(snow.coverAt(over(bank.x, bank.z), 10)).toBe(1)
 
-    // The house, the kiln and the landing are under the line at its lowest, with room for a roof.
-    expect(over(shelter.x, shelter.z)).toBeLessThan(SNOW_LINE - 5)
-    expect(yard.kiln.floor - ground.waterLevel).toBeLessThan(SNOW_LINE - 5)
-    expect(snow.coverAt(over(shelter.x, shelter.z) + 5, 290)).toBe(0)
+    expect(snow.coverAt(over(shelter.x, shelter.z), 10)).toBe(1)
+    expect(snow.coverAt(yard.kiln.floor - ground.waterLevel, 10)).toBe(1)
+    expect(snow.coverAt(0.3, 10)).toBe(1)
   })
 
-  test('the line keeps between its lowest and the bare top, and is the same whenever it is asked', () => {
+  test('by noon it is off the low ground and lasts on the high: the house and the kiln are under that line, with room for a roof', () => {
+    expect(over(shelter.x, shelter.z)).toBeLessThan(SNOW_LINE - 5)
+    expect(yard.kiln.floor - ground.waterLevel).toBeLessThan(SNOW_LINE - 5)
+
+    expect(snow.lowAt(370)).toBe(0)
+    expect(snow.lineAt(370)).toBeGreaterThanOrEqual(SNOW_LINE)
+    expect(snow.coverAt(over(shelter.x, shelter.z) + 5, 370)).toBe(0)
+    expect(snow.coverAt(over(summit.x, summit.z), 370)).toBe(1)
+
+    for (const bank of peats.banks)
+      expect(snow.coverAt(over(bank.x, bank.z), 370)).toBeGreaterThan(0.5)
+  })
+
+  test('the line keeps between the foot of a whole fall and the bare top, and is the same whenever it is asked', () => {
     for (let time = -60; time < 1200; time += 6.7) {
       const line = snow.lineAt(time)
+      const low  = snow.lowAt(time)
 
-      expect(line).toBeGreaterThanOrEqual(SNOW_LINE)
+      expect(line).toBeGreaterThanOrEqual(SNOW_FOOT)
       expect(line).toBeLessThanOrEqual(SNOW_GONE)
+      expect(low).toBeGreaterThanOrEqual(0)
+      expect(low).toBeLessThanOrEqual(1)
       expect(snow.lineAt(time)).toBe(line)
     }
 
     expect(SNOW_GONE).toBeGreaterThan(over(summit.x, summit.z))
   })
 
-  test('it thaws from the foot up between showers, and a shower lays it again', () => {
-    for (let time = 16; time < 180; time += 8)
-      if (weather.rainAt(time) === 0 && weather.rainAt(time - 8) === 0)
-        expect(snow.lineAt(time)).toBeGreaterThan(snow.lineAt(time - 8))
+  test('no night takes it off the low ground, though the high ground\'s thins by the hour until the night\'s shower', () => {
+    for (let time = 16; time < 240; time += 8)
+      expect(snow.lowAt(time)).toBeGreaterThan(0.95)
 
-    // By the night's shower the line has climbed a good way up the dome, and the shower brings it back down.
-    expect(snow.lineAt(185)).toBeGreaterThan(snow.lineAt(10) + 4)
-    expect(snow.lineAt(230)).toBeLessThan(snow.lineAt(185) - 4)
+    expect(snow.lineAt(185)).toBeLessThan(-3)
+
+    // What lasts on the top has thinned a good way by the night's shower, and the shower makes it up.
+    expect(snow.lyingAt(185)).toBeLessThan(snow.lyingAt(10) - 0.3)
+    expect(snow.lyingAt(230)).toBeGreaterThan(snow.lyingAt(185) + 0.3)
 
     // It outlasts the wet: the stones are drying while the hill is still white.
     expect(snow.lyingAt(150)).toBeGreaterThan(weather.wetAt(150) + 0.15)
+  })
+
+  test('the morning\'s sun takes it from the foot up, and the afternoon\'s shower lays it to the shore again', () => {
+    // Once the morning's shower is over, the line climbs with every look at it until the low ground is clear.
+    for (let time = 300; time <= 332; time += 8) {
+      expect(weather.rainAt(time)).toBe(0)
+      expect(snow.lineAt(time)).toBeGreaterThan(snow.lineAt(time - 8) + 1)
+    }
+
+    expect(snow.lineAt(292)).toBeLessThan(4)
+    expect(snow.lineAt(345)).toBeGreaterThan(SNOW_LINE)
+
+    // The shower that crosses in the afternoon: no thaw under it, and white to the tide's mark after it.
+    expect(snow.lowAt(430)).toBe(0)
+    expect(snow.lowAt(465)).toBeGreaterThan(0.9)
+    expect(snow.coverAt(1.2, 465)).toBeGreaterThan(0.9)
   })
 
   test('is thin at its line and whole a little over it', () => {
@@ -91,10 +125,15 @@ describe('the first snow', () => {
     snow.step(10)
 
     expect(snow.lying.value).toBe(snow.lyingAt(10))
+    expect(snow.low.value).toBe(snow.lowAt(10))
 
     snow.step(185)
 
     expect(snow.lying.value).toBe(snow.lyingAt(185))
     expect(snow.lying.value).toBeLessThan(snow.lyingAt(10))
+
+    snow.step(370)
+
+    expect(snow.low.value).toBe(0)
   })
 })

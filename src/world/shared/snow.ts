@@ -3,19 +3,28 @@ import * as THREE from 'three'
 import { mix, mx_noise_float, normalWorldGeometry, positionWorld, smoothstep, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
+import { elevationAt } from './daylight.ts'
 import { HIGH_WATER } from './ground.ts'
 import { heldFloat } from './nodes.ts'
 import type { Held } from './nodes.ts'
 import { PALETTE } from './palette.ts'
 
 /**
- * How far down the hill a fresh fall lies, as a height over high water, and
- * where the line stands when the last of it has gone: over the summit. The
- * mill, the highest roof, is in it, and the brae above the fold; the house,
- * the kiln and everything by the shore are a roof's height under it.
+ * How far down the hill the snow lasts once the low ground has thawed, as a
+ * height over high water, and where the line stands when the last of it has
+ * gone: over the summit. The mill, the highest roof, is in what lasts, and
+ * the brae above the fold; the house, the kiln and everything by the shore
+ * are a roof's height under it.
  */
 export const SNOW_LINE = 14.2
 export const SNOW_GONE = 31
+
+/**
+ * The big snow: where the line stands on a whole fall. A hem's depth under
+ * the tide's mark, so all of the island is whole in it, the strand's top
+ * and the pier's deck: only the salt stops it (`SALT`).
+ */
+export const SNOW_FOOT = -4
 
 /** How far above its line the snow is still thin: the ground shows through it in a ragged hem. */
 const HEM = 3.4
@@ -33,6 +42,27 @@ const THAW = 130
 const MEMORY = THAW * 4
 const TICK   = 2
 
+/**
+ * The low ground's own clock. A fall whitens it in this many seconds of a
+ * shower's full fall (to two thirds), and no night takes it: it is the
+ * sun that does, from none of its strength at the first of these heights
+ * in degrees to all of it at the second, and at all of it the whole fall is
+ * off the low ground in `MELTS` seconds, from the shore up; and none of it
+ * while a shower is over the island, whose cloud has the sun. So what the
+ * afternoon's squall lays is there till the morning is well up, and is
+ * gone by noon to the line that lasts.
+ */
+const LAYS  = 7
+const MELTS = 62
+const SUN   = [ 16, 34 ] as const
+
+/**
+ * The height over high water between which the salt keeps it off: the
+ * tide takes it from the strand twice a day, and the spray from what
+ * stands at the water's edge.
+ */
+const SALT = [ 0.3, 0.75 ] as const
+
 /** How ragged the line is: the pitch of its wander along the hill, and how far up and down it goes. */
 const WANDER       = 0.085
 const WANDER_REACH = 2.6
@@ -49,24 +79,32 @@ interface Falls {
 }
 
 /**
- * The first snow: what the showers leave on the high ground.
+ * The snow: what the showers leave, on the high ground and, in the hard
+ * cold, all the way down to the tide's mark.
  *
- * The same shower that wets the landing whitens the top. Each one that
- * crosses the island lays it down to the line; between them it thaws from
- * the foot up, so the line climbs the hill until the next. One signal, like
- * the wet: the land, every stone on it and the far tops read it, and
- * nothing in it but the time and the showers.
+ * Each shower that crosses the island lays it to the shore. On the low
+ * ground it lies through the night and the sun takes it in the morning,
+ * from the foot up, as far as the line that lasts on the high ground; that
+ * one thaws by the hour, a little, until the next fall. One signal, like
+ * the wet: the land, everything that stands on it and the far tops read
+ * it, and nothing in it but the time, the showers and the sun's height.
  */
 export interface Snow {
 
-  /** How much of a fresh fall lies, 0 none to 1 all of it: written each step. */
+  /** How much of a fresh fall lies on the high ground, 0 none to 1 all of it: written each step. */
   readonly lying: Held<number>
+
+  /** How much of a fall still lies on the low ground, 0 thawed up to the line that lasts, 1 down to the shore: written each step. */
+  readonly low: Held<number>
 
   /** What a shader reads. */
   readonly nodes: SnowNodes
 
-  /** How much of a fresh fall lies at `time` seconds. */
+  /** How much of a fresh fall lies on the high ground at `time` seconds. */
   lyingAt (time: number): number
+
+  /** How much of a fall still lies on the low ground at `time`. */
+  lowAt (time: number): number
 
   /** The height over high water the snow lies down to at `time`. */
   lineAt (time: number): number
@@ -99,13 +137,23 @@ export interface SnowNodes {
   lies: Node<'float'>
 }
 
-/** The line for so much of a fall. */
-function lineOf (lying: number): number {
-  return SNOW_GONE - (SNOW_GONE - SNOW_LINE) * lying
+/** The line for so much of a fall on the high ground, and so much of one left on the low. */
+function lineOf (lying: number, low: number): number {
+  const lasts = SNOW_GONE - (SNOW_GONE - SNOW_LINE) * lying
+
+  return lasts + (SNOW_FOOT - lasts) * low
+}
+
+/** How much of its strength the sun thaws the low ground with at a height in degrees. */
+function thawFor (elevation: number): number {
+  const part = Math.min(Math.max((elevation - SUN[0]) / (SUN[1] - SUN[0]), 0), 1)
+
+  return part * part * (3 - 2 * part)
 }
 
 export function createSnow (weather: Falls): Snow {
   const lying = { value: 0 }
+  const low   = { value: 0 }
   const line  = { value: SNOW_GONE }
 
   const lyingAt = (time: number): number => {
@@ -117,14 +165,39 @@ export function createSnow (weather: Falls): Snow {
     return 1 - Math.exp(-fallen / FALL)
   }
 
+  // The low ground has no kernel to add up: what the sun takes it takes
+  // at a steady pace, to nothing. So it is walked forward from as far back
+  // as the hill remembers, on the clock's own ticks: a fall whole or a thaw
+  // done since then has forgotten where it started, and the answer is the
+  // time's alone.
+  const lowAt = (time: number): number => {
+    let lies = 0
+
+    for (let from = Math.floor((time - MEMORY) / TICK) * TICK; from < time; from += TICK) {
+      const span = Math.min(TICK, time - from)
+      const at   = from + span / 2
+
+      const falls = weather.rainAt(at)
+
+      lies += (1 - lies) * (1 - Math.exp(-falls * span / LAYS))
+      lies  = Math.max(0, lies - thawFor(elevationAt(at)) * (1 - falls) * span / MELTS)
+    }
+
+    return lies
+  }
+
+  const lineAt = (time: number): number => lineOf(lyingAt(time), lowAt(time))
+
   const level = heldFloat(line)
 
   const deep   = (height: Node<'float'>): Node<'float'> => smoothstep(level, level.add(HEM), height)
   const wander = (at: Node<'vec2'>): Node<'float'> => mx_noise_float(at.mul(WANDER)).mul(WANDER_REACH)
-  const over   = deep(positionWorld.y.sub(HIGH_WATER).add(wander(positionWorld.xz)))
+  const high   = positionWorld.y.sub(HIGH_WATER)
+  const over   = deep(high.add(wander(positionWorld.xz))).mul(smoothstep(SALT[0], SALT[1], high))
 
   return {
     lying,
+    low,
 
     nodes: {
       white: uniform(new THREE.Color(PALETTE.foam).multiplyScalar(WHITE)) as unknown as Node<'vec3'>,
@@ -136,20 +209,19 @@ export function createSnow (weather: Falls): Snow {
     },
 
     lyingAt,
-
-    lineAt (time) {
-      return lineOf(lyingAt(time))
-    },
+    lowAt,
+    lineAt,
 
     coverAt (height, time) {
-      const over = Math.min(Math.max((height - lineOf(lyingAt(time))) / HEM, 0), 1)
+      const over = Math.min(Math.max((height - lineAt(time)) / HEM, 0), 1)
 
       return over * over * (3 - 2 * over)
     },
 
     step (time) {
       lying.value = lyingAt(time)
-      line.value  = lineOf(lying.value)
+      low.value   = lowAt(time)
+      line.value  = lineOf(lying.value, low.value)
     },
   }
 }
@@ -161,4 +233,5 @@ export function snowed (colour: Node<'vec3'>, snow: SnowNodes, cover: Node<'floa
 
 // perf: trivial on the GPU — one uniform, and one noise a fragment of what
 // can be snowed on. On the CPU a step adds up 260 moments of the showers'
-// fall: a few thousand multiplies, as the wet does.
+// fall, twice: once for the high ground and once, with the sun's height at
+// each, for the low. A few thousand multiplies, as the wet does.

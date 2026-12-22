@@ -1,12 +1,14 @@
 // src/world/features/beyond/index.ts
 import * as THREE from 'three'
-import { cameraPosition, exp, exp2, float, length, max, mix, positionWorld } from 'three/tsl'
+import { cameraPosition, exp, exp2, float, length, max, mix, normalWorldGeometry, positionWorld, smoothstep } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
 import { createBeyondGeometry } from '../../shared/beyond.ts'
 import type { DaylightNodes } from '../../shared/daylight.ts'
+import { HIGH_WATER } from '../../shared/ground.ts'
 import { LitMaterial } from '../../shared/lit.ts'
 import { developed, printed } from '../../shared/output.ts'
+import type { SnowNodes } from '../../shared/snow.ts'
 import { fell, inWorld } from '../../shared/surface.ts'
 import type { Feature, World } from '../../world.ts'
 
@@ -24,6 +26,21 @@ const CLEAREST = 0.2
 
 /** How much of the zenith's blue is in the air in front of the land, away from the water. */
 const COOL = 0.3
+
+/**
+ * The island's snow on the far land (`shared/snow.ts`). The same fall lies
+ * to the shore there, and its line climbs as the island's does, this many
+ * times as far: to the tops it never leaves (`SNOWLINE`, baked) by the time
+ * the island's is back on its high ground. How far over its line it is
+ * still thin, how far the line wanders and at what pitch of the island's
+ * own wander; how level a face must be to hold it, a cliff staying dark;
+ * and the height the salt keeps it off.
+ */
+const FAR_RISE   = 4.6
+const FAR_HEM    = 16
+const FAR_WANDER = [ 0.22, 5 ] as const
+const FAR_LIES   = [ 0.16, 0.5 ] as const
+const FAR_SALT   = [ 0.6, 3 ] as const
 
 /**
  * The haze, by hand, in place of the fog: the far land's way to the screen.
@@ -48,6 +65,16 @@ function hazeOver (light: Node<'vec3'>, { horizon, zenith, skyGlow }: DaylightNo
   const air = printed(mix(mix(sky, zenith, COOL), sky, mist))
 
   return mix(developed(light), air, mix(hazed, 1, mist))
+}
+
+/** How much of the island's snow lies on a fragment of the far land. */
+function fallen (snow: SnowNodes): Node<'float'> {
+  const high = positionWorld.y.sub(HIGH_WATER)
+  const line = snow.line.max(0).mul(FAR_RISE)
+
+  return smoothstep(line, line.add(FAR_HEM), high.add(snow.wander(positionWorld.xz.mul(FAR_WANDER[0])).mul(FAR_WANDER[1])))
+    .mul(smoothstep(FAR_LIES[0], FAR_LIES[1], normalWorldGeometry.y))
+    .mul(smoothstep(FAR_SALT[0], FAR_SALT[1], high))
 }
 
 /**
@@ -82,6 +109,9 @@ export function createBeyond (world: World): Feature {
       // The same frost as the island's, on the far faces the sun has gone from.
       material.rimes(world.frost.nodes)
 
+      // And the same snow: to its shore on a fresh fall, thawing up to its tops.
+      material.snows(world.snow.nodes, fallen(world.snow.nodes))
+
       mesh      = new THREE.Mesh(createBeyondGeometry(world.beyond, world.quality.tier), material)
       mesh.name = 'beyond'
 
@@ -103,4 +133,5 @@ export function createBeyond (world: World): Feature {
 // perf: cheap — one draw call, no shadow pass (it neither casts nor takes
 // one: it is far outside the light's frustum). 9k triangles on desktop, 3k on
 // mobile, 16k on highEnd. The haze is a length, two exponentials and the sky's glow a
-// fragment, and the land is a thin band of the screen. Nothing per frame.
+// fragment, the snow one noise more, and the land is a thin band of the screen.
+// Nothing per frame.

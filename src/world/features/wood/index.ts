@@ -1,6 +1,6 @@
 // src/world/features/wood/index.ts
 import * as THREE from 'three'
-import { cos, dot, positionLocal, sin, smoothstep, step, vec2, vec3 } from 'three/tsl'
+import { cos, dot, normalWorldGeometry, positionLocal, sin, smoothstep, step, vec2, vec3 } from 'three/tsl'
 import { createNoise3D } from 'threejs-scenes/primitives'
 
 import { createLitMaterial } from '../../shared/lit.ts'
@@ -29,6 +29,14 @@ const FLUTTER = 0.11
 
 /** How far a trunk's vertex travels with a gust (`sway.z`) below which it is the dark, rough foot of the tree. */
 const FOOT = 0.5
+
+/**
+ * The snow in the wood (`shared/snow.ts`): how level a face must be to hold
+ * it, from none to all it will take, and how much that is: a crown is laden,
+ * not buried, and the gold shows under every white top.
+ */
+const LADEN = [ 0.3, 0.72 ] as const
+const HELD  = 0.94
 
 /**
  * Let the wood's material give to the wind. The wood is one mesh in world
@@ -101,6 +109,10 @@ export function createWoodFeature (world: World): Feature {
       const material = createLitMaterial(world, { name: 'wood', vertexColors: true, flatShading: false })
 
       material.sheds()
+
+      // A leaf sheds the rain, and a crown holds the snow all the same: on
+      // the top of every lump of it, on a stump's cut face and a log's back.
+      material.snows(world.snow.nodes, world.snow.nodes.over.mul(smoothstep(LADEN[0], LADEN[1], normalWorldGeometry.y)).mul(HELD))
 
       swayInWind(material, wind)
 

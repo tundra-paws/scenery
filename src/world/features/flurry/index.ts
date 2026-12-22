@@ -8,7 +8,6 @@ import { HIGH_WATER } from '../../shared/ground.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { heldFloat, vec4Attribute } from '../../shared/nodes.ts'
 import { printed } from '../../shared/output.ts'
-import { SNOW_LINE } from '../../shared/snow.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
@@ -33,9 +32,6 @@ const SWAY_RATE = 1.3
 /** A flake's width, from and to; and the least it may be as a part of how far off it is, so the far ones are still a pixel. */
 const WIDE = [ 0.018, 0.036 ] as const
 const FINE = 0.003
-
-/** How far under the hill's line a flake is still a flake: below that it is rain. */
-const MELT = 2.5
 
 /** How near the eye a flake may come before it is let go, from gone to whole: one on the lens is a white wall. */
 const NEAR = [ 0.6, 2.2 ] as const
@@ -111,10 +107,10 @@ function createFlakeGeometry (count: number, snowing: number, rng: SeededRng): T
  * box round the eye shows the part of it the eye is in. So the flakes stay
  * where they are as the camera moves through them, and shrink to nothing at
  * the box's rim. Each is turned to the eye and is the clouds' lit colour:
- * white, in the hour's light. It is a flake only over the hill's line (under
- * that it has melted, and is the rain's), and there are as many as the
- * shower is over the island: the first few as it comes on, all of them with
- * its middle over the land. Like the wet, the fall is the whole island's.
+ * white, in the hour's light. In the hard cold it is a flake all the way
+ * down to the sea, and there are as many as the shower is over the island:
+ * the first few as it comes on, all of them with its middle over the land.
+ * Like the wet, the fall is the whole island's.
  */
 function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): NodeMaterial {
   const material   = new NodeMaterial()
@@ -130,8 +126,9 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
   const toEye = cameraPosition.sub(at)
   const away  = length(toEye)
   const rim   = smoothstep(SIDE * 0.5, SIDE * 0.36, length(toEye.xz)).mul(smoothstep(TALL * 0.5, TALL * 0.38, toEye.y.abs()))
-  const snows = smoothstep(SNOW_LINE - MELT, SNOW_LINE + 1, at.y.sub(HIGH_WATER)).mul(smoothstep(flake.z.mul(0.9), flake.z.mul(0.9).add(0.1), heldFloat(falling)))
-    .mul(step(0, flake.w))
+  const dry   = smoothstep(-0.2, 0.3, at.y.sub(HIGH_WATER))
+  const snows = smoothstep(flake.z.mul(0.9), flake.z.mul(0.9).add(0.1), heldFloat(falling)).mul(step(0, flake.w))
+    .mul(dry)
 
   // In the hard cold, while nothing falls: a crystal, seen as it turns its
   // face to give the light to the eye, most of all looking toward the light.
@@ -147,7 +144,7 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
     .mul(heldFloat(falling).mul(4)
       .oneMinus()
       .max(0))
-    .mul(smoothstep(-0.2, 0.3, at.y.sub(HIGH_WATER)))
+    .mul(dry)
   const flaked = max(flake.w.abs(), away.mul(FINE)).mul(snows)
   const glint  = max(GLINT, away.mul(FINE)).mul(glints)
     .mul(smoothstep(NEAR_GLINT[0], NEAR_GLINT[1], away))
@@ -176,18 +173,17 @@ function createFlakeMaterial (world: World, { gone, sway, falling }: Fallen): No
 }
 
 /**
- * The flurry: the shower falling as snow over the high ground, and in the
+ * The flurry: the shower falling as snow, and in the
  * hard cold, while nothing falls, the diamond dust: the air itself frozen
  * into plates of ice too small to see, but for the one that turns its face
  * to the light as the eye passes. The light seen in the same ice standing
  * over the low sun is the sky's (`pillarLight`), and over the lamps is
  * `features/pillars`.
  *
- * The rain that wets the landing is white on the top (`shared/snow.ts`), and
- * while a shower is crossing the island whoever is up there is in it: flakes
+ * What a shower lets fall lies white to the tide's mark (`shared/snow.ts`),
+ * and while one is crossing the island whoever is on it is in it: flakes
  * coming down slantwise on the wind, slower than rain, round the eye. One
- * mesh, drawn only while it rains on the island and only from where a flake
- * could be seen: not at all from the water, nor on a dry hill.
+ * mesh, drawn only while it snows on the island or the dust is in the air.
  */
 export function createFlurryFeature (world: World): Feature {
   const fallen: Fallen = { gone: { value: new THREE.Vector3() }, sway: { value: 0 }, falling: { value: 0 }}
@@ -204,15 +200,12 @@ export function createFlurryFeature (world: World): Feature {
       mesh.visible       = false
 
       // The dust is everywhere, and every one of them is a crystal of it.
-      // Snow is only the first so many, and no flake is lower than the box
-      // under the eye: from the shore, or out on the water, none of them is
-      // over the line, and none is sent.
+      // Snow is only the first so many: with no dust in the air, the rest
+      // are not sent.
       const snowing = SNOWING[world.quality.tier] * 6
 
-      mesh.onBeforeRender = (_renderer, _scene, camera, geometry) => {
-        const high = camera.position.y - HIGH_WATER + TALL / 2 > SNOW_LINE - MELT
-
-        geometry.setDrawRange(0, world.frost.dust.value > DUST_SEEN ? Infinity : high ? snowing : 0)
+      mesh.onBeforeRender = (_renderer, _scene, _camera, geometry) => {
+        geometry.setDrawRange(0, world.frost.dust.value > DUST_SEEN ? Infinity : snowing)
       }
 
       // A pixel each, and brief: the ripples would lose them.
@@ -251,6 +244,5 @@ export function createFlurryFeature (world: World): Feature {
 // perf: cheap — one draw call of two triangles a flake (3.6k on a phone,
 // 18k on desktop), no shadow pass, not in the mirror: all of them in the
 // diamond dust (from `hero` too, which pays for them), the snow's share only
-// while a shower is over the island and the eye is high enough to see a
-// flake. A `mod`, two sines, a power and two cross products a vertex; a mix
+// while a shower is over the island. A `mod`, two sines, a power and two cross products a vertex; a mix
 // a fragment. A step is three remainders and the showers' fall on the CPU.
