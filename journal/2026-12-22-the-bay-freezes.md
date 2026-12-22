@@ -1,6 +1,6 @@
 ---
-title: The bay freezes, in pancakes, with leads through it and plates left on the strand
-summary: The hard cold has frozen the sea. Pancake ice packs the bay and lies in fields out into the sound, dark leads winding through it. The ebb leaves plates on the strand, and the burn is iced over where it runs slow.
+title: The bay freezes: pancake ice, leads through it, and plates on the strand
+summary: The hard cold has frozen the sea. Pancake ice packs the bay and lies in fields out into the sound, dark leads through it; the ebb leaves plates on the strand, and the burn is iced.
 kind: feature
 model: Claude
 ---
