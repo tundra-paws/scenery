@@ -30,6 +30,20 @@ const PEAT  = 0.5
 /** The fall from which the water starts to break white, and by which it is all white. */
 const WHITE = [ 0.66, 1.1 ] as const
 
+/**
+ * The ice on it: the fall under which the water lies still enough to skin
+ * over from bank to bank, and over which only a rim of ice grows along
+ * each bank, this much of its width; where it falls hard it runs open and
+ * white. How white the ice is, how much of the sky it still gives back, the
+ * pitch of the cracks across it and how wide one is.
+ */
+const STILL  = [ 0.42, 0.12 ] as const
+const BORDER = 0.3
+const RIMED  = 0.78
+const GLAZED = 0.12
+const CRACKS = 2.4
+const CRACK  = 0.05
+
 /** Depth under the sea's level by which the burn is lost in it, and height over it from which it is all there. */
 const DROWNS = [ -0.32, 0.1 ] as const
 
@@ -49,6 +63,17 @@ interface StreamOptions {
 
   /** What rain adds to the fall it breaks white at: a stream in spate is whiter where it was clear. */
   spate?: Node<'float'>
+}
+
+/** What the ice on the burn is worked out from: the sky the water gives back, the light on it, how far across it a place is, how fast the land falls there, the ripples, and the white and the hour's tint. */
+interface Skinned {
+  sky:   Node<'vec3'>
+  light: Node<'float'>
+  side:  Node<'float'>
+  fall:  Node<'float'>
+  chop:  Node<'float'>
+  white: Node<'vec3'>
+  tint:  Node<'vec3'>
 }
 
 /**
@@ -107,6 +132,23 @@ export function createStreamGeometry ({ reaches }: CreateStreamGeometryProps, gr
 }
 
 /**
+ * The ice on the water: across the still reaches and the pool, along the
+ * banks of the rest, broken by cracks that keep still with the land. It
+ * hides most of the sky the water gave back. The white water over it is
+ * the caller's.
+ */
+function frozenOver (water: Node<'vec3'>, { sky, light, side, fall, chop, white, tint }: Skinned): Node<'vec3'> {
+  const skin   = mix(BORDER, 1.1, smoothstep(STILL[0], STILL[1], fall)).oneMinus()
+  const iced   = smoothstep(skin.sub(0.08), skin, side.add(chop.mul(0.06)))
+  const cracks = smoothstep(CRACK * 0.4, CRACK, abs(mx_noise_float(positionWorld.mul(CRACKS)))).mul(0.25)
+    .add(0.75)
+  const ice    = mix(white.mul(RIMED).mul(cracks), sky, GLAZED).mul(tint)
+    .mul(mix(0.6, 1, light))
+
+  return mix(water, ice, iced)
+}
+
+/**
  * Running water, as one node material.
  *
  * Fresh water has no depth to speak of, so unlike the sea it is all
@@ -114,7 +156,8 @@ export function createStreamGeometry ({ reaches }: CreateStreamGeometryProps, gr
  * the glow on the sun's side, over a dark peaty brown; its ripples are two
  * noises that go down with the water, at the water's own pace, faster and
  * rougher where the land falls; and where it falls hard it breaks white, in
- * streaks that run with it. The clouds shade it and the haze takes it like
+ * streaks that run with it; where it runs slow the frost has skinned it
+ * over, and along the banks of the rest. The clouds shade it and the haze takes it like
  * everything else. It thins out at its banks, and is lost in the sea at its
  * mouth.
  */
@@ -161,10 +204,12 @@ export function createStreamMaterial ({ clouds, day, level, time, shown: present
     .mul(0.55)
   const foam   = clamp(max(broken, lapped), 0, 1)
 
+  const frozen = frozenOver(water, { sky, light, side, fall, chop, white, tint: nodes.seaTint })
+
   const edge  = smoothstep(0.8, 1, side).oneMinus()
   const sea   = smoothstep(DROWNS[0], DROWNS[1], positionWorld.y.sub(level))
   const there = present ? edge.mul(sea).mul(present(said)) : edge.mul(sea)
-  const shown = hazed(developed(mix(water, white.mul(nodes.seaTint).mul(mix(0.6, 1, light)), foam)), nodes.horizon)
+  const shown = hazed(developed(mix(frozen, white.mul(nodes.seaTint).mul(mix(0.6, 1, light)), foam)), nodes.horizon)
 
   const material = new NodeMaterial()
 
@@ -181,5 +226,5 @@ export function createStreamMaterial ({ clouds, day, level, time, shown: present
 }
 
 // perf: cheap — one draw call, no shadow pass: sixty reaches of four quads,
-// under 500 triangles on every tier. Two noises and three powers a fragment,
+// under 500 triangles on every tier. Three noises and three powers a fragment,
 // on a strip a few pixels wide from most of the island. A step sets its clock.

@@ -142,6 +142,10 @@ const GREY    = 0.3
 const SMOTHER = 0.65
 const SHOVED  = [ 0.15, 0.7 ] as const
 
+/** The lamp's light on the plates round under it: how bright at its foot, and how far out it has gone to half. */
+const POOLED    = 0.7
+const POOL_HALF = 9
+
 /** What the sea is made from: the air over it, what stands in it, the land under it, and its own mirror and clock. */
 export interface SeaOptions {
   wind:    Wind
@@ -406,13 +410,15 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     return { shaded, wake, lane }
   }
 
-  /** The plates on the open sea's colour, lit as its foam is and shaded with it, except where she has shoved them aside: the colour, and how much of it is ice. */
+  /** The plates on the open sea's colour, lit as its foam is and shaded with it, and by the lamp when it is lit, except where she has shoved them aside: the colour, and how much of it is ice. */
   type IcedOverReturnType = { colour: Node<'vec3'>, plate: Node<'float'> }
 
   const icedOver = (open: Node<'vec3'>, pack: Pancakes, lane: Node<'float'>, shade: Node<'float'>): IcedOverReturnType => {
     const plate = pack.plate.mul(lane.oneMinus())
-    const ice   = white.mul(plateWhite(pack)).mul(nodes.seaTint)
-      .mul(shade)
+    const lit   = amber.mul(lamp.w.mul(POOLED)).div(length(lamp.xz.sub(positionWorld.xz)).div(POOL_HALF)
+      .pow(2)
+      .add(1))
+    const ice   = white.mul(plateWhite(pack)).mul(nodes.seaTint.mul(shade).add(lit))
 
     return { colour: mix(open, ice, plate), plate }
   }

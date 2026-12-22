@@ -4,6 +4,7 @@ import { cameraPosition, exp2, float, floor, fract, hash, length, max, mix, mod,
 import { NodeMaterial } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
 
+import { DRIFT, coverOn } from '../../shared/floes.ts'
 import type { HeightMap } from '../../shared/height-map.ts'
 import { heldFloat, vec4Attribute } from '../../shared/nodes.ts'
 import type { Held } from '../../shared/nodes.ts'
@@ -24,6 +25,9 @@ const SPREAD = 1.5
 
 /** How deep the water must be under a wisp for it to rise, from none to all of it: the sand at the edge gives up nothing. */
 const DEPTH = [ 0.1, 0.8 ] as const
+
+/** How much less smoke the pack gives up than open water (`shared/floes.ts`): the ice lids the sea, and it steams from the leads and the open sound. */
+const LIDDED = 0.7
 
 /** How near the eye a wisp that is let go there may come, from gone to whole. */
 const NEAR = [ 1.5, 6 ] as const
@@ -67,7 +71,7 @@ interface Rising {
 /**
  * Where a wisp comes up, and how much of it there is: its place in the
  * lattice nearest the eye, moved aside each life and carried on the wind;
- * then the water under it, the box's rim, the eye, the street of smoke it
+ * then the water under it and the ice on that, the box's rim, the eye, the street of smoke it
  * is in, its time in the air, and the cold.
  */
 function riseOf (world: World, heights: HeightMap, { time, run, smoking }: SmokeHeld): Rising {
@@ -86,8 +90,10 @@ function riseOf (world: World, heights: HeightMap, { time, run, smoking }: Smoke
   const free = positionGeometry.xz.add(mod(wind, side)).add(aside)
   const foot = cameraPosition.xz.add(mod(free.sub(cameraPosition.xz).add(side.mul(0.5)), side)).sub(side.mul(0.5))
 
-  const land   = texture(heights.texture, foot.mul(heights.scale).add(0.5), float(0)).r
-  const water  = smoothstep(DEPTH[0], DEPTH[1], world.tide.nodes.level.sub(world.ground.waterLevel).sub(land))
+  const land  = texture(heights.texture, foot.mul(heights.scale).add(0.5), float(0)).r
+  const water = smoothstep(DEPTH[0], DEPTH[1], world.tide.nodes.level.sub(world.ground.waterLevel).sub(land))
+    .mul(coverOn(foot.sub(vec2(...world.wind.direction).mul(now.mul(DRIFT))), foot, land.negate()).mul(-LIDDED)
+      .add(1))
   const off    = length(foot.sub(cameraPosition.xz))
   const rim    = smoothstep(side.mul(RIM[1] / 2), side.mul(RIM[0] / 2), off)
   const inside = smoothstep(layer.y, layer.z, off)
