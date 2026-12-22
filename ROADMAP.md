@@ -15,8 +15,7 @@ big snow moved the wood and the low ground).
    shelves: no rock for spray, no cliff for a gloup.)
 3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
    light on the sea under them; the haar and the smoke lit where one crosses.
-4. **Ice**: on the burn's pool and the mill's lade, a foot of it along the tide's mark.
-5. **The showers snow**: the weather's streaks a veil like the squall's.
+4. **The showers snow**: the weather's streaks a veil like the squall's.
 
 Leftovers: lamplight on walls, a meteor, a moonbow; birds on the wreck; waders that
 rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behind stones.
@@ -24,9 +23,9 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
 ## Known problems
 
 - **The lights are the clock's** (`shared/lanterns.ts`): lit from `DAY - 24`, one every
-  0.85 s, out from second 214. Each stands by a rule (`room`, `world.ts`). Ice and kerb
-  are the waymarks' mesh; the flames one unlit mesh with the doorway's lamp; their
-  light is on the land only (the path's picture). The fire is the hearth's mesh, its
+  0.85 s, out from second 214, each by a rule (`room`). Ice and kerb are the waymarks'
+  mesh; the flames one unlit mesh with the doorway's lamp; their light is on the land
+  only (the path's picture). The fire is the hearth's mesh, its
   light a third point light; `FIRE` keeps it and its smoke off the tour (tests).
 
 - **The dust is the hour's** (`dustFor` in `shared/frost.ts`): the sun under 17
@@ -38,20 +37,23 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
   them from dusk, off lit ones 40 s after sunrise; blind to cast shadow. The land's
   mottle (`RIME_*`, `terrain/land.ts`) is under the snow till the thaw.
 
-- **The snow is one line for the whole island** (`shared/snow.ts`): at `SNOW_FOOT` on a
-  whole fall; the sun's height thaws it (`SUN`, `MELTS`: no night does) up to
-  `SNOW_LINE`, which lasts. A shower over any of it lays it, as the wet. What is lit
-  takes it by height and facet (`lies`), the land by its slope, off the path and the
-  tide's mark; clumps, blades and crowns on their tops (`over`). No aspect. The far
-  land's line is the island's times `FAR_RISE`. Under a whole fall half the tufts and
-  blades are not drawn (`BURIED`).
+- **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_FOOT` on a
+  whole fall; the sun thaws it (`SUN`, `MELTS`) up to `SNOW_LINE`. A shower lays it.
+  Lit things take it by height and facet (`lies`), the land by slope, off the path and
+  the tide's mark. No aspect. The far land's line is times `FAR_RISE`. Under a whole
+  fall half the tufts and blades are not drawn (`BURIED`).
 - **The drifts are the land's own triangles** (`shared/drifts.ts`): ribbons either side
   of every wall in `solids.walls`; `aDrift` lets them down as `snow.drifted` goes; they
   say they are high ground (`DRIFT_HIGH`) to stay white. None behind stones, stacks or
   the tower. The lee is north: `hero` sees only the windward banks.
 - **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in
   one mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own
-  copy of the land's height. Not in the mirror.
+  copy of the land's height, a third of it over the pack. Not in the mirror.
+- **The pack is a rule** (`shared/floes.ts`): by the sea's depth at high water and a
+  noise, drifting before the wind (`DRIFT`); the gannets' pool (`POOL`) keeps its
+  place. All in the sea's shader: no draw. The boat's lane is her wake's line and
+  closes with it. Plates on the strand are the land's (`strandedOn`); the burn's ice
+  is by its fall (`STILL`). It never thaws. Only the beacon lights it.
 - **The bow is drawn round the camera** (`features/bow`) in two typed showers' rain
   (`ASTERN`, `MORNING`): whole over the cairn from `east` and `skerry` at `--t 239` (tests).
 
@@ -109,19 +111,16 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
-- **The kelp is typed in to fit `hero`** (`KILNS` in `shared/kelp.ts`). The smoke is the
-  island's one mesh and rolls up the brae (`floor`, `CLEAR`): too far east it lies under
-  `summit`, too far west the leg from `island` to `shore` flies into it (tests). Not solid.
+- **The kelp is typed in to fit `hero`** (`KILNS` in `shared/kelp.ts`). Its smoke rolls up
+  the brae (`floor`, `CLEAR`), clear of `summit` and the leg to `shore` (tests).
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`). The
   flock is told (`clutter`); a visitor is not.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
   no boulder, pennant, smoke or waymark. A phone's smoke and spray are icosahedra.
-- **The catch is typed in to fit `hero`** (`FLAKES` in `shared/catch.ts`): three flakes
-  on the brae right of the tower. Timber, stones and gulls are the pier's
-  (`catch-gulls.ts`); the fish are one mesh in the sail's program, drawn to the hour's
-  count (`hungAt`). Not solid. The yair's gulls fly under the leg from `catch` to `flock`.
+- **The catch is typed in to fit `hero`** (`FLAKES` in `shared/catch.ts`). Timber, stones
+  and gulls are the pier's; the fish are one mesh in the sail's program (`hungAt`).
 - **The light's tower is the pier's** (`pier/tower.ts`); stair and lantern are the
   hearth's mesh. The lamp is a second point light (`pier/beacon.ts`).
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the

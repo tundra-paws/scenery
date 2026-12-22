@@ -103,10 +103,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   Its ice rings a low sun and the moon, a mock sun at either hand.
 - *The shafts.* A low sun's light seen in the haze: rays between what stands beside
   it, the hill's shadow under them. The moon's, fainter.
-- *Showers.* A few heavier clouds trail rain: one in the sound as the visit opens,
-  one gone over. What they leave (`world.weather`): stone and turf
-  shining with the sky, puddles, run-off, the burn in spate. Opposite a
-  low sun a bow stands in their rain.
+- *Showers.* A few clouds trail rain: one in the sound as the visit opens. What they
+  leave (`world.weather`): stone shining, puddles, run-off, the burn in spate. A bow.
 - *The squall.* The snow's showers going north as the visit opens: towers dark from
   the foot, lit at the head, a veil under.
 - *The big snow* (`world.snow`). A shower lays it to the tide's mark: the wood laden,
@@ -116,14 +114,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   all over from dusk to first light, puddles iced.
 - *The moor.* Above the worked ground the hill is heather, in patches: low faceted
   bushes on a mauve ground.
-- *The hour.* The other shared signal (`world.day`): where the sun is, and from that the
-  sky, the one light, the haze and the sea's colours. Sun and
-  moon are one light; the lamps are somebody's, lit at dusk.
-- *The tide.* The sea's clock (`world.tide`): it falls a fathom and comes back twice
-  a day, and is out as the visit opens. It bares the strand: runnels that hold
-  the sky, the burn fanned out over it, weed on every stone below the mark.
+- *The hour.* The other shared signal (`world.day`): the sun, and from it the sky, the
+  light, the haze, the sea. The lamps are somebody's, lit at dusk.
+- *The tide.* The sea's clock (`world.tide`): out as the visit opens, twice a day. It
+  bares the strand: runnels holding the sky, weed on every stone below the mark.
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
-- *The sea gives back.* A mirror, shaken by its ripples: the island and sky upside down.
+- *The sea gives back.* A mirror, shaken by its ripples, where the ice leaves it open.
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size.
 - *Distance.* What is far is seen through air: fainter, bluer.
@@ -136,7 +132,10 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The gannets.* White, black-handed, high; one folds and dives.
 - *The haar.* Sea fog in long banks on the water: in as the sun goes down, over the
   bay's low ground at night, burnt off by noon.
-- *The sea smoke.* In the hard cold the whole sea steams: wisps, gold against a low sun.
+- *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
+- *The pack* (`shared/floes.ts`). The bay frozen in pancakes, rims white, slush grey,
+  leads dark through it, out into the sound in fields; plates the ebb leaves on the
+  strand; the burn skinned where it runs slow.
 - *The diamond dust* (`frost.dust`). The air freezes too: a crystal glints round
   the eye as it turns, a pillar stands over the low sun, and at night over every lamp.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
