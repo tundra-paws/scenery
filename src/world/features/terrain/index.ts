@@ -1,11 +1,13 @@
 // src/world/features/terrain/index.ts
 import * as THREE from 'three'
-import { max, mix, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2 } from 'three/tsl'
+import { max, mix, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2, vec3 } from 'three/tsl'
 
+import { DRIFT_EDGE, layDrifts } from '../../shared/drifts.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { DEEP_WATER } from '../../shared/ground.ts'
 import { HEARTH } from '../../shared/lanterns.ts'
+import { floatAttribute, heldFloat } from '../../shared/nodes.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { BANK, INSIDE } from '../../shared/peats.ts'
 import type { Noost } from '../../shared/noost.ts'
@@ -50,6 +52,13 @@ const BURNT  = 0.75
 const CUT = 0.15
 
 /**
+ * What a vertex of a drift says its height over the water is (`aLand.x`):
+ * over the bare top, so it is white for as long as there is any of it,
+ * whatever the line has climbed to on the land it lies on.
+ */
+const DRIFT_HIGH = 48
+
+/**
  * The grid's triangles, without the cells that lie wholly under deep water.
  *
  * The sea hides everything below `BUILT` at every state of the tide, and
@@ -58,15 +67,14 @@ const CUT = 0.15
  * six indices in a row, and stays if any corner of it is above `floor`. Whole
  * cells, because the water reads its depth from the cell's four corners.
  */
-function cellsAbove (geometry: THREE.BufferGeometry, floor: number): number[] {
-  const position       = geometry.getAttribute('position')
-  const index          = geometry.getIndex()
+function cellsAbove (plane: THREE.BufferGeometry, floor: number, heights: ArrayLike<number>): number[] {
+  const index          = plane.getIndex()
   const kept: number[] = []
 
   for (let cell = 0; index && cell < index.count; cell += 6) {
     const corners = Array.from({ length: 6 }, (_, corner) => index.getX(cell + corner))
 
-    if (corners.some(corner => position.getY(corner) > floor))
+    if (corners.some(corner => heights[corner]! > floor))
       kept.push(...corners)
   }
 
@@ -106,6 +114,73 @@ function openTheFloor (material: LitMaterial, { x, z, fall, door }: Shelter, { b
     .and(hollow))
 }
 
+/**
+ * The land's geometry: the grid's corners at the land's heights, each
+ * saying what it is (`aLand`) and how many leaves lie on it (`aLitter`),
+ * and after them the drifts (`shared/drifts.ts`): ribbons of triangles of
+ * their own lying on the grid's, which say they are high ground and how far
+ * they go down as they thaw (`aDrift`, nothing for the land itself).
+ */
+function shapeLand (world: World): THREE.BufferGeometry {
+  const { ground, grid } = world
+  const plane            = new THREE.PlaneGeometry(ground.size, ground.size, grid.segments, grid.segments)
+
+  plane.rotateX(-Math.PI / 2)
+
+  const corners = plane.getAttribute('position')
+  const drifts  = layDrifts({
+    tier:       world.quality.tier,
+    lee:        world.wind.direction,
+    walls:      world.solids.walls,
+    floors:     world.solids.floors,
+    waterLevel: ground.waterLevel,
+    heightAt:   grid.heightAt,
+    pathAt:     world.path.distanceTo,
+    burnAt:     world.burn.distanceTo,
+  })
+  const count    = corners.count + drifts.depths.length
+  const position = new Float32Array(count * 3)
+  const said     = new Float32Array(count * 4)
+  const fallen   = new Float32Array(count)
+  const sunk     = new Float32Array(count)
+
+  // The plane's vertices are the grid's corners, in the grid's order, so
+  // each takes its height by index and its slope from its neighbours.
+  for (let index = 0; index < corners.count; index += 1) {
+    const column = index % grid.side
+    const height = grid.heights[index]!
+    const x      = corners.getX(index)
+    const z      = corners.getZ(index)
+
+    position.set([ x, height, z ], index * 3)
+    describeLand(world, x, z, grid.slopeAt(column, (index - column) / grid.side), height, said, index * 4)
+    fallen[index] = height > ground.waterLevel ? world.wood.litterAt(x, z, world.wind.direction) : 0
+  }
+
+  position.set(drifts.positions, corners.count * 3)
+
+  // Level, bare of heather and bracken, and no crag: only its height is
+  // said. And how far each place on it goes down as it thaws.
+  drifts.depths.forEach((depth, index) => {
+    said[(corners.count + index) * 4] = DRIFT_HIGH
+    sunk[corners.count + index]       = depth + DRIFT_EDGE
+  })
+
+  const geometry = new THREE.BufferGeometry()
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
+  geometry.setAttribute('aLand', new THREE.BufferAttribute(said, 4))
+  geometry.setAttribute('aLitter', new THREE.BufferAttribute(fallen, 1))
+  geometry.setAttribute('aDrift', new THREE.BufferAttribute(sunk, 1))
+  geometry.setIndex([ ...cellsAbove(plane, ground.waterLevel - BUILT, grid.heights), ...drifts.indices.map(index => index + corners.count) ])
+  geometry.computeVertexNormals()
+  geometry.computeBoundingBox()
+  geometry.computeBoundingSphere()
+  plane.dispose()
+
+  return geometry
+}
+
 /** The land: one heightfield mesh, textured a fragment (`land.ts`), shaded flat under its relief, its crags pushed out of true, the birches' leaves lying under them (`aLitter`), with the path and the ways to the shelter's door and the field gate worn into it, its foot wet where the sea runs up it, and its foreshore, bared by the ebb, wet and weedy from the last tide's mark down, the yair's pool lying on it. */
 export function createTerrain (world: World): Feature {
   let mesh: THREE.Mesh | null = null
@@ -116,38 +191,15 @@ export function createTerrain (world: World): Feature {
     name: 'terrain',
 
     build ({ scene }) {
-      const { ground, grid } = world
-      const geometry         = new THREE.PlaneGeometry(ground.size, ground.size, grid.segments, grid.segments)
-
-      geometry.rotateX(-Math.PI / 2)
-
-      const position = geometry.getAttribute('position')
-      const said     = new Float32Array(position.count * 4)
-      const fallen   = new Float32Array(position.count)
-
-      // The plane's vertices are the grid's corners, in the grid's order, so
-      // each takes its height by index and its slope from its neighbours.
-      for (let index = 0; index < position.count; index += 1) {
-        const column = index % grid.side
-        const height = grid.heights[index]!
-
-        position.setY(index, height)
-        describeLand(world, position.getX(index), position.getZ(index), grid.slopeAt(column, (index - column) / grid.side), height, said, index * 4)
-        fallen[index] = height > ground.waterLevel ? world.wood.litterAt(position.getX(index), position.getZ(index), world.wind.direction) : 0
-      }
-
-      geometry.setAttribute('aLand', new THREE.BufferAttribute(said, 4))
-      geometry.setAttribute('aLitter', new THREE.BufferAttribute(fallen, 1))
-      geometry.setIndex(cellsAbove(geometry, ground.waterLevel - BUILT))
-      geometry.computeVertexNormals()
-      geometry.computeBoundingBox()
-      geometry.computeBoundingSphere()
-
+      const geometry = shapeLand(world)
       const material = createLitMaterial(world, { name: 'terrain', roughness: 0.96 })
       const land     = textureLand(world)
 
       material.finish(land.surface)
-      material.positionNode = land.position
+
+      // A drift goes down into the land as it thaws, each place on it by its
+      // own depth, so its edges draw in and its crest is the last of it.
+      material.positionNode = land.position.sub(vec3(0, floatAttribute('aDrift').mul(heldFloat(world.snow.drifted).oneMinus()), 0))
 
       wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way, world.kelp.way, world.catch.way, world.catch.lane ], traceTrods(world, world.seed), world.lanterns.lights)
 
@@ -206,6 +258,7 @@ export function createTerrain (world: World): Feature {
 
 // perf: medium — one draw call (two with its shadow pass). 10k triangles on the
 // mobile tier, 28k on desktop, 55k on highEnd: the grid less the part of
-// it under deep water. The path is one small texture and one lookup a fragment
+// it under deep water, and the drifts' ribbons in the same call (under 1k on
+// a phone, 2k on desktop). The path is one small texture and one lookup a fragment
 // (`wear.ts`), the wet sand two sines (`wet.ts`). Built once; a step sets the
 // wash's clock.

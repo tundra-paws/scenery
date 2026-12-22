@@ -57,6 +57,16 @@ const MELTS = 62
 const SUN   = [ 16, 34 ] as const
 
 /**
+ * The drifts' clock (`shared/drifts.ts`): the wind is this many seconds of
+ * a full fall heaping them (to two thirds), and the sun at all its
+ * strength this many taking them. Packed snow goes slowly: the wedges
+ * behind the dykes are white on green ground through the afternoon, and
+ * small by the time the next shower comes.
+ */
+const HEAPS      = 10
+const DRIFT_GOES = 270
+
+/**
  * The height over high water between which the salt keeps it off: the
  * tide takes it from the strand twice a day, and the spray from what
  * stands at the water's edge.
@@ -97,6 +107,9 @@ export interface Snow {
   /** How much of a fall still lies on the low ground, 0 thawed up to the line that lasts, 1 down to the shore: written each step. */
   readonly low: Held<number>
 
+  /** How much of the drifts in the lee of the walls is left, 0 none to 1 as deep as they come: written each step. */
+  readonly drifted: Held<number>
+
   /** What a shader reads. */
   readonly nodes: SnowNodes
 
@@ -105,6 +118,9 @@ export interface Snow {
 
   /** How much of a fall still lies on the low ground at `time`. */
   lowAt (time: number): number
+
+  /** How much of the drifts is left at `time`. */
+  driftedAt (time: number): number
 
   /** The height over high water the snow lies down to at `time`. */
   lineAt (time: number): number
@@ -152,9 +168,10 @@ function thawFor (elevation: number): number {
 }
 
 export function createSnow (weather: Falls): Snow {
-  const lying = { value: 0 }
-  const low   = { value: 0 }
-  const line  = { value: SNOW_GONE }
+  const lying   = { value: 0 }
+  const low     = { value: 0 }
+  const drifted = { value: 0 }
+  const line    = { value: SNOW_GONE }
 
   const lyingAt = (time: number): number => {
     let fallen = 0
@@ -165,26 +182,29 @@ export function createSnow (weather: Falls): Snow {
     return 1 - Math.exp(-fallen / FALL)
   }
 
-  // The low ground has no kernel to add up: what the sun takes it takes
-  // at a steady pace, to nothing. So it is walked forward from as far back
-  // as the hill remembers, on the clock's own ticks: a fall whole or a thaw
-  // done since then has forgotten where it started, and the answer is the
-  // time's alone.
-  const lowAt = (time: number): number => {
+  // What the sun takes has no kernel to add up: it goes at a steady pace,
+  // to nothing. So it is walked forward from as far back as the hill
+  // remembers, on the clock's own ticks: a fall whole or a thaw done since
+  // then has forgotten where it started, and the answer is the time's
+  // alone. `lays` is how fast a fall brings it, `goes` how fast the sun
+  // takes it.
+  const laidAt = (time: number, lays: number, goes: number): number => {
     let lies = 0
 
     for (let from = Math.floor((time - MEMORY) / TICK) * TICK; from < time; from += TICK) {
-      const span = Math.min(TICK, time - from)
-      const at   = from + span / 2
-
+      const span  = Math.min(TICK, time - from)
+      const at    = from + span / 2
       const falls = weather.rainAt(at)
 
-      lies += (1 - lies) * (1 - Math.exp(-falls * span / LAYS))
-      lies  = Math.max(0, lies - thawFor(elevationAt(at)) * (1 - falls) * span / MELTS)
+      lies += (1 - lies) * (1 - Math.exp(-falls * span / lays))
+      lies  = Math.max(0, lies - thawFor(elevationAt(at)) * (1 - falls) * span / goes)
     }
 
     return lies
   }
+
+  const lowAt     = (time: number): number => laidAt(time, LAYS, MELTS)
+  const driftedAt = (time: number): number => laidAt(time, HEAPS, DRIFT_GOES)
 
   const lineAt = (time: number): number => lineOf(lyingAt(time), lowAt(time))
 
@@ -198,6 +218,7 @@ export function createSnow (weather: Falls): Snow {
   return {
     lying,
     low,
+    drifted,
 
     nodes: {
       white: uniform(new THREE.Color(PALETTE.foam).multiplyScalar(WHITE)) as unknown as Node<'vec3'>,
@@ -210,6 +231,7 @@ export function createSnow (weather: Falls): Snow {
 
     lyingAt,
     lowAt,
+    driftedAt,
     lineAt,
 
     coverAt (height, time) {
@@ -219,9 +241,10 @@ export function createSnow (weather: Falls): Snow {
     },
 
     step (time) {
-      lying.value = lyingAt(time)
-      low.value   = lowAt(time)
-      line.value  = lineOf(lying.value, low.value)
+      lying.value   = lyingAt(time)
+      low.value     = lowAt(time)
+      drifted.value = driftedAt(time)
+      line.value    = lineOf(lying.value, low.value)
     },
   }
 }
@@ -233,5 +256,6 @@ export function snowed (colour: Node<'vec3'>, snow: SnowNodes, cover: Node<'floa
 
 // perf: trivial on the GPU — one uniform, and one noise a fragment of what
 // can be snowed on. On the CPU a step adds up 260 moments of the showers'
-// fall, twice: once for the high ground and once, with the sun's height at
-// each, for the low. A few thousand multiplies, as the wet does.
+// fall, three times: once for the high ground and, with the sun's height at
+// each, once for the low and once for the drifts. A few thousand
+// multiplies, as the wet does.
