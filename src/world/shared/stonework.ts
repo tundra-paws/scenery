@@ -1,0 +1,246 @@
+// src/world/shared/stonework.ts
+import { abs, clamp, dot, fwidth, hash, instanceIndex, length, max, min, mix, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, uniform, varying, vec2, vec3 } from 'three/tsl'
+import type { Node } from 'three/webgpu'
+
+import { HIGH_WATER } from './ground.ts'
+import { wrack, wrackOn } from './shore.ts'
+import { BLOCK } from './stone.ts'
+import { grain, grit, ink, toned, vein } from './surface.ts'
+import type { Seen, Surface } from './surface.ts'
+
+/** How much of a stone's own colour the weed hides where it grows. */
+const WEEDED = 0.9
+
+/**
+ * The beds. Flagstone was laid down as mud, a season to a sheet: every
+ * stone of it is leaves a finger thick, and splits along them. Their
+ * cycles a unit of the stone's own space, along the bed and through it
+ * (they hardly wander: a bed is flat); how much lighter and darker the
+ * leaves are, and how far one stands out of the next on a weathered side;
+ * the same for the partings between them, how wide one is, how dark, and
+ * how deep it is weathered in.
+ */
+const BEDS     = [ 0.13, 6.5, 0.13 ] as const
+const BED_TONE = 0.14
+const BED_HIGH = 0.008
+const PARTING  = { pitch: [ 0.09, 2.3, 0.09 ], wide: 0.05, dark: 0.2, deep: 0.014 } as const
+
+/**
+ * A block's edges (`BLOCK` in `shared/stone.ts`), as shares of the way
+ * from the middle of a face to its edge. The arris: how much of that is
+ * knocked round, how much more or less of it where the stone chipped, and
+ * how deep the rounding goes in world units. The joint: how far in from the
+ * edge the neighbours take the sky off a face, how dark that makes it at
+ * the edge, how much darker the open joint itself is, and how far the
+ * middle of a face stands proud of its edges.
+ */
+const ARRIS = { wide: 0.2, chipped: 0.5, deep: 0.04 } as const
+const JOINT = { reach: 0.5, shade: 0.3, open: 0.55, proud: 0.02 } as const
+
+/** How much of a block's own space a pixel may cover before its arris is too fine to draw, and by which it is gone: then only the joint's shade is left. */
+const FINE = [ 0.035, 0.12 ] as const
+
+/** How much lighter or darker than the next a walling stone is, and how much warmer or colder: no two came off the same bed. */
+const ODD  = 0.22
+const WARM = [ 1.05, 1, 0.93 ] as const
+const COLD = [ 0.95, 1, 1.06 ] as const
+
+/** A split face is younger than a boulder's skin: this much of a boulder's cracks. */
+const SOUND = 0.15
+
+/**
+ * The lichen, by aspect. The way the weather and the light come from: the
+ * south, and a little west of it. A crust grows where there is light, so
+ * on a stone's top and its sunward faces (`LIT`: what a face has before
+ * either, what its top adds, what its turn to the sun adds), in patches,
+ * and takes this much of the stone's colour toward its own grey-green.
+ * A face turned north never dries: it is darker by `DAMP`, and moss takes
+ * this much of it, in the joints first.
+ */
+const SUNWARD = [ -0.42, 0.91 ] as const
+const LIT     = { base: 0.4, top: 0.7, turn: 0.5 } as const
+const CRUSTED = 0.42
+const DAMP    = 0.16
+const MOSSED  = 0.5
+
+/**
+ * The snow a wall holds. A fall does not lie on a wall's face, but the
+ * wind packs it into every bed joint, on the round of the stone under
+ * (`ledge`, the share of a face's height it takes), and plasters it in
+ * patches on the faces it drove at (`stuck`: how square to the wind a
+ * face must be, from none to all of it, and how much of such a face).
+ */
+const HELD = { ledge: 0.34, stuck: [ 0.3, 0.95 ], share: 0.7, far: 0.3 } as const
+
+/** How much thicker the hoar is on an arris than on a face: frost grows on an edge first. */
+const EDGE_RIME = 1.1
+
+/** How a stone came to be where it is. */
+export interface Won {
+
+  /** Split off its bed and laid in a wall: a block (`createBlockGeometry`), with arrises, a face and joints. Otherwise it lies as it fell. */
+  dressed?: boolean
+
+  /** How much of its bedding shows: all of it, unless it only borrows the stone's program (bound straw, cut peat). */
+  bedded?: number
+}
+
+/** Where on a block a fragment is. */
+interface Hewn {
+
+  /** 1 on an arris, 0 on the face: narrow, and nothing from far off. */
+  arris: Node<'float'>
+
+  /** 1 at a face's edge, 0 at its middle: wide and soft. */
+  joint: Node<'float'>
+
+  /** 1 along the top of a face that stands: the round a joint's snow lies on. */
+  ledge: Node<'float'>
+
+  /** How much of the fine of it is drawn at this distance. */
+  near: Node<'float'>
+}
+
+/**
+ * Where on a block a fragment is, from its place in the block's own space:
+ * the face it is on is the axis it is furthest out along, and how near an
+ * edge it is, the next furthest. `chip` moves the arris in and out.
+ */
+function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
+  const out   = abs(own).div(vec3(BLOCK.x, BLOCK.y, BLOCK.z))
+  const most  = max(out.x, max(out.y, out.z))
+  const least = min(out.x, min(out.y, out.z))
+  const edge  = out.x.add(out.y).add(out.z)
+    .sub(most)
+    .sub(least)
+    .oneMinus()
+    .max(0)
+  const near  = smoothstep(FINE[0], FINE[1], length(fwidth(own))).oneMinus()
+  const stood = smoothstep(0.02, 0.1, most.sub(out.y))
+  const ledge = smoothstep(1 - HELD.ledge, 1, own.y.div(BLOCK.y)).mul(stood)
+
+  return {
+    arris: smoothstep(0, chip.mul(ARRIS.chipped).add(1)
+      .mul(ARRIS.wide), edge).oneMinus()
+      .mul(near),
+    joint: smoothstep(0, JOINT.reach, edge).oneMinus(),
+    ledge: mix(HELD.far, ledge, near),
+    near,
+  }
+}
+
+/**
+ * Stone: boulders, everything stacked or walled from them, the reef.
+ *
+ * Blotched in patches a stride across, mottled within them, gritty close
+ * to, and cracked, the cracks dark and cut in. It is flagstone: in leaves,
+ * which show on every side of it as bands and as partings weathered in,
+ * each stone's its own and lying as the stone lies. Lichen has crusted it
+ * where the light is, on its top and its faces to the south; its north
+ * side is dark with the wet, and mossed. Its own grey comes from the
+ * material and the instance.
+ *
+ * A stone that was split and laid (`dressed`) is a block, and where on the
+ * block a fragment is says the rest: its arrises are knocked round and
+ * chipped, its face stands proud of its edges, and the stones beside it
+ * take the sky off those, so a wall is drawn by its joints. No two are one
+ * grey. The snow is driven into its bed joints and stuck on its windward
+ * face (`holds`); the hoar is thickest on its arrises (`rimed`).
+ *
+ * And where it stands in the tide it is the sea's: from a little under high
+ * water down it is grown over with weed (`shore.ts`), dark and lumpy, in a
+ * ragged line the ebb shows on every stone alike, wherever in the world it
+ * was put. A stone up the hill never knows.
+ *
+ * Every stone is one program, laid or not: what a boulder is not is
+ * multiplied by nothing.
+ */
+export function stone (seen: Seen, { dressed = false, bedded = 1 }: Won = {}): Surface {
+  const laid   = uniform(dressed ? 1 : 0)
+  const leaved = uniform(bedded)
+
+  const blotch = grain(seen, 0.7)
+  const mottle = grain(seen, 2.3)
+  const fine   = grit(seen, 8.5)
+  const crack  = vein(seen, 1.15, 0.045).mul(mix(1, SOUND, laid))
+  const weed   = wrackOn(positionWorld.y.sub(HIGH_WATER), blotch.mul(0.6).add(mottle.mul(0.4)))
+  const fronds = wrack()
+
+  // Which stone of its mesh this is, as a number of its own: the beds are
+  // read in the stone's own space, which every stone of a mesh shares, and
+  // this moves each to another part of the bed.
+  const one    = varying(hash(instanceIndex)) as unknown as Node<'float'>
+  const own    = positionGeometry
+  const within = { at: own.add(vec3(one.mul(61), one.mul(37), one.mul(23))), pixel: length(fwidth(own)), fine: seen.fine }
+  const leaf   = grain(within, BEDS).mul(leaved)
+  const parted = vein(within, PARTING.pitch, PARTING.wide).mul(leaved)
+
+  const { arris, joint, ledge } = hewn(own, mottle)
+  const shut                    = joint.mul(joint).mul(JOINT.shade)
+    .add(arris.mul(arris).mul(arris)
+      .mul(JOINT.open))
+    .mul(laid)
+  const odd                     = mix(vec3(...COLD), vec3(...WARM), one.mul(13.7).fract()).mul(one.sub(0.5).mul(ODD)
+    .add(1))
+
+  // By aspect: the facet's own turn to the sky and to the south.
+  const facet  = normalWorldGeometry
+  const turned = dot(facet.xz, vec2(...SUNWARD))
+  const light  = clamp(facet.y.max(0).mul(LIT.top)
+    .add(turned.mul(LIT.turn))
+    .add(LIT.base), 0, 1)
+  const crust = smoothstep(0.22, 0.42, mottle.add(blotch.mul(0.5)).add(light.sub(0.5).mul(0.6)))
+  const damp  = smoothstep(0.1, 0.75, turned.negate()).mul(facet.y.max(0).oneMinus())
+  const moss  = damp.mul(smoothstep(-0.15, 0.3, blotch.sub(mottle.mul(0.4)))).mul(mix(0.45, 1, joint.mul(laid)))
+
+  const sage  = mix(ink('cairn'), ink('grassDry'), 0.45).mul(1.3)
+  const green = ink('grass').mul(0.5)
+
+  return {
+    colour: plain => {
+      const grey    = toned(mix(plain, plain.mul(odd), laid), blotch.mul(0.5).add(mottle.mul(0.3))
+        .add(fine.mul(0.3))
+        .add(leaf.mul(BED_TONE / 0.34)), 0.34)
+        .mul(parted.mul(-PARTING.dark).add(1))
+        .mul(crack.mul(-0.5).add(1))
+      const crusted = mix(grey, toned(sage, mottle.mul(0.6).add(fine.mul(0.4)), 0.25), crust.mul(CRUSTED))
+      const mossed  = mix(crusted.mul(damp.mul(-DAMP).add(1)), toned(green, mottle, 0.3), moss.mul(MOSSED))
+
+      return mix(
+        mossed.mul(shut.oneMinus()),
+        toned(fronds, mottle.mul(0.7).add(fine.mul(0.4)), 0.4),
+        weed.mul(WEEDED),
+      )
+    },
+
+    height: blotch.mul(0.07).add(mottle.mul(0.035))
+      .add(fine.mul(0.006))
+      .add(crust.mul(0.012))
+      .add(leaf.mul(BED_HIGH))
+      .sub(parted.mul(PARTING.deep))
+      .sub(crack.mul(0.04))
+      .sub(arris.mul(arris).mul(ARRIS.deep)
+        .add(joint.mul(joint).mul(JOINT.proud))
+        .mul(laid))
+      .add(weed.mul(mottle).mul(0.05)),
+
+    holds: snow => {
+      const square = dot(facet.xz, vec2(-snow.lee[0], -snow.lee[1]))
+      const stuck  = smoothstep(HELD.stuck[0], HELD.stuck[1], square).mul(smoothstep(0.05, 0.4, blotch.add(mottle.mul(0.5))))
+        .mul(HELD.share)
+      const packed = ledge.mul(smoothstep(-0.35, 0.25, mottle.add(blotch.mul(0.5)))).mul(mix(0.45, 1, smoothstep(-0.3, 0.5, square)))
+
+      return max(snow.lies, max(stuck, packed).mul(snow.over)
+        .mul(laid))
+    },
+
+    rimed: frost => frost.lies.mul(arris.mul(EDGE_RIME).mul(laid)
+      .add(1)).clamp(0, 1),
+  }
+}
+
+// perf: five gradient noises a fragment of stone (six on desktop, with the
+// grit): the blotch, the mottle and the crack it always had, and two for the
+// beds, read in the stone's own space. Where on a block a fragment is costs
+// a dozen multiplies and no lookup, and is worked out on boulders too, for
+// nothing: that keeps every stone in the world one program.

@@ -402,11 +402,21 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   /**
    * Give the surface its texture (`shared/surface.ts`): the pattern's colour
    * as one more dye, and its relief as the normal the light is worked out
-   * from, so a facet is no longer one flat tone.
+   * from, so a facet is no longer one flat tone. And how the snow and the
+   * frost take to it, where the surface says (`holds`, `rimed`).
    */
   finish (surface: Surface): void {
     this.dye(surface.colour)
     this.surface = surface
+
+    // A surface that holds the snow or the frost its own way says how,
+    // unless the material was told how much lies on it.
+    if (this.snowed && surface.holds && this.snowed.cover === this.snowed.snow.lies)
+      this.snowed.cover = surface.holds(this.snowed.snow)
+
+    if (this.rimed && surface.rimed && this.rimed.cover === this.rimed.frost.lies)
+      this.rimed.cover = surface.rimed(this.rimed.frost)
+
     this.shape()
   }
 }

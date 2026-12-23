@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { commitInstances, disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { inWorld, stone, turf } from '../../shared/surface.ts'
+import { stone } from '../../shared/stonework.ts'
+import { inWorld, turf } from '../../shared/surface.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
 import { createPeatGeometry, layPeats } from './lay.ts'
@@ -40,7 +41,7 @@ export function createPeatsFeature (world: World): Feature {
       const laid = createLitMaterial(world, { name: 'peats-laid' })
 
       cut.finish(turf(inWorld(quality.tier)))
-      laid.finish(stone(inWorld(quality.tier)))
+      laid.finish(stone(inWorld(quality.tier), { bedded: 0 }))
 
       body               = new THREE.Mesh(createBodyGeometry(world.peats, surface, rng.fork('peats:body')), cut)
       body.name          = 'peats-body'

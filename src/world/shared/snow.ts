@@ -173,6 +173,9 @@ export interface SnowNodes {
 
   /** What it is as a surface, wherever it lies (`shared/snowpack.ts`): dunes, ridges the wind cut, crystals. */
   pack: Snowpack
+
+  /** The way the wind that laid it went, on the ground: what faces the other way was driven at. */
+  lee: readonly [number, number]
 }
 
 /** The line for so much of a fall on the high ground, and so much of one left on the low. */
@@ -251,6 +254,7 @@ export function createSnow (weather: Falls, { lee, tier }: Lie = { lee: [ 1, 0 ]
       over,
       lies:  over.mul(smoothstep(LIES[0], LIES[1], flat)),
       pack:  snowpack(inWorld(tier), lee),
+      lee,
     },
 
     lyingAt,

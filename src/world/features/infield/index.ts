@@ -5,8 +5,9 @@ import { createLitMaterial } from '../../shared/lit.ts'
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
-import { createStoneGeometry } from '../../shared/stone.ts'
-import { inItself, inWorld, stone as stonework, tilth, timber } from '../../shared/surface.ts'
+import { createBlockGeometry } from '../../shared/stone.ts'
+import { stone as stonework } from '../../shared/stonework.ts'
+import { inItself, inWorld, tilth, timber } from '../../shared/surface.ts'
 import { RANGE } from '../../shared/tide.ts'
 import type { Feature, World } from '../../world.ts'
 import { sowBarley } from './barley.ts'
@@ -91,14 +92,14 @@ export function createInfieldFeature (world: World): Feature {
 
       // Each in its own grain: the dyke's stone where it lies, the rigs' earth
       // where it was turned (before the crop on it bows), the gate's boards along their rails.
-      stone.finish(stonework(inWorld(world.quality.tier)))
+      stone.finish(stonework(inWorld(world.quality.tier), { dressed: true }))
       earth.finish(tilth(inItself(world.quality.tier)))
       wetRigs(earth, world.weather, world.day.nodes)
       wood.finish(timber(inItself(world.quality.tier)))
 
       // Hundreds of stones, each a few pixels: twenty facets apiece on every
       // tier since they have a grain, which carries them where eighty did.
-      const cut = createStoneGeometry(rng.fork('infield:shape').int(1, 1_000_000), 0)
+      const cut = createBlockGeometry(rng.fork('infield:shape').int(1, 1_000_000))
 
       dyke = layDyke(cut, cut, stone, rng.fork('infield:lay'), ground, infield, [ world.mill.gate ])
 
@@ -116,7 +117,7 @@ export function createInfieldFeature (world: World): Feature {
       // its cracks read as straw at a stook's size. Their colour is their own.
       const straw = createLitMaterial(world, { name: 'infield-stooks' })
 
-      straw.finish(stonework(inWorld(world.quality.tier)))
+      straw.finish(stonework(inWorld(world.quality.tier), { bedded: 0 }))
       stooks = standStooks(field.stooks, straw, rng.fork('infield:stooks'))
 
       // The ears are many and small; in the sea the rigs' colour is enough.

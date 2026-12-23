@@ -4,8 +4,9 @@ import * as THREE from 'three'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { createStoneGeometry } from '../../shared/stone.ts'
-import { inWorld, stone as stonework, turf } from '../../shared/surface.ts'
+import { createBlockGeometry } from '../../shared/stone.ts'
+import { stone as stonework } from '../../shared/stonework.ts'
+import { inWorld, turf } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
@@ -57,13 +58,13 @@ export function createShelterFeature (world: World): Feature {
       const built = createLitMaterial(world, { name: 'shelter-body', vertexColors: true })
 
       // The walls are the island's stone, the roof its turf: the same grain as both.
-      stone.finish(stonework(inWorld(world.quality.tier)))
+      stone.finish(stonework(inWorld(world.quality.tier), { dressed: true }))
       built.finish(turf(inWorld(world.quality.tier)))
 
       // Twenty facets a stone on every tier, as the dykes, the mill, the
       // pier and the böd have: two hundred of them, drawn for the sun's
       // shadow as well as for the eye, and the grain carries them.
-      walls = layWalls(createStoneGeometry(rng.fork('shelter:shape').int(1, 1_000_000), 0), stone, rng.fork('shelter:lay'), land)
+      walls = layWalls(createBlockGeometry(rng.fork('shelter:shape').int(1, 1_000_000)), stone, rng.fork('shelter:lay'), land)
 
       // And leaves them out of the sea's mirror, as it does the dykes': the
       // house it gives back is its dark body under its roof. Nor do they

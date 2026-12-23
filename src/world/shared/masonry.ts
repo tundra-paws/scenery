@@ -7,6 +7,9 @@ import { PALETTE } from './palette.ts'
 /** Length of wall a stone takes up, more or less. */
 const STONE = 0.95
 
+/** How much of a boulder's lean a block is laid with: a flat face shows every degree it is out of true. */
+const TRUE = 0.6
+
 /** Module-scope scratch, so placing an instance allocates nothing. */
 const dummy = new THREE.Object3D()
 const tint  = new THREE.Color()
@@ -55,7 +58,7 @@ export function setStone (mason: Mason, { at, base, half, turn, thick = mason.co
     return
 
   dummy.position.set(at[0] + lay.range(-0.05, 0.05), base + thick * 0.55, at[1] + lay.range(-0.05, 0.05))
-  dummy.rotation.set(lay.range(-0.07, 0.07), turn + lay.range(-0.1, 0.1), lay.range(-0.07, 0.07))
+  dummy.rotation.set(lay.range(-0.07, 0.07) * TRUE, turn + lay.range(-0.1, 0.1) * TRUE, lay.range(-0.07, 0.07) * TRUE)
   dummy.scale.set(half, thick / 1.05, depth * lay.range(0.9, 1.12))
   dummy.updateMatrix()
 

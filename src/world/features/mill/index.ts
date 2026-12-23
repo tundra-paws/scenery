@@ -5,8 +5,9 @@ import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
-import { createStoneGeometry } from '../../shared/stone.ts'
-import { inItself, inWorld, stone as stonework, timber, turf } from '../../shared/surface.ts'
+import { createBlockGeometry } from '../../shared/stone.ts'
+import { stone as stonework } from '../../shared/stonework.ts'
+import { inItself, inWorld, timber, turf } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
@@ -65,7 +66,7 @@ export function createMillFeature (world: World): Feature {
 
       const sawn  = createLitMaterial(world, { name: 'mill-timber', color: PALETTE.timber, roughness: 0.95 })
 
-      stone.finish(stonework(inWorld(quality.tier)))
+      stone.finish(stonework(inWorld(quality.tier), { dressed: true }))
       built.finish(turf(inWorld(quality.tier)))
       sawn.finish(timber(inItself(quality.tier)))
       wood = sawn
@@ -83,7 +84,7 @@ export function createMillFeature (world: World): Feature {
       const bridge = { at: [ out, RACE ] as const, base: Math.max(banks[0]!, banks[1]! + OVER_WATER, banks[2]!) - 0.1, half: mill.bridge.half, turn: Math.PI / 2 }
 
       // Twenty facets a stone on every tier, as the dykes are: the grain carries them.
-      walls = layWalls(createStoneGeometry(rng.fork('mill:shape').int(1, 1_000_000), 0), stone, rng.fork('mill:lay'), land, [ bridge ])
+      walls = layWalls(createBlockGeometry(rng.fork('mill:shape').int(1, 1_000_000)), stone, rng.fork('mill:lay'), land, [ bridge ])
 
       // The dark inside goes down as far as the lowest ground at any corner.
       const foot = Math.min(land(-HALF_DEEP, -HALF_LONG), land(HALF_DEEP, -HALF_LONG), land(-HALF_DEEP, HALF_LONG), land(HALF_DEEP, HALF_LONG)) - 1

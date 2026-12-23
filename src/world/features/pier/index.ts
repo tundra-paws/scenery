@@ -5,8 +5,9 @@ import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { createStoneGeometry } from '../../shared/stone.ts'
-import { inItself, inWorld, stone as stonework, timber } from '../../shared/surface.ts'
+import { createBlockGeometry } from '../../shared/stone.ts'
+import { stone as stonework } from '../../shared/stonework.ts'
+import { inItself, inWorld, timber } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createStackGulls } from '../../shared/stack-gulls.ts'
@@ -84,14 +85,14 @@ export function createPierFeature (world: World): Feature {
       const stone = createLitMaterial(world, { name: 'pier-stone' })
       const sawn  = createLitMaterial(world, { name: 'pier-gear', vertexColors: true })
 
-      stone.finish(stonework(inWorld(quality.tier)))
+      stone.finish(stonework(inWorld(quality.tier), { dressed: true }))
       sawn.finish(timber(inItself(quality.tier)))
 
       wood = sawn
 
       const tower = placeTower(pier)
 
-      stones = layStones(createStoneGeometry(rng.fork('pier:shape').int(1, 1_000_000), 0), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay'), kelp: world.kelp, kelpLay: rng.fork('kelp:lay'), landed: world.catch, landedLay: rng.fork('catch:lay') })
+      stones = layStones(createBlockGeometry(rng.fork('pier:shape').int(1, 1_000_000)), stone, rng.fork('pier:lay'), { ground, pier, wash: world.wash, under: phone ? 0 : WALL.under, tower, yair: world.yair, yairLay: rng.fork('yair:lay'), noost: world.noost, noostLay: rng.fork('noost:lay'), kelp: world.kelp, kelpLay: rng.fork('kelp:lay'), landed: world.catch, landedLay: rng.fork('catch:lay') })
 
       gear               = new THREE.Mesh(createGear(pier, ground, tower, phone, [ ...yairGear(world.yair, rng.fork('yair:gear'), phone), ...noostGear(world.noost, ground, rng.fork('noost:gear'), phone), ...kelpGear(world.kelp, ground, rng.fork('kelp:gear'), phone), ...catchGear(world.catch, ground, rng.fork('catch:gear'), phone), ...wreckGear(world.wreck, ground.waterLevel, rng.fork('wreck:gear'), phone) ]), sawn)
       gear.name          = 'pier-gear'

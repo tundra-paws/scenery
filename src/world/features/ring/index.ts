@@ -6,7 +6,8 @@ import { createLitMaterial } from '../../shared/lit.ts'
 import { commitInstances, disposeInstances } from '../../shared/instances.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { SUNK } from '../../shared/ring.ts'
-import { inWorld, stone } from '../../shared/surface.ts'
+import { stone } from '../../shared/stonework.ts'
+import { inWorld } from '../../shared/surface.ts'
 import type { Feature, World } from '../../world.ts'
 
 /**

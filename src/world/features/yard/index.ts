@@ -5,8 +5,9 @@ import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
-import { createStoneGeometry } from '../../shared/stone.ts'
-import { inItself, inWorld, stone as stonework, timber, turf } from '../../shared/surface.ts'
+import { createBlockGeometry } from '../../shared/stone.ts'
+import { stone as stonework } from '../../shared/stonework.ts'
+import { inItself, inWorld, timber, turf } from '../../shared/surface.ts'
 import type { Feature, World } from '../../world.ts'
 import { createBodyGeometry } from './body.ts'
 import { layStones } from './stones.ts'
@@ -53,7 +54,7 @@ export function createYardFeature (world: World): Feature {
       const built = createLitMaterial(world, { name: 'yard-body', vertexColors: true })
       const sawn  = createLitMaterial(world, { name: 'yard-timber', color: PALETTE.timber, roughness: 0.95 })
 
-      stone.finish(stonework(inWorld(quality.tier)))
+      stone.finish(stonework(inWorld(quality.tier), { dressed: true }))
       built.finish(turf(inWorld(quality.tier)))
       sawn.finish(timber(inItself(quality.tier)))
 
@@ -61,7 +62,7 @@ export function createYardFeature (world: World): Feature {
       // A phone has the stacks without their ropes, and so without the stones on them.
       const ropes = quality.tier !== 'mobile'
 
-      stones = layStones(createStoneGeometry(rng.fork('yard:shape').int(1, 1_000_000), 0), stone, rng.fork('yard:lay'), ground, yard, ropes)
+      stones = layStones(createBlockGeometry(rng.fork('yard:shape').int(1, 1_000_000)), stone, rng.fork('yard:lay'), ground, yard, ropes)
 
       const wood = createTimber(yard, ground)
 
