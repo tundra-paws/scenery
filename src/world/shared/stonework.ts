@@ -317,4 +317,6 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
 // grit): the blotch, the mottle and the crack it always had, and two for the
 // beds, read in the stone's own space. Where on a block a fragment is costs
 // a dozen multiplies and no lookup, and is worked out on boulders too, for
-// nothing: that keeps every stone in the world one program.
+// nothing: that keeps every stone in the world one program. The living rock
+// costs no noise more: its beds, partings and joints are the loose stone's
+// own three at another pitch, told in uniforms, and its icicles the frost's.

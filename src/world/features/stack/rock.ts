@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { createSeededRng } from 'threejs-scenes/primitives'
 
 import { PALETTE } from '../../shared/palette.ts'
-import { PILLAR } from '../../shared/stack.ts'
+import { PILLAR } from '../../shared/stack-site.ts'
 import type { Stack } from '../../shared/stack.ts'
 
 /** Facets round the cap. */
@@ -124,6 +124,5 @@ export function createCapGeometry (stack: Stack, level: number): THREE.BufferGeo
   return facets.geometry()
 }
 
-// perf: built once: 2.8k triangles of rock (the pillar some thirty rings of
-// thirteen facets, the door a lattice of some two hundred cells, seven
-// stumps at 80), and 65 of turf.
+// perf: built once: the rock is the layout's own triangles, handed to the
+// GPU as they are (6.1k, 2.9k on a phone), and 78 of turf.

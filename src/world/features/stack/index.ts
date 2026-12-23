@@ -23,7 +23,9 @@ const ROCK = new THREE.Color(PALETTE.rock).offsetHSL(0.015, 0.06, 0.02)
  * guests of the pier's gulls (`features/pier`).
  *
  * The rock is one instance of a mesh made as the boulders' is, so it is
- * drawn by their program, with the weed the tide leaves on every stone; the
+ * drawn by their program, with the weed the tide leaves on every stone,
+ * and told it is the living rock (`stone`, `living`): beds in bands,
+ * joints that stand, snow in its partings, icicles down its faces. The
  * turf is made as the shelter's roof is, and drawn by that one's.
  */
 export function createStackFeature (world: World): Feature {
@@ -81,5 +83,6 @@ export function createStackFeature (world: World): Feature {
 
 // perf: cheap — two draw calls, a shadow pass each (the rock's only on a
 // phone), and both again in the sea's mirror (the rock's only on a phone).
-// The rock is 2.8k triangles, the cap 65. No program of its own: the rock
-// is drawn as the boulders are, the cap as the shelter's roof. Nothing a step.
+// The rock is 6.1k triangles, 2.9k on a phone, which is what its smooth
+// pillar took; the cap 78. No program of its own: the rock is drawn as the
+// boulders are, the cap as the shelter's roof. Nothing a step.

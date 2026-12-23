@@ -193,7 +193,7 @@ export function createSkerryFeature (world: World): Feature {
 }
 
 // perf: cheap — two draw calls, two shadow passes and two more in the sea's
-// reflection (one there on a phone). Eighteen rocks and a mark of five stones
-// at 80 triangles, 1.8k; six seals of three lumps at 80, 1.5k (four seals on
-// a phone): 3.3k a pass, 10k all told. A step is the sun's height once and
-// three small matrices a seal.
+// reflection (one there on a phone). Eighteen rocks and a mark of five, each
+// the one slab: 156 triangles, 3.6k (64 on a phone, 1.5k); six seals of
+// three lumps at 80, 1.5k (four seals on a phone). A step is the sun's
+// height once and three small matrices a seal.

@@ -9,7 +9,7 @@ import { HIGH_WATER } from './ground.ts'
 import { heldFloat } from './nodes.ts'
 import type { Held } from './nodes.ts'
 import { PALETTE } from './palette.ts'
-import { DOOR, PILLAR } from './stack.ts'
+import { DOOR, PILLAR } from './stack-site.ts'
 import { HEADING } from './wind.ts'
 
 /**

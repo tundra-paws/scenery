@@ -4,7 +4,7 @@ import { createSeededRng } from 'threejs-scenes/primitives'
 
 import { flockOf } from './gulls.ts'
 import type { Gull, Gulls } from './gulls.ts'
-import { PILLAR } from './stack.ts'
+import { PILLAR } from './stack-site.ts'
 import type { Stack } from './stack.ts'
 
 /** How many only sit on the ledges, and how many go round the stack while it is day. A phone gets the idea of them. */

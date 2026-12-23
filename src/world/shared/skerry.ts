@@ -76,7 +76,7 @@ const SLAB = {
   half:    1.3,
   joints:  { mobile: [ 0.5, 0.86 ], desktop: [ 0.34, 0.64 ], highEnd: [ 0.3, 0.58 ]},
   flags:   { mobile: 3, desktop: 5, highEnd: 5 },
-  flag:    { mobile: 0.11, desktop: 0.068, highEnd: 0.068 },
+  flag:    { mobile: 0.088, desktop: 0.068, highEnd: 0.068 },
   whole:   0.4,
   step:    [ 0.21, 0.1 ],
   out:     0.98,
