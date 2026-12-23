@@ -5,20 +5,19 @@ this short.
 
 ## Next
 
-Each item is one day: a whole chapter, complete, plain in `hero` (little room: the
-big snow moved the wood and the low ground).
+Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks for
+photorealism, and detail on what is there before new things: materials first.
 
-1. **What `hero` cannot hold.** The next big things want their own postcard and a
-   thumbnail of their own (a framework day: a second picture, of the night: every
-   thumbnail is second ten's). The lamps' pillars are only seen on the tour.
-2. **The swell on the land beyond**: surf at the mainland's foot. (The island's shore
-   shelves: no rock for spray, no cliff for a gloup.)
-3. **The light comes down**: the shafts' rays from the dome's own ripples; pools of
-   light on the sea under them; the haar and the smoke lit where one crosses.
-4. **The showers snow**: the weather's streaks a veil like the squall's.
+1. **Stone as stone**: the pack's way for masonry: courses, the joints' shadow,
+   lichen by aspect, snow and frost in the joints.
+2. **Ice as ice**: the plates lit by the sun's height, a foot of ice at the tide's
+   mark, depth in the burn's ice and the puddles'.
+3. **What `hero` cannot hold** (a framework day: a second picture, of the night).
+4. **The light comes down**: the shafts' rays from the dome's ripples; pools of
+   light on the sea; the haar and the smoke lit where one crosses.
 
-Leftovers: lamplight on walls, a meteor, a moonbow; birds on the wreck; waders that
-rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behind stones.
+Leftovers: the showers snowing; surf on the land beyond; lamplight on walls; birds on
+the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 
 ## Known problems
 
@@ -42,6 +41,11 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
   Lit things take it by height and facet (`lies`), the land by slope, off the path and
   the tide's mark. No aspect. The far land's line is times `FAR_RISE`. Under a whole
   fall half the tufts and blades are not drawn (`BURIED`).
+- **The pack is the material's** (`shared/snowpack.ts`, `LitMaterial.snows`): relief
+  and crystals in the world's space (they swim on a swaying crown); rounded to the
+  land's vertex normals, pillowed elsewhere; `dusted` on blades and the far land. The
+  bounce (`bounced`) is the fill's ground colour, a step late. No light comes through
+  a cap. Bracken holds 0.3.
 - **The drifts are the land's own triangles** (`shared/drifts.ts`): ribbons either side
   of every wall in `solids.walls`; `aDrift` lets them down as `snow.drifted` goes; they
   say they are high ground (`DRIFT_HIGH`) to stay white. None behind stones, stacks or
@@ -59,7 +63,7 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks on the shoulder, every face looking at its camera (a test). The cut is
-  real (`openTheFloor`); the road home is the path's own search (`findWay`).
+  real (`openTheFloor`).
 
 - **The tide is one level for the whole sea** (`shared/tide.ts`): `RANGE` 1.2 under high
   water at second ten (`LOW_AT`), twice in `DAY`: the sea only falls from high water.
@@ -170,13 +174,12 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
   of every camera.
 
 - **The heather is a rule, not a map** (`shared/moor.ts`): above a fifth of the relief, off
-  slopes over 0.3, in noise patches. The land's colour and the bushes read it.
+  slopes over 0.3, in noise patches.
 - **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
   `COVER` and `OPACITY` tuned on `hero` at second ten; the night thins it.
 
 - **The starlings are typed in to fit `hero`** (`OVER`, `LIE`, `ROOST_AT` in
-  `shared/starlings.ts`): broadside to it at second ten (a test). Its round is its own
-  (`LAP`); its times are the sun's height.
+  `shared/starlings.ts`): broadside to it at second ten (a test).
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still
   things `inWorld`, moving ones `inItself`. Each finish is a program: copy an old one.
@@ -199,7 +202,6 @@ rise; eiders that dive; a lamp in the böd; tracks in the snow; tails of it behi
 - **The wet is one number for the whole island** (`shared/weather.ts`): a shower over any
   of it wets all of it, and it dries in some four minutes (`DRY`). `PASSED` in
   `clouds/showers.ts` is typed in to fit `hero` (a test). Nothing under a roof keeps dry.
-  A wet face gives back the dome's colours, never a cloud or the land.
 - **The run-off faces `hero`** (`TOWARD` in `shared/runoff.ts`): rills on steep high
   faces looking at its camera, in the burn's material, out of the mirror.
 - **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of

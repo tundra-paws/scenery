@@ -107,9 +107,9 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   leave (`world.weather`): stone shining, puddles, run-off, the burn in spate. A bow.
 - *The squall.* The snow's showers going north as the visit opens: towers dark from
   the foot, lit at the head, a veil under.
-- *The big snow* (`world.snow`). A shower lays it to the tide's mark: the wood laden,
-  the path trodden through, drifts by every dyke. No night takes it;
-  the morning's sun does, from the foot up, to the line on the top.
+- *The big snow* (`world.snow`). A shower lays it to the tide's mark, a pack
+  (`shared/snowpack.ts`): round on the land, wind-cut, blue in shade, glinting,
+  lighting walls from below; drifts by every dyke. The morning's sun takes it.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
 - *The moor.* Above the worked ground the hill is heather, in patches: low faceted
@@ -148,12 +148,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
   home by the peat road, amber on the snow; a fire in the ring.
-- *Facets for form, grain for surface.* Low-poly, flat-shaded, few colours; on every
-  surface a noise of grain and relief, no colour.
+- *Facets for form, real light.* Low-poly, few colours; each stuff takes the
+  light as it does: grain, relief, snow's glow.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
-as it was. Not photoreal: its textures stop at grain.
+as it was. Its shapes are facets; its light aims to be real.
 
 ## Where it starts
 

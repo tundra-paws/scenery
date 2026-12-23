@@ -90,8 +90,8 @@ const LIES = [ 0.52, 0.8 ] as const
  * level the face is. So a facet is not all white or all bare: the snow
  * breaks up across it.
  */
-const CLING       = 1.9
-const CLING_REACH = 0.16
+const CLING       = 3.4
+const CLING_REACH = 0.07
 
 /** How much of the sea's white the snow is: a little under it, so a lit drift is not a hole in the picture. */
 const WHITE = 0.9
