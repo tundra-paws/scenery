@@ -89,10 +89,10 @@ thing, a worn red (`pennant`): cloth made only to be seen
 from the water, and never more than a scrap of it. A new colour needs a job none of these does.
 
 **Motifs.**
-- *Placed stone.* Cairns, markers, walls: the same boulder shape, stacked on purpose. A house
-  wall in level courses, a turf roof; a dyke three courses and a cope on edge. The
-  oldest are slabs set on end, gone back to the hill's grey: the ring, tallest across from the
-  path, its west way in on the low sun; the avenue. Not a ruin: never more than this.
+- *Placed stone.* Cairns and markers are boulders, stacked. A wall is flagstone split
+  and laid on its bed (`shared/stonework.ts`): level courses, joints in shade, lichen
+  south, moss north; a turf roof; a dyke's cope on edge. The oldest are slabs set on
+  end, gone grey: the ring, tallest across from the path; the avenue. Not a ruin.
 - *Wind.* One shared signal everything that bends reads. Steady and gentle.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
   on its line, the nets, the pennant. It hangs in folds that travel and never
