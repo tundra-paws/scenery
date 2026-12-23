@@ -117,7 +117,7 @@ export function createInfieldFeature (world: World): Feature {
       // its cracks read as straw at a stook's size. Their colour is their own.
       const straw = createLitMaterial(world, { name: 'infield-stooks' })
 
-      straw.finish(stonework(inWorld(world.quality.tier), { bedded: 0 }))
+      straw.finish(stonework(inWorld(world.quality.tier), { rock: false }))
       stooks = standStooks(field.stooks, straw, rng.fork('infield:stooks'))
 
       // The ears are many and small; in the sea the rigs' colour is enough.

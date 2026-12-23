@@ -60,13 +60,15 @@ const SOUND = 0.15
  * south, and a little west of it. A crust grows where there is light, so
  * on a stone's top and its sunward faces (`LIT`: what a face has before
  * either, what its top adds, what its turn to the sun adds), in patches,
- * and takes this much of the stone's colour toward its own grey-green.
+ * and takes this much of the stone's colour toward its own grey-green
+ * (what is not rock is only paled in the same patches, by `PALED`).
  * A face turned north never dries: it is darker by `DAMP`, and moss takes
  * this much of it, in the joints first.
  */
 const SUNWARD = [ -0.42, 0.91 ] as const
 const LIT     = { base: 0.4, top: 0.7, turn: 0.5 } as const
 const CRUSTED = 0.42
+const PALED   = 0.22
 const DAMP    = 0.16
 const MOSSED  = 0.5
 
@@ -88,8 +90,8 @@ export interface Won {
   /** Split off its bed and laid in a wall: a block (`createBlockGeometry`), with arrises, a face and joints. Otherwise it lies as it fell. */
   dressed?: boolean
 
-  /** How much of its bedding shows: all of it, unless it only borrows the stone's program (bound straw, cut peat). */
-  bedded?: number
+  /** Whether it is rock at all: bedded, crusted, mossed. Not what only borrows the stone's program (bound straw, cut peat), which keeps its blotch and its cracks and nothing else. */
+  rock?: boolean
 }
 
 /** Where on a block a fragment is. */
@@ -159,9 +161,9 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
  * Every stone is one program, laid or not: what a boulder is not is
  * multiplied by nothing.
  */
-export function stone (seen: Seen, { dressed = false, bedded = 1 }: Won = {}): Surface {
+export function stone (seen: Seen, { dressed = false, rock = true }: Won = {}): Surface {
   const laid   = uniform(dressed ? 1 : 0)
-  const leaved = uniform(bedded)
+  const leaved = uniform(rock ? 1 : 0)
 
   const blotch = grain(seen, 0.7)
   const mottle = grain(seen, 2.3)
@@ -193,8 +195,10 @@ export function stone (seen: Seen, { dressed = false, bedded = 1 }: Won = {}): S
   const light  = clamp(facet.y.max(0).mul(LIT.top)
     .add(turned.mul(LIT.turn))
     .add(LIT.base), 0, 1)
-  const crust = smoothstep(0.22, 0.42, mottle.add(blotch.mul(0.5)).add(light.sub(0.5).mul(0.6)))
+  const crust = smoothstep(0.22, 0.42, mottle.add(blotch.mul(0.5)).add(light.sub(0.5).mul(0.6)
+    .mul(leaved)))
   const damp  = smoothstep(0.1, 0.75, turned.negate()).mul(facet.y.max(0).oneMinus())
+    .mul(leaved)
   const moss  = damp.mul(smoothstep(-0.15, 0.3, blotch.sub(mottle.mul(0.4)))).mul(mix(0.45, 1, joint.mul(laid)))
 
   const sage  = mix(ink('cairn'), ink('grassDry'), 0.45).mul(1.3)
@@ -207,7 +211,8 @@ export function stone (seen: Seen, { dressed = false, bedded = 1 }: Won = {}): S
         .add(leaf.mul(BED_TONE / 0.34)), 0.34)
         .mul(parted.mul(-PARTING.dark).add(1))
         .mul(crack.mul(-0.5).add(1))
-      const crusted = mix(grey, toned(sage, mottle.mul(0.6).add(fine.mul(0.4)), 0.25), crust.mul(CRUSTED))
+      const crusted = mix(grey.mul(crust.mul(leaved.oneMinus()).mul(PALED)
+        .add(1)), toned(sage, mottle.mul(0.6).add(fine.mul(0.4)), 0.25), crust.mul(leaved).mul(CRUSTED))
       const mossed  = mix(crusted.mul(damp.mul(-DAMP).add(1)), toned(green, mottle, 0.3), moss.mul(MOSSED))
 
       return mix(
@@ -231,6 +236,7 @@ export function stone (seen: Seen, { dressed = false, bedded = 1 }: Won = {}): S
     holds: snow => {
       const square = dot(facet.xz, vec2(-snow.lee[0], -snow.lee[1]))
       const stuck  = smoothstep(HELD.stuck[0], HELD.stuck[1], square).mul(smoothstep(0.2, 0.3, blotch.mul(0.6).add(mottle.mul(0.7))
+        .add(fine.mul(0.35))
         .sub(joint.mul(0.25))))
         .mul(HELD.share)
       const packed = ledge.mul(smoothstep(-0.35, 0.25, mottle.add(blotch.mul(0.5)))).mul(mix(0.45, 1, smoothstep(-0.3, 0.5, square)))

@@ -41,7 +41,7 @@ export function createPeatsFeature (world: World): Feature {
       const laid = createLitMaterial(world, { name: 'peats-laid' })
 
       cut.finish(turf(inWorld(quality.tier)))
-      laid.finish(stone(inWorld(quality.tier), { bedded: 0 }))
+      laid.finish(stone(inWorld(quality.tier), { rock: false }))
 
       body               = new THREE.Mesh(createBodyGeometry(world.peats, surface, rng.fork('peats:body')), cut)
       body.name          = 'peats-body'
