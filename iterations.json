@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-23T06:07:50.708Z",
+  "updated": "2026-12-23T09:09:31.345Z",
   "iterations": [
     {
       "id": 1,
@@ -2689,6 +2689,54 @@
       },
       "three": "0.184.0",
       "distHash": "d3f66e93f97447b2a541c071dfcfb853cd3c1b088268aa0981fb436d04227e07",
+      "withdrawn": false
+    },
+    {
+      "id": 57,
+      "dir": "i/0057/",
+      "date": "2026-12-23",
+      "sha": "cd9e23d64cdacd295009364e13979b5d80d19e05",
+      "title": "The living rock: the stack and the skerry cut in beds, flags and joints",
+      "summary": "The stack was a smooth twisted column and the skerry a mound of boulders. Both are bedded flagstone now, broken into blocks: snow on every ledge, icicles down every riser.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-23-the-living-rock.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 140,
+          "triangles": 717721,
+          "live": {
+            "buffers": 737,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 161
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 270097,
+          "live": {
+            "buffers": 511,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 103
+          }
+        }
+      },
+      "bytes": {
+        "new": 579040,
+        "site": 21818950
+      },
+      "three": "0.184.0",
+      "distHash": "2f3bb430794d7b81ebcb172c745109f83d48d6cda563d4a8dd4ef6c599af7066",
       "withdrawn": false
     }
   ]
