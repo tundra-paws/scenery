@@ -1,0 +1,48 @@
+{
+  "id": 56,
+  "dir": "i/0056/",
+  "date": "2026-12-23",
+  "sha": "d99948d18a007286fdb1b961bac253e2a9caa0f6",
+  "title": "Ice as ice: the bay shut in packed pancakes, its spray frozen on every rock",
+  "summary": "The pack lies edge to edge, rims lit by the low sun. It takes the break out of the swell: the bursts are gone, and what they threw is ice with icicles on every rock in the sea.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-23-ice-as-ice.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 140,
+      "triangles": 700448,
+      "live": {
+        "buffers": 737,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 161
+      }
+    },
+    "mobile": {
+      "draws": 98,
+      "triangles": 270745,
+      "live": {
+        "buffers": 511,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 103
+      }
+    }
+  },
+  "bytes": {
+    "new": 560907,
+    "site": 21239886
+  },
+  "three": "0.184.0",
+  "distHash": "d3f66e93f97447b2a541c071dfcfb853cd3c1b088268aa0981fb436d04227e07",
+  "withdrawn": false
+}
