@@ -65,6 +65,9 @@ const MIRROR   = 0.32
  * the land does), and toward level where it does not: a cap of snow on a
  * stone is a pillow, whatever the stone's facets.
  */
+/** How smooth the frozen spray's glaze is (`FrostNodes.glaze`): ice, a low sun shines in it. */
+const GLASSY = 0.28
+
 const BURIES = 0.8
 const ROUNDS = 0.9
 const PILLOW = 0.4
@@ -78,10 +81,11 @@ interface Air {
   frost?:   Frost
 }
 
-/** The frost on a surface: the evening's, and how much of it lies on each fragment. */
+/** The frost on a surface: the evening's, and how much of it lies on each fragment; and whether the sea's frozen spray glazes it, if it stands by the sea. */
 interface Rimed {
-  frost: FrostNodes
-  cover: Node<'float'>
+  frost:  FrostNodes
+  cover:  Node<'float'>
+  glazed: boolean
 }
 
 /** The snow on a surface: the hill's, and how much of it lies on each fragment. */
@@ -310,6 +314,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
     if (this.soaking)
       diffuseColor.rgb.mulAssign(mix(1, this.soaking.sheds ? DAMP : SOAKED, this.soaking.wet).mul(mix(1, DROWNED, this.soaking.pooled)))
 
+    if (this.rimed?.glazed)
+      diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.ice, this.rimed.frost.glaze))
+
     if (this.rimed)
       diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.white, this.rimed.cover))
 
@@ -322,6 +329,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
     if (this.soaking && !this.soaking.sheds)
       roughness.assign(mix(mix(roughness, SHEEN, this.soaking.wet.mul(this.soaking.film)), STILL, this.soaking.pooled))
+
+    if (this.rimed?.glazed)
+      roughness.assign(mix(roughness, GLASSY, this.rimed.frost.glaze))
 
     if (this.snowed)
       roughness.assign(mix(roughness, 1, this.snowed.cover))
@@ -360,7 +370,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
    * surface that knows better than its facet; `null` keeps it bare.
    */
   rimes (frost: FrostNodes | null, cover?: Node<'float'>): void {
-    this.rimed = frost ? { frost, cover: cover ?? frost.lies } : null
+    this.rimed = frost ? { frost, cover: cover ?? frost.lies, glazed: !cover } : null
   }
 
   /**

@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
 
+import { coverFor } from '../../shared/floes.ts'
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
@@ -16,6 +17,10 @@ import type { Feature, World } from '../../world.ts'
 const SITES: Record<QualityTier, number> = { mobile: 8, desktop: 16, highEnd: 20 }
 const PUFFS: Record<QualityTier, number> = { mobile: 14, desktop: 30, highEnd: 36 }
 const SURGE: Record<QualityTier, number> = { mobile: 16, desktop: 36, highEnd: 44 }
+
+/** Through the door under the pack (`shared/floes.ts`): slush squeezed through the hole and heaved out of its lee, not a sea bursting; how much lower it goes, and how much smaller it is. */
+const SURGE_LOWERS  = 0.6
+const SURGE_SHRINKS = 0.4
 
 /** How far from its stone a puff can be, at most, for each heft, for the sphere three culls by. */
 const REACH = 6
@@ -52,7 +57,10 @@ function place (mesh: THREE.InstancedMesh, index: number, each: number): void {
  * size: the stack throws a column half its height up its face, which hangs,
  * falls back as a curtain, and smokes off as spume. And every crest runs
  * through the door's hole, heaps white under the arch and bursts out of its
- * lee (`shared/surge.ts`). The sea's own white round it is the water's
+ * lee (`shared/surge.ts`). Where the bay is packed with ice (`shared/floes.ts`)
+ * the plates take the break out of it: most crests only heave them, and
+ * what is thrown is slush, low at the rock's foot; what went higher before
+ * the pack set is ice on the rock now (`FrostNodes.glaze`). The sea's own white round it is the water's
  * (`features/water`).
  *
  * One mesh of puffs, in the smoke's own material: spray is the foam's white
@@ -63,6 +71,7 @@ export function createSprayFeature (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
   let runs: Run[]                      = []
   let surge                            = 0
+  let holePacked                       = 0
 
   /** Every puff where it is at `time`. */
   const throwAt = (time: number): void => {
@@ -82,6 +91,8 @@ export function createSprayFeature (world: World): Feature {
 
     for (let each = 0; each < surge; each += 1) {
       surgeAt(world.stack.hole, world.wind.direction, each, surge, time, ebb, level, puff)
+      puff.y    = level + (puff.y - level) * (1 - SURGE_LOWERS * holePacked)
+      puff.size *= 1 - SURGE_SHRINKS * holePacked
       place(mesh, first + each, each)
     }
 
@@ -94,7 +105,10 @@ export function createSprayFeature (world: World): Feature {
     build ({ scene, rng }) {
       const { ground, quality, stack, wash, wind } = world
       const tier                                   = quality.tier
-      const sites                                  = findSites(wash.footings, (x, z) => ground.waterLevel - ground.heightAt(x, z), wind.direction, SITES[tier])
+      const depth                                  = (x: number, z: number): number => ground.waterLevel - ground.heightAt(x, z)
+      const sites                                  = findSites(wash.footings, depth, wind.direction, SITES[tier]).map(site => ({ ...site, packed: coverFor(depth(site.x, site.z), 0) }))
+
+      holePacked = coverFor(depth(stack.hole.x, stack.hole.z), 0)
 
       let first = 0
 
@@ -140,8 +154,9 @@ export function createSprayFeature (world: World): Feature {
     dispose () {
       disposeInstances(mesh)
       mesh  = null
-      runs  = []
-      surge = 0
+      runs       = []
+      surge      = 0
+      holePacked = 0
     },
   }
 }

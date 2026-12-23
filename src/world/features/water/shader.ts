@@ -139,13 +139,20 @@ const POCK_WHITE = 0.5
 const STILLED = 0.8
 const DULLED  = 0.82
 const SLUSH   = 0.8
-const GREY    = 0.3
+const GREY    = 0.46
 const SMOTHER = 0.65
 const SHOVED  = [ 0.15, 0.7 ] as const
 
 /** The lamp's light on the plates round under it: how bright at its foot, and how far out it has gone to half. */
 const POOLED    = 0.7
 const POOL_HALF = 9
+
+/**
+ * The sun on the plates: how much of its light a face of them square to it
+ * takes, against the sky's on a level one. A low sun lights the rims turned
+ * to it and leaves their far faces and the flooded middles to the sky.
+ */
+const SUNLIT = 1.5
 
 /** What the sea is made from: the air over it, what stands in it, the land under it, and its own mirror and clock. */
 export interface SeaOptions {
@@ -411,16 +418,19 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     return { shaded, wake, lane }
   }
 
-  /** The plates on the open sea's colour, lit as its foam is and shaded with it, and by the lamp when it is lit, except where she has shoved them aside; and the snow that lies on them, which throws the sun back as the land's does (`frosted`, of the sun's light): the colour, and how much of it is ice. */
+  /** The plates on the open sea's colour, lit by the sun on their rims' faces (`pack.tilt`) and by the sky, and shaded with the sea, and by the lamp when it is lit, except where she has shoved them aside; and the snow that lies on them, which throws the sun back as the land's does (`frosted`, of the sun's light): the colour, and how much of it is ice. */
   type IcedOverReturnType = { colour: Node<'vec3'>, plate: Node<'float'> }
 
-  const icedOver = (open: Node<'vec3'>, pack: Pancakes, lane: Node<'float'>, shade: Node<'float'>, frosted: Node<'float'>): IcedOverReturnType => {
+  const icedOver = (open: Node<'vec3'>, pack: Pancakes, lane: Node<'float'>, shade: Node<'float'>, sunny: Node<'float'>, frosted: Node<'float'>): IcedOverReturnType => {
     const plate = pack.plate.mul(lane.oneMinus())
     const lit   = amber.mul(lamp.w.mul(POOLED)).div(length(lamp.xz.sub(positionWorld.xz)).div(POOL_HALF)
       .pow(2)
       .add(1))
+    const face = normalize(vec3(pack.tilt.x, 1, pack.tilt.y))
+    const sun  = max(dot(face, nodes.lightDirection), 0).mul(SUNLIT)
+      .mul(sunny)
     const ice   = white.mul(plateWhite(pack)).mul(nodes.seaTint.mul(shade).add(lit)
-      .add(nodes.seaGlint.mul(frosted)))
+      .add(nodes.seaGlint.mul(sun.add(frosted))))
 
     return { colour: mix(open, ice, plate), plate }
   }
@@ -538,7 +548,7 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     const frosted = glitter(max(normalize(nodes.lightDirection.add(view)).y, 0), max(view.y, 0), crystals({ at: vec3(at.x, 0, at.y), pixel: length(fwidth(at)), fine: true })).mul(light)
 
     const { colour, plate } = icedOver(mix(dulled, mirrored, reflectance).add(glint)
-      .add(roadOn(along, view)), pack, lane, shade, frosted)
+      .add(roadOn(along, view)), pack, lane, shade, light.mul(shaded.mul(-SHADE).add(1)), frosted)
 
     // The sea has no edge of its own: it thins over the last of the sand until
     // the sand is all there is. Over a couple of pixels at least, so the edge

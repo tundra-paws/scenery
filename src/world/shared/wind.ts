@@ -17,7 +17,7 @@ import { heldVec2 } from './nodes.ts'
 export const WEATHER_SPAN = 2000
 
 /** Which way the air moves, as an angle on the ground from +x toward +z: across the `hero` frame from the sun's side, and a little away. */
-const HEADING = -1.2
+export const HEADING = -1.2
 
 /** World units a second. Gentle: a cloud takes most of a minute to cross the island. */
 const SPEED = 7

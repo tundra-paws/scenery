@@ -1,6 +1,6 @@
 // src/world/features/terrain/index.ts
 import * as THREE from 'three'
-import { max, mix, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2, vec3 } from 'three/tsl'
+import { dot, max, mix, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2, vec3 } from 'three/tsl'
 
 import { DRIFT_EDGE, layDrifts } from '../../shared/drifts.ts'
 import { plateWhite, strandedOn } from '../../shared/floes.ts'
@@ -49,6 +49,21 @@ const ICE_GRAIN = 0.3
  */
 const THAWED = [ 1.25, 3.1 ] as const
 const BURNT  = 0.75
+
+/**
+ * The ice foot: the ledge of sea ice the tides freeze to the top of the
+ * shore, where the spray and the flood leave it and the ebb cannot take it
+ * away. The heights over high water between which it is laid, its foot
+ * and its top each wandering by the land's grit; how much of the sea's
+ * shallow blue its face takes, where it stands steep and the light goes
+ * into it, against its top; and how white that top is.
+ */
+const FOOT      = [ -0.32, -0.12, 0.42, 0.72 ] as const
+const FOOT_BLUE = [ 0.18, 0.62 ] as const
+const FOOT_TOP  = 0.94
+
+/** How far a stranded plate's rim turned to the sun is lit past its level top, and its far face darkened: a low sun's work. */
+const RIM_LIT = 0.55
 
 /** How far past the room's own walls the land is left out: into the thickness of the house's wall, where nothing sees its edge. */
 const CUT = 0.15
@@ -226,7 +241,23 @@ export function createTerrain (world: World): Feature {
       const stranded = strandedOn(positionWorld.xz, vec4Attribute('aLand').x, world.tide.nodes.ebb)
       const floe     = uniform(new THREE.Color(PALETTE.foam))
 
-      material.dye(colour => mix(colour, floe.mul(plateWhite(stranded)).mul(land.grit.mul(ICE_GRAIN * 0.3).add(1)), stranded.plate))
+      const sunward = world.day.nodes.lightDirection
+      const facing  = dot(stranded.tilt, sunward.xz).mul(RIM_LIT)
+        .add(1)
+        .max(0.45)
+
+      material.dye(colour => mix(colour, floe.mul(plateWhite(stranded)).mul(land.grit.mul(ICE_GRAIN * 0.3).add(1))
+        .mul(facing), stranded.plate))
+
+      // The ice foot along the top of the shore: white on its top, the
+      // sea's blue in its face, laid over the strand and under the snow.
+      const said   = vec4Attribute('aLand')
+      const footed = smoothstep(FOOT[0], FOOT[1], said.x.add(land.grit.mul(0.18)))
+        .mul(smoothstep(FOOT[3], FOOT[2], said.x.sub(land.grit.mul(0.22))))
+      const blue = uniform(new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.waterShallow), 0.7))
+      const face = smoothstep(FOOT_BLUE[0], FOOT_BLUE[1], said.y.add(land.grit.mul(0.08)))
+
+      material.dye(colour => mix(colour, mix(floe.mul(FOOT_TOP), blue, face).mul(land.grit.mul(ICE_GRAIN * 0.4).add(1)), footed))
 
       // The snow lies by the land's own word, not by its facets', rounding
       // them off to the land they were cut from; and the path is trodden

@@ -1,6 +1,6 @@
 // src/world/shared/frost.ts
 import * as THREE from 'three'
-import { dot, mix, mx_noise_float, normalWorldGeometry, positionWorld, smoothstep, uniform } from 'three/tsl'
+import { dot, length, max, mix, mx_noise_float, normalWorldGeometry, positionWorld, smoothstep, uniform, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
 import type { DaylightNodes } from './daylight.ts'
@@ -9,6 +9,8 @@ import { HIGH_WATER } from './ground.ts'
 import { heldFloat } from './nodes.ts'
 import type { Held } from './nodes.ts'
 import { PALETTE } from './palette.ts'
+import { DOOR, PILLAR } from './stack.ts'
+import { HEADING } from './wind.ts'
 
 /**
  * How hard the frost is in the shade, by the sun's height in degrees: all
@@ -54,6 +56,32 @@ const SALT = [ 0.5, 1.6 ] as const
  * takes it.
  */
 const DUST = [ 6, 17 ] as const
+
+/**
+ * The glaze: the spray freezes where it falls, on everything that stands in
+ * the sea or at its edge, a coat of ice from under the water up to where
+ * the spray reaches. How high over high water it reaches on the whole, and
+ * how far its top wanders, a stone to the next; how long its drips hang
+ * under that, in icicles, and how fine they are across and how coarse up;
+ * and how much of the ice's own grey-blue covers the thing, under the
+ * snow and the hoar.
+ */
+const GLAZE        = 1.45
+const GLAZE_WOBBLE = 0.45
+const DRIP         = 0.75
+const DRIP_PITCH   = [ 5.5, 0.35 ] as const
+const GLAZE_COVER  = 0.74
+
+/**
+ * The stack and the door take the sea whole (`shared/spray.ts`): it goes up
+ * the pillar's weather face in a column half its height, and freezes there.
+ * How much higher than anywhere the glaze climbs on them, how far out from
+ * the pillar's middle and along the door that is so, and how much less of
+ * it there is on their lee faces.
+ */
+const HEAVED   = 9.5
+const HEAVE_AT = [ 9.5, 5.5 ] as const
+const LEE_HALF = 0.55
 
 /** How much of a surface's own colour the frost takes where it is hardest: a hoar, not a cover. Grain shows through it. */
 const HOAR = 0.5
@@ -112,6 +140,12 @@ export interface FrostNodes {
 
   /** How much ice is in the air: `dust`. */
   dust: Node<'float'>
+
+  /** How much of the fragment being drawn the frozen spray glazes, 0 to `GLAZE_COVER`: what stands near the sea, to a ragged line, icicles under it. */
+  glaze: Node<'float'>
+
+  /** The glaze's colour: the snow's white gone a little toward the sea's own blue, where the light goes into it. */
+  ice: Node<'vec3'>
 }
 
 /** How hard the frost is in the shade, for the sun this high in degrees. */
@@ -157,6 +191,23 @@ export function createFrost (day: DaylightNodes): Frost {
     .add(1 - PATCH_SHARE / 2)
   const salted  = smoothstep(SALT[0], SALT[1], positionWorld.y.sub(HIGH_WATER))
 
+  // The spray's reach, wandering slowly round a stone and from one to the
+  // next, and hanging down from it in icicles: a noise drawn out up and down.
+  const over    = positionWorld.y.sub(HIGH_WATER)
+  const pillar  = smoothstep(HEAVE_AT[0], HEAVE_AT[1], length(positionWorld.xz.sub(vec2(PILLAR.x, PILLAR.z))))
+  const door    = smoothstep(HEAVE_AT[0], HEAVE_AT[1], length(positionWorld.xz.sub(vec2(DOOR.x, DOOR.z))).mul(0.62))
+  const weather = smoothstep(-0.6, 0.5, dot(normalWorldGeometry.xz, vec2(-Math.cos(HEADING), -Math.sin(HEADING)))).mul(LEE_HALF)
+    .add(1 - LEE_HALF)
+  const heaved = max(pillar, door).mul(weather)
+  const reach  = mx_noise_float(positionWorld.mul(0.45)).mul(heaved.mul(4).add(1)
+    .mul(GLAZE_WOBBLE))
+    .add(heaved.mul(HEAVED))
+    .add(GLAZE)
+  const drips  = mx_noise_float(vec3(positionWorld.x.mul(DRIP_PITCH[0]), positionWorld.y.mul(DRIP_PITCH[1]), positionWorld.z.mul(DRIP_PITCH[0]))).abs()
+  const glazed = smoothstep(reach, reach.sub(DRIP * 0.25), over.add(drips.mul(heaved.mul(3).add(1)
+    .mul(DRIP))))
+    .mul(GLAZE_COVER)
+
   return {
     hard,
     open,
@@ -169,7 +220,10 @@ export function createFrost (day: DaylightNodes): Frost {
         .mul(salted)
         .mul(patches)
         .clamp(0, 1),
-      dust: heldFloat(dust),
+      dust:  heldFloat(dust),
+      glaze: glazed,
+      ice:   uniform(new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.waterShallow), 0.45)
+        .multiplyScalar(0.84)) as unknown as Node<'vec3'>,
     },
 
     hardAt: time => hardFor(elevationAt(time)),
@@ -190,5 +244,6 @@ export function createFrost (day: DaylightNodes): Frost {
 
 // perf: trivial — two uniforms, a dot and a smoothstep a fragment of what
 // can be rimed, and one noise on what has no grain of its own (the land
-// brings its own). A step asks the sun's height twenty-two times: where it
+// brings its own); two more noises for the glaze on all that can be rimed
+// but the land. A step asks the sun's height twenty-two times: where it
 // has been over the last forty seconds, for the morning's melt.

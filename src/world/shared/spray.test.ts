@@ -96,4 +96,33 @@ describe('the spray', () => {
     expect(highest(pillar)).toBeGreaterThan(highest(stone) * 1.8)
     expect(highest(pillar)).toBeLessThan(28)
   })
+
+  test('under the pack throws less, and lower: the plates take the break out of the swell', () => {
+    const open: Site   = { x: 50, z: 50, radius: 4.6, ebbed: 5.7, open: 1, heft: heftOf({ radius: 4.6, ebbed: 5.7 }) }
+    const packed: Site = { ...open, packed: 1 }
+    const out: Puff    = { x: 0, y: 0, z: 0, size: 0, turn: 0 }
+    const puffs        = puffsFor(open, 30)
+
+    type ThrownReturnType = { top: number, count: number }
+
+    const thrown = (site: Site): ThrownReturnType => {
+      let top   = -Infinity
+      let count = 0
+
+      for (let time = 0; time < PERIOD * 12; time += 0.1)
+        for (let which = 0; which < puffs; which += 1)
+          if (sprayAt(site, which, puffs, wind, time, RANGE, -RANGE, out).size > 0) {
+            top    = Math.max(top, out.y)
+            count += 1
+          }
+
+      return { top, count }
+    }
+
+    const free = thrown(open)
+    const iced = thrown(packed)
+
+    expect(iced.count).toBeLessThan(free.count * 0.75)
+    expect(iced.top + RANGE).toBeLessThan((free.top + RANGE) * 0.3)
+  })
 })

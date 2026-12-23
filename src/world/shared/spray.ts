@@ -62,14 +62,26 @@ const SPUME_CARRY  = 1.1
 const SPUME_SETTLE = 1.6
 const SPUME_LASTS  = 0.7
 
-/** A stone the swell breaks on: where it stands, its waterline at high water and at low, how open the sea is in front of it (0 to 1), and how heavy a sea it takes (1 for a stone, up to `HEFTIEST` for a pillar). */
+/**
+ * The pack (`shared/floes.ts`) takes the break out of the swell: the plates
+ * ride it and grind, and a crest that would have burst white on a rock
+ * only heaves slush and brash at its foot. Of the crests, the part more
+ * that only wash the stone under a whole pack; how much lower what is
+ * thrown goes, and how much smaller its puffs are.
+ */
+const PACK_QUIET   = 0.4
+const PACK_LOWERS  = 0.86
+const PACK_SHRINKS = 0.5
+
+/** A stone the swell breaks on: where it stands, its waterline at high water and at low, how open the sea is in front of it (0 to 1), how heavy a sea it takes (1 for a stone, up to `HEFTIEST` for a pillar), and how much of the sea round it is packed with ice (none, unless it is said). */
 export interface Site {
-  x:      number
-  z:      number
-  radius: number
-  ebbed:  number
-  open:   number
-  heft:   number
+  x:       number
+  z:       number
+  radius:  number
+  ebbed:   number
+  open:    number
+  heft:    number
+  packed?: number
 }
 
 /** One puff of spray now: its middle, its radius (0 when there is none), and a turn of its own. */
@@ -137,14 +149,15 @@ export function sprayAt (site: Site, which: number, puffs: number, { direction: 
   const salt           = site.x * 7.1 + site.z * 3.3
   const strength       = 1 - (1 - hash2(crest, salt)) / site.heft
   const lift           = Math.sqrt(site.heft)
-  const fine           = Math.max(0, which / puffs - SPUME) / (1 - SPUME) * Math.min(1, site.heft - 1)
+  const packed         = site.packed ?? 0
+  const fine           = Math.max(0, which / puffs - SPUME) / (1 - SPUME) * Math.min(1, site.heft - 1) * (1 - packed)
   const life           = LIFE * lift * (1 + SPUME_LASTS * fine) * (0.8 + 0.4 * hash2(which, crest + salt))
   const gone           = ago - which / puffs * STAGGER * LIFE * lift
   const age            = gone / life
 
   out.size = 0
 
-  if (waterline <= 0.05 || strength < QUIET || age <= 0 || age >= 1)
+  if (waterline <= 0.05 || strength < QUIET || hash2(crest + 0.4, salt) < PACK_QUIET * packed || age <= 0 || age >= 1)
     return out
 
   // Up the weather side of the stone, off its face, spread along it and
@@ -156,7 +169,7 @@ export function sprayAt (site: Site, which: number, puffs: number, { direction: 
   const force  = (0.6 + 0.4 * (strength - QUIET) / (1 - QUIET)) * (0.6 + 0.4 * site.open) * Math.min(1, waterline / BIGGEST + 0.5)
   const fan    = hash2(which + 0.3, crest) - 0.5
   const across = fan * (1.6 * waterline + FAN * lift * Math.sqrt(age))
-  const thrown = THROW * site.heft ** 0.62 * force * (0.3 + 0.7 * Math.sqrt(hash2(crest + 0.7, which)))
+  const thrown = THROW * site.heft ** 0.62 * force * (0.3 + 0.7 * Math.sqrt(hash2(crest + 0.7, which))) * (1 - PACK_LOWERS * packed)
   const spume  = fine * (site.heft - 1) * SPUME_CARRY * gone
   const off    = waterline + OFF + OFF * 3 * age * (1 - age) - CARRY * speed * gone - spume - (hash2(which, crest + 0.9) - 0.3) * STRAY * age
   const fullAt = smoothstep(0, 0.3, age) * (1 - smoothstep(0.55, 1, age))
@@ -165,7 +178,7 @@ export function sprayAt (site: Site, which: number, puffs: number, { direction: 
   const past   = Math.max(0, gone - apex)
   const fallen = GRAVITY * 0.5 * past * past * (1 - fine) + SPUME_SETTLE * past * fine
 
-  out.size = force * grain * (BORN + (FULL * lift - BORN) * fullAt) * smoothstep(0, 0.08, age) * (1 - smoothstep(0.7, 1, age))
+  out.size = force * grain * (BORN + (FULL * lift - BORN) * fullAt) * smoothstep(0, 0.08, age) * (1 - smoothstep(0.7, 1, age)) * (1 - PACK_SHRINKS * packed)
   out.x    = site.x - wind[0] * off - wind[1] * across
   out.z    = site.z - wind[1] * off + wind[0] * across
   out.y    = Math.max(level + out.size * 0.2, level + thrown * Math.min(gone, apex) - GRAVITY * 0.5 * Math.min(gone, apex) ** 2 - fallen)
