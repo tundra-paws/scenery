@@ -8,14 +8,13 @@ this short.
 Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks for
 photorealism, and detail on what is there before new things: materials first.
 
-1. **The living rock**: stack, skerry, crags: beds a man thick, snow on their
-   ledges. The far land is in the glare at second ten: tried, not seen.
-2. **What `hero` cannot hold** (a framework day: a second picture, of the night).
-3. **The light comes down**: the shafts' rays from the dome's ripples; pools of
+1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
+2. **The light comes down**: the shafts' rays from the dome's ripples; pools of
    light on the sea; the haar and the smoke lit where one crosses.
+3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
 Leftovers: depth in the burn's ice and the puddles'; the ice foot's face catching the
-sun (it is a dye, not lit); the showers snowing; surf on the land beyond; lamplight on walls; birds on
+sun; the showers snowing; surf on the land beyond; lamplight on walls; birds on
 the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 
 ## Known problems
@@ -165,8 +164,9 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
   sheep stands on is a rule (a test). Boulders are known once `rocks` has built.
 
 - **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right,
-  in the one free patch of water (a test). Its rocks are not land. The scarfs stand where
-  `roosts` finds room (a test); they and every other sea bird are the pier's gulls' guests.
+  in the one free patch of water (a test). Every rock is one slab of flags
+  (`createReefStone`), no wider than a boulder. Not land. Scarfs stand where `roosts`
+  finds room; every sea bird is the pier's gulls' guest.
 - **The gannets are typed in to fit `hero`** (`WHEEL`, `SHOAL` in `shared/gannets.ts`):
   round over the berth; every dive slants into one shoal off the pier's head, none
   while she goes out (`QUIET`). The string of scarfs (`WAY` in `shared/scarf-string.ts`) keeps south
@@ -211,10 +211,11 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The shafts are a far thing drawn near** (`shared/shafts.ts`): rays read round the sun
   each frame from the clouds' shadow and bars for the high cloud; only the land's shadow
   (`createCeiling`) in the world. Sixteen shells, eight on a phone; not in the mirror.
-- **The stack is typed in to fit `hero`** (`PILLAR`, `DOOR`, `STUMPS` in `shared/stack.ts`):
-  left of the sun at second ten (a test). The rock is one instance in the boulders'
-  program, the cap in the shelter roof's. Not solid. The leg in from `island` passes
-  the door's landward end two over it (a test).
-- Triangles: desktop 88%, mobile 90%; draws 140 of 160 and 98 of 100; programs 39 of
+- **The stack is typed in to fit `hero`** (`shared/stack-site.ts`; a test). Its rock
+  is blocks (`shared/stack-rock.ts`, cut by `shared/bedrock.ts`), coarser on a phone,
+  ledges too; `radiusAt` is a block's flat face. In the boulders' program
+  (`stone`, `living`), the cap in the shelter roof's. Icicles are the
+  frost's drips all down what stands, not hung from a ledge.
+- Triangles: desktop 90%, mobile 90%; draws 140 of 160 and 98 of 100; programs 39 of
   40: make room before adding one. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.

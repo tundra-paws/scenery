@@ -112,7 +112,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   lighting walls from below; drifts by every dyke. The morning's sun takes it.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
-- *The moor.* Above the worked ground, heather in patches: low faceted bushes.
+- *The moor.* Above the worked ground, heather in patches: low bushes.
 - *The hour.* The other shared signal (`world.day`): the sun, and from it the sky, the
   light, the haze, the sea. The lamps are somebody's, lit at dusk.
 - *The tide.* The sea's clock (`world.tide`): out as the visit opens, twice a day. It
@@ -126,15 +126,16 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   faceted woolsack, a dark head and four sticks.
 - *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
   where they bunch. Into the walls at sunset, away at first light.
-- *The seals.* Pale lumps on dark rock; one shows its head.
-- *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
-- *The gannets.* White, black-handed, high; one dives.
+- *The seals.* Pale lumps on the reef; one's head shows.
+- *The living rock* (`shared/bedrock.ts`): stack, door, skerry. Flags in blocks;
+  snow on each ledge, icicles under.
+- *The gannets.* White, black-handed; one dives.
 - *The haar.* Sea fog in long banks: in at sundown, over the low ground at night,
   burnt off by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
 - *The pack* (`shared/floes.ts`). Pancakes packed edge to edge, rims lit on the
   sun's side, slush grey, leads dark, fields out in the sound; plates on the
-  strand; the burn skinned. It stills the swell: the spray is a glaze, icicled,
+  strand; the burn skinned. It stills the swell: the spray a glaze, icicled,
   on every rock in the sea; an ice foot at the tide's mark.
 - *The diamond dust* (`frost.dust`). The air freezes too: a crystal glints round
   the eye as it turns, a pillar stands over the low sun, and at night over every lamp.
@@ -148,8 +149,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
   home by the peat road, amber on the snow; a fire in the ring.
-- *Facets for form, real light.* Low-poly, few colours; each stuff takes the
-  light as it does: grain, relief, snow's glow.
+- *Facets for form, real light.* Few colours; each stuff takes the light as
+  it does: grain, relief, snow's glow.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet

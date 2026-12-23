@@ -276,7 +276,7 @@ export function findLedges ({ flags, joints, shells, shellOf, place }: Pillar, c
   return ledges
 }
 
-// perf: built once, some fifty milliseconds: fifty flags, a shell asked once
-// a block of the pillar (a thousand), the door's and the stumps' lattice
-// asked block by block (some twenty thousand, most of them air), and the
-// land's height once a column of it.
+// perf: built once, some fifty milliseconds: forty flags, a shell asked once
+// a block of the pillar (sixteen joints round it), the door's and the
+// stumps' lattice asked block by block (some twenty thousand, most of them
+// air), and the land's height once a column of it.
