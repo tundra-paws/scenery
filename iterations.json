@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-22T06:01:32.428Z",
+  "updated": "2026-12-23T02:17:59.431Z",
   "iterations": [
     {
       "id": 1,
@@ -2545,6 +2545,54 @@
       },
       "three": "0.184.0",
       "distHash": "dbdb11601074212e0992ff4bb5627e28b9d94f5d34208808d2eb94c1c240b87d",
+      "withdrawn": false
+    },
+    {
+      "id": 54,
+      "dir": "i/0054/",
+      "date": "2026-12-23",
+      "sha": "66056296b6424d9b14035da841e8bb3425855da3",
+      "title": "The snow made real: rounded, wind-cut, blue in its shade, glinting to the sun",
+      "summary": "The fall is now a pack: smooth over the land, ridged by the wind, blue where only the sky lights it, sparkling to the sun and moon. It lights every wall from below, and the bay's ice glares.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-23-the-snow-made-real.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 140,
+          "triangles": 750680,
+          "live": {
+            "buffers": 732,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 161
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 290909,
+          "live": {
+            "buffers": 506,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 103
+          }
+        }
+      },
+      "bytes": {
+        "new": 559301,
+        "site": 20123718
+      },
+      "three": "0.184.0",
+      "distHash": "b842d90e835f80fcf40b518da8d1de15b071c94e3ca1ae0a815d14e6a52470c8",
       "withdrawn": false
     }
   ]
