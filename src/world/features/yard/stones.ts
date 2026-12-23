@@ -109,7 +109,7 @@ function found (mason: Mason, stack: Stack, ground: Ground, ropes: boolean): voi
  * Every stone of the yard as one instanced mesh, in the world's own frame:
  * the kiln's wall, the stacks' bases, and the weights on their ropes.
  *
- * The house's stone, the cairn's paler grey, twenty facets a stone on every
+ * The house's stone, the cairn's paler grey, a block of twelve triangles on every
  * tier as the dykes are. A ring is laid like a wall that comes round to its
  * own beginning. `ropes` is whether this tier draws the ropes the weights hang on.
  */
@@ -132,5 +132,5 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
   return mesh
 }
 
-// perf: cheap — one draw call (two with its shadow pass). Some 250 stones of
-// 20 triangles: 5k on every tier. Laid once; nothing per frame.
+// perf: cheap — one draw call (two with its shadow pass). Some 250 blocks of
+// 12 triangles: 3k on every tier. Laid once; nothing per frame.

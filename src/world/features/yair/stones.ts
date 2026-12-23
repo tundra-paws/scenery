@@ -66,7 +66,7 @@ function cheek (mason: Mason, yair: Yair, along: number): void {
  * stands in it at high water, when its top is all that shows: a line of
  * white round the bay. At low water it stands dry on the sand, and is told so.
  *
- * The pier's stone, twenty facets a stone on every tier; grown over with
+ * The pier's stone, a block of twelve triangles on every tier; grown over with
  * weed from the tide's mark down like every stone the sea covers
  * (`shared/surface.ts`), which is nearly all of it.
  */
@@ -88,5 +88,5 @@ export function raiseYair (mason: Mason, ground: Ground, yair: Yair, wash: Wash)
   }
 }
 
-// perf: cheap — some 110 stones of 20 triangles in the pier's own draw
+// perf: cheap — some 110 blocks of 12 triangles in the pier's own draw
 // call, on every tier. Laid once; nothing per frame.

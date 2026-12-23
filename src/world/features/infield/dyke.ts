@@ -22,7 +22,7 @@ const COURSES = [
 ] as const
 
 /** The cope: slabs set on edge across the top, close as books on a shelf. */
-const COPE = { half: 0.13, thick: 0.42, depth: 0.3, every: 0.32 } as const
+const COPE = { half: 0.15, thick: 0.42, depth: 0.32, every: 0.32 } as const
 
 /** How far the lowest course is sunk into the land. */
 const SINK = 0.22
@@ -170,8 +170,8 @@ function build (laid: readonly Laid[], geometry: THREE.BufferGeometry, material:
  * Every wall of the infield as two instanced meshes: the field's dyke, the
  * fold, the head-dyke, and the posts at their gaps and ends; and the cope.
  *
- * Dry stone in the boulders' shape, the cairn's paler grey with some of the
- * rock's in it. The same stones on every tier, all cut with twenty facets:
+ * Dry stone, split blocks (`createBlockGeometry`) in the cairn's paler grey with some of the
+ * rock's in it. The same stones on every tier, twelve triangles each:
  * they were a sixth of the island's triangles, drawn three times, from any
  * view they are a few pixels across, and the stone's grain (`shared/surface.ts`)
  * now carries what the facets did. Where the burn goes under the head-dyke
@@ -202,5 +202,5 @@ export function layDyke (stone: THREE.BufferGeometry, slab: THREE.BufferGeometry
 
 // perf: cheap — two draw calls (four with the shadow pass, six with the
 // sea's). Some five hundred stones, the 250 walling stones and posts and the
-// 280 slabs of the cope, at 20 triangles each: 11k.
+// 280 slabs of the cope, at 12 triangles each: 6k.
 // Laid once; nothing per frame.

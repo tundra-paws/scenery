@@ -67,7 +67,7 @@ function dress (mason: Mason): void {
 
 /**
  * The shelter's stonework, in its own frame: four walls and two gables laid
- * dry in level courses, the boulders' own shape in the cairn's paler grey.
+ * dry in level courses, split blocks (`createBlockGeometry`) in the cairn's paler grey.
  *
  * One instanced mesh, the same on every tier: a wall with half its stones is
  * not a wall. `ground` says how high the land stands against it, so the
@@ -97,5 +97,5 @@ export function layWalls (geometry: THREE.BufferGeometry, material: THREE.Materi
   return mesh
 }
 
-// perf: cheap — one draw call (two with its shadow pass). 209 stones of 20
-// triangles: 4k on every tier. Laid once; nothing per frame.
+// perf: cheap — one draw call (two with its shadow pass). 209 blocks of 12
+// triangles: 2.5k on every tier. Laid once; nothing per frame.

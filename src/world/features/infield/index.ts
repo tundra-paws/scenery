@@ -64,8 +64,8 @@ function wade (world: World): void {
  *
  * Still nobody: the gate is open, and the harvest is begun and left: the
  * first rigs of barley are cut and stooked, the rest stand. The crop answers
- * the one wind with everything else, and the walls are the boulders' shape,
- * placed, like the cairn and the house.
+ * the one wind with everything else, and the walls are the house's stone,
+ * split and laid dry, bed on bed.
  */
 export function createInfieldFeature (world: World): Feature {
   let dyke: Dyke | null                  = null
@@ -97,7 +97,7 @@ export function createInfieldFeature (world: World): Feature {
       wetRigs(earth, world.weather, world.day.nodes)
       wood.finish(timber(inItself(world.quality.tier)))
 
-      // Hundreds of stones, each a few pixels: twenty facets apiece on every
+      // Hundreds of stones, each a few pixels: a block of twelve triangles on every
       // tier since they have a grain, which carries them where eighty did.
       const cut = createBlockGeometry(rng.fork('infield:shape').int(1, 1_000_000))
 

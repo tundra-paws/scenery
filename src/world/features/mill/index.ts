@@ -151,5 +151,5 @@ export function createMillFeature (world: World): Feature {
 
 // perf: cheap — four draw calls, six with the sun's shadow pass (the stones
 // and the body) and eight with the sea's mirror on desktop; on a phone the
-// stones are drawn once, so five. Some 200 stones of 20 triangles, and under
+// stones are drawn once, so five. Some 200 blocks of 12 triangles, and under
 // 1,500 triangles of body, boards and wheel. A step sets one angle.

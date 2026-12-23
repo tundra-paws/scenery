@@ -175,7 +175,7 @@ export function createPierFeature (world: World): Feature {
 }
 
 // perf: cheap — five draw calls, three shadow passes and four more in the
-// sea's mirror (a phone: five, one and one): some 860 stones of 20
+// sea's mirror (a phone: five, one and one): some 860 blocks of 12
 // triangles, 4k of gear, 130 of net, 450 of boat and 370 of birds, the
 // yair's wall, stakes, gulls and heron among them, the böd, the noost
 // and the old boat in it (`features/noost`), and the catch's flakes,

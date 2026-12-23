@@ -102,5 +102,5 @@ export function createYardFeature (world: World): Feature {
 
 // perf: cheap — three draw calls and two shadow passes (three on desktop,
 // with the boards'), and one more in the sea's mirror, for the body: some
-// 250 stones of 20 triangles, under 2k of stacks, thatch, ropes and roof,
+// 250 blocks of 12 triangles, under 2k of stacks, thatch, ropes and roof,
 // and 400 of boards. Nothing per frame.

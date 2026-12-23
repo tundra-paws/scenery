@@ -150,5 +150,5 @@ export function raiseNoost (mason: Mason, ground: Ground, { bod, noost }: Noost)
   weigh(mason, noost)
 }
 
-// perf: cheap — some 230 stones of 20 triangles, in the pier's
+// perf: cheap — some 230 blocks of 12 triangles, in the pier's
 // one instanced mesh: no draw call of its own. Laid once; nothing per frame.

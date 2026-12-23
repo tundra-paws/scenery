@@ -63,7 +63,7 @@ export function createRocks (world: World): Feature {
         accept: spot => spot.height > ground.waterLevel - 0.4 && spot.slope < 0.5,
       })
 
-      // A phone's boulders are the walls' stones: twenty facets, not eighty.
+      // A phone's boulders are the roughest cut: twenty facets, not eighty.
       const geometry = createStoneGeometry(shape.int(1, 1_000_000), world.quality.tier === 'mobile' ? 0 : 1)
       const material = createLitMaterial(world, { name: 'rock' })
 

@@ -1,11 +1,20 @@
 // src/world/shared/masonry.ts
 import * as THREE from 'three'
 import type { SeededRng } from 'threejs-scenes'
+import { hash2 } from 'threejs-scenes/primitives'
 
 import { PALETTE } from './palette.ts'
+import { BLOCK } from './stone.ts'
 
 /** Length of wall a stone takes up, more or less. */
 const STONE = 0.95
+
+/**
+ * How far a joint may stand from where even stones would put it, as a share
+ * of a stone: no two stones in a course are a length, since none was cut
+ * to one. Under half, so a joint never passes the next.
+ */
+const UNEVEN = 0.3
 
 /** How much of a boulder's lean a block is laid with: a flat face shows every degree it is out of true. */
 const TRUE = 0.6
@@ -68,23 +77,45 @@ export function setStone (mason: Mason, { at, base, half, turn, thick = mason.co
 }
 
 /**
- * One course of one stretch of wall: stones end to end from `from` to `to`,
- * one more of them on every other course so no joint stands over another.
- * A stone that would lie wholly under the ground is not laid.
+ * Where the joints of a course stand along its run, as shares of it: `count`
+ * stones, so one more joint than that, the first and the last at its ends
+ * and each between them moved off the even by a number of its own. That is
+ * the course's and the joint's, not the hand's, whose draws are all spoken
+ * for: the same wall is laid stone for stone whatever else is built.
  */
-export function runCourse (mason: Mason, from: Spot, to: Spot, base: number): void {
+export function jointsOf (count: number, base: number): number[] {
+  const joints = [ 0 ]
+
+  for (let joint = 1; joint < count; joint += 1)
+    joints.push((joint + (hash2(joint, Math.round(base * 100)) * 2 - 1) * UNEVEN) / count)
+
+  return [ ...joints, 1 ]
+}
+
+/**
+ * One course of one stretch of wall: stones end to end from `from` to `to`,
+ * no two a length, one more of them on every other course so no joint
+ * stands over another. A stone that would lie wholly under the ground is
+ * not laid. An end that is a jamb (`jambs`: at `from`, at `to`) is built
+ * to a line: its stone laps the one beside it and not the opening.
+ */
+export function runCourse (mason: Mason, from: Spot, to: Spot, base: number, jambs: readonly [boolean, boolean] = [ false, false ]): void {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1])
 
   if (length < 0.3)
     return
 
-  const count = Math.max(1, Math.round(length / STONE) + (Math.round(base / mason.course) & 1))
-  const turn  = Math.atan2(from[1] - to[1], to[0] - from[0])
+  const count  = Math.max(1, Math.round(length / STONE) + (Math.round(base / mason.course) & 1))
+  const turn   = Math.atan2(from[1] - to[1], to[0] - from[0])
+  const joints = jointsOf(count, base)
 
   for (let stone = 0; stone < count; stone += 1) {
-    const along  = (stone + 0.5 + mason.lay.range(-0.1, 0.1)) / count
+    const span   = joints[stone + 1]! - joints[stone]!
+    const loose  = (joints[stone]! + joints[stone + 1]!) / 2 + mason.lay.range(-0.1, 0.1) * span * 0.5
+    const half   = length * span * mason.lay.range(0.56, 0.66)
+    const reach  = Math.min(half * BLOCK.x / length, 0.5)
+    const along  = Math.min(Math.max(loose, jambs[0] && stone === 0 ? reach : 0), jambs[1] && stone === count - 1 ? 1 - reach : 1)
     const at     = [ from[0] + (to[0] - from[0]) * along, from[1] + (to[1] - from[1]) * along ] as const
-    const half   = length / count * mason.lay.range(0.56, 0.66)
     const buried = base + mason.course < mason.ground(at[0], at[1]) - 0.1
 
     if (!buried)
@@ -92,11 +123,11 @@ export function runCourse (mason: Mason, from: Spot, to: Spot, base: number): vo
   }
 }
 
-/** The stretches of one wall line on one course, less an opening where the course crosses one. */
+/** The stretches of one wall line on one course, less an opening where the course crosses one: its two sides are jambs. */
 export function runAround (mason: Mason, from: Spot, to: Spot, base: number, opening: readonly [Spot, Spot] | null): void {
   if (opening) {
-    runCourse(mason, from, opening[0], base)
-    runCourse(mason, opening[1], to, base)
+    runCourse(mason, from, opening[0], base, [ false, true ])
+    runCourse(mason, opening[1], to, base, [ true, false ])
   }
   else
     runCourse(mason, from, to, base)

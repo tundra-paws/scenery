@@ -5,7 +5,7 @@ import type { SeededRng } from 'threejs-scenes'
 import { commitInstances } from '../../shared/instances.ts'
 import { runAround, runCourse, setStone } from '../../shared/masonry.ts'
 import type { Mason, Spot } from '../../shared/masonry.ts'
-import { SQUAT } from '../../shared/stone.ts'
+import { BLOCK } from '../../shared/stone.ts'
 import { COURSE, DOOR, DOOR_HALF, DOOR_TOP, EAVE, HALF_DEEP, HALF_LONG, INLET_HALF, OUTLET_HALF, RACE, RIDGE, ROOF, UNDER, WINDOW } from './plan.ts'
 
 /** How far a wall's stones stop short of a corner on the courses where the other wall turns it. */
@@ -17,8 +17,8 @@ const ROOM = 332
 /** A slab of the bridge: half its width, its thickness, and how far the two lie from the middle of the way. */
 const SLAB = { wide: 0.5, thick: 0.24, apart: 0.47 } as const
 
-/** A worn-out millstone, left leaning on the wall by the door: half its width, its thickness, and where along the wall it leans. */
-const WORN = { half: 0.62, thick: 0.2, along: DOOR + 1.5 } as const
+/** The blank for a new millstone, a flag squared and not yet cut round, left leaning on the wall by the door: half its width, its thickness, and where along the wall it leans. */
+const BLANK = { half: 0.56, thick: 0.17, along: DOOR + 1.5 } as const
 
 /** Something laid outside the mill's walls, given in its own frame. */
 export interface Slab {
@@ -72,8 +72,8 @@ function raiseGables (mason: Mason): void {
 
 /**
  * The stones that are not wall: a long one over each of the four openings,
- * a step at the door, a row along the ridge to hold the turf, and the old
- * millstone, worn too thin to grind, leaning where it was rolled out.
+ * a step at the door, a row along the ridge to hold the turf, and the
+ * blank for a new millstone, leaning where it was left.
  */
 function dress (mason: Mason): void {
   const { lay, ground } = mason
@@ -91,10 +91,10 @@ function dress (mason: Mason): void {
   for (let along = -HALF_LONG - 0.1; along < HALF_LONG + 0.3; along += lay.range(0.95, 1.2))
     setStone(mason, { at: [ 0, along ], base: RIDGE + ROOF.turf * 1.1, half: lay.range(0.4, 0.5), turn: across, thick: 0.2, depth: 0.34 })
 
-  // The millstone: one stone flattened to a disc and stood on its edge against the wall.
-  const foot = ground(-HALF_DEEP - 0.5, WORN.along)
+  // The blank: one block as tall as it is long, stood on its edge against the wall.
+  const foot = ground(-HALF_DEEP - 0.5, BLANK.along)
 
-  setStone(mason, { at: [ -HALF_DEEP - 0.5, WORN.along ], base: foot + 0.1, half: WORN.half, turn: across, thick: WORN.half * 1.05 / SQUAT, depth: WORN.thick })
+  setStone(mason, { at: [ -HALF_DEEP - 0.5, BLANK.along ], base: foot - 0.04, half: BLANK.half, turn: across, thick: BLANK.half * 1.05 * BLOCK.x / BLOCK.y, depth: BLANK.thick })
 }
 
 /**
@@ -137,5 +137,5 @@ export function layWalls (geometry: THREE.BufferGeometry, material: THREE.Materi
 }
 
 // perf: cheap — one draw call (two with its shadow pass, three with the
-// sea's). Some 230 stones of 20 triangles: under 5k on every tier. Laid
+// sea's). Some 230 blocks of 12 triangles: under 3k on every tier. Laid
 // once; nothing per frame.

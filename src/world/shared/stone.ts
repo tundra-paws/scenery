@@ -9,11 +9,12 @@ export const SQUAT = 0.72
  * A walling stone's half measures in its own space: its length along the
  * wall, its height on its bed, its depth through the wall. Sized against a
  * boulder's (about 1, `SQUAT`, 1), so a mason who laid boulders lays these
- * with the same hand: each a little into its neighbours and into the course
- * over it, so no daylight shows through a wall, and its face well inside
- * where a boulder's bulge was.
+ * with the same hand: as long as a boulder, so stones laid end to end
+ * still lap; lower, but still into the course over it, so no daylight
+ * shows through a bed joint; and its face a little inside where a
+ * boulder's bulge was.
  */
-export const BLOCK = { x: 0.9, y: 0.56, z: 0.9 } as const
+export const BLOCK = { x: 1, y: 0.56, z: 0.9 } as const
 
 /** How far a block's corners are knocked out of square, in its own space: less than its arris is wide (`shared/surface.ts`), which is worked out from the square. */
 const KNOCKED = 0.055
@@ -23,7 +24,8 @@ const KNOCKED = 0.055
  *
  * Every stone in the world is this shape at some scale, loose on a slope or
  * stacked by hand, which is what makes a cairn read as built from the island.
- * Eighty triangles; at `detail` 0 a rougher twenty, for walls of hundreds.
+ * Eighty triangles; at `detail` 0 a rougher twenty, for a phone and for
+ * the cairns beside the path. A wall is laid of blocks (`createBlockGeometry`).
  */
 export function createStoneGeometry (seed: number, detail = 1): THREE.BufferGeometry {
   const geometry = new THREE.IcosahedronGeometry(1, detail)

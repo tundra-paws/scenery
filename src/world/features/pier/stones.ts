@@ -152,8 +152,8 @@ function wedge (mason: Mason, pier: Pier, ground: Ground): void {
  * the yair's wall along the strand (`features/yair`). And the sea is told where the pier
  * stands in it, so it breaks white along both faces and round the head.
  *
- * The house's stone, the cairn's paler grey, twenty facets a stone on every
- * tier as the dykes are.
+ * The house's stone, the cairn's paler grey: split blocks (`createBlockGeometry`),
+ * twelve triangles a stone on every tier as the dykes are.
  */
 export function layStones (geometry: THREE.BufferGeometry, material: THREE.Material, lay: SeededRng, { ground, pier, wash, under, tower, yair, yairLay, noost, noostLay, kelp, kelpLay, landed, landedLay }: Site): THREE.InstancedMesh {
   const mesh  = new THREE.InstancedMesh(geometry, material, ROOM)
@@ -200,5 +200,5 @@ export function layStones (geometry: THREE.BufferGeometry, material: THREE.Mater
 }
 
 // perf: cheap — one draw call (two with its shadow pass, three in the
-// mirror). Some 860 stones of 20 triangles, the yair's, the böd's and the
-// noost's and the kelp's among them: 18k on every tier. Laid once; nothing per frame.
+// mirror). Some 860 blocks of 12 triangles, the yair's, the böd's and the
+// noost's and the kelp's among them: 10k on every tier. Laid once; nothing per frame.

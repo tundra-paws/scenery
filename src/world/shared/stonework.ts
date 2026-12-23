@@ -37,8 +37,15 @@ const PARTING  = { pitch: [ 0.09, 2.3, 0.09 ], wide: 0.05, dark: 0.2, deep: 0.01
 const ARRIS = { wide: 0.2, chipped: 0.5, deep: 0.04 } as const
 const JOINT = { reach: 0.5, shade: 0.3, open: 0.55, proud: 0.02 } as const
 
-/** How much of a block's own space a pixel may cover before its arris is too fine to draw, and by which it is gone: then only the joint's shade is left. */
+/**
+ * How much of a block's own space a pixel may cover before its arris is
+ * too fine to draw, and by which it is gone: then only the joint's shade is
+ * left. And the same for the line of snow along a bed joint, which is
+ * wider and is seen from further: across the bay it is what draws a wall's
+ * courses.
+ */
 const FINE = [ 0.035, 0.12 ] as const
+const SEEN = [ 0.22, 0.6 ] as const
 
 /** How much lighter or darker than the next a walling stone is, and how much warmer or colder: no two came off the same bed. */
 const ODD  = 0.22
@@ -96,9 +103,6 @@ interface Hewn {
 
   /** 1 along the top of a face that stands: the round a joint's snow lies on. */
   ledge: Node<'float'>
-
-  /** How much of the fine of it is drawn at this distance. */
-  near: Node<'float'>
 }
 
 /**
@@ -115,7 +119,8 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
     .sub(least)
     .oneMinus()
     .max(0)
-  const near  = smoothstep(FINE[0], FINE[1], length(fwidth(own))).oneMinus()
+  const pixel = length(fwidth(own))
+  const near  = smoothstep(FINE[0], FINE[1], pixel).oneMinus()
   const stood = smoothstep(0.02, 0.1, most.sub(out.y))
   const ledge = smoothstep(1 - HELD.ledge, 1, own.y.div(BLOCK.y)).mul(stood)
 
@@ -124,8 +129,7 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
       .mul(ARRIS.wide), edge).oneMinus()
       .mul(near),
     joint: smoothstep(0, JOINT.reach, edge).oneMinus(),
-    ledge: mix(HELD.far, ledge, near),
-    near,
+    ledge: mix(HELD.far, ledge, smoothstep(SEEN[0], SEEN[1], pixel).oneMinus()),
   }
 }
 
@@ -226,7 +230,8 @@ export function stone (seen: Seen, { dressed = false, bedded = 1 }: Won = {}): S
 
     holds: snow => {
       const square = dot(facet.xz, vec2(-snow.lee[0], -snow.lee[1]))
-      const stuck  = smoothstep(HELD.stuck[0], HELD.stuck[1], square).mul(smoothstep(0.05, 0.4, blotch.add(mottle.mul(0.5))))
+      const stuck  = smoothstep(HELD.stuck[0], HELD.stuck[1], square).mul(smoothstep(0.2, 0.3, blotch.mul(0.6).add(mottle.mul(0.7))
+        .sub(joint.mul(0.25))))
         .mul(HELD.share)
       const packed = ledge.mul(smoothstep(-0.35, 0.25, mottle.add(blotch.mul(0.5)))).mul(mix(0.45, 1, smoothstep(-0.3, 0.5, square)))
 
