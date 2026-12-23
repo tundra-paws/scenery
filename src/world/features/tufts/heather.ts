@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { QualityTier, SeededRng } from 'threejs-scenes'
 
-import { commitInstances, tellReach } from '../../shared/instances.ts'
+import { commitInstances, tellHolds, tellReach } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { MOOR_FOOT } from '../../shared/moor.ts'
 import { PALETTE } from '../../shared/palette.ts'
@@ -180,6 +180,7 @@ export function plantHeather (world: World, rng: SeededRng, material: THREE.Mate
   // from the land's own colour under them.
   keepOutOfMirror(mesh)
   tellReach(mesh)
+  tellHolds(mesh, 1)
   commitInstances(mesh)
 
   return mesh

@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualityTier } from 'threejs-scenes'
 import { createNoise3D } from 'threejs-scenes/primitives'
 
-import { commitInstances, disposeInstances, tellReach } from '../../shared/instances.ts'
+import { commitInstances, disposeInstances, tellHolds, tellReach } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
@@ -137,9 +137,10 @@ function swayInWind (material: LitMaterial, wind: Wind): void {
   })
 }
 
-/** How much snow lies on a fragment of a clump: the hill's, by its height, on the clump's crown. */
+/** How much snow lies on a fragment of a clump: the hill's, by its height, on the clump's crown, as much of it as its kind holds (`aHolds`). */
 function capped ({ snow }: World): Node<'float'> {
-  return snow.nodes.over.mul(smoothstep(CAP[0], CAP[1], positionGeometry.y)).mul(HELD)
+  return snow.nodes.over.mul(smoothstep(CAP[0], CAP[1], positionGeometry.y)).mul(floatAttribute('aHolds'))
+    .mul(HELD)
 }
 
 /** How much frost a clump's crown takes on its blades turned from the sun (`shared/frost.ts`): a fur on the tips, none at the foot. */
@@ -227,6 +228,7 @@ export function createTufts (world: World): Feature {
       planted    = kept
 
       tellReach(mesh)
+      tellHolds(mesh, 1)
       commitInstances(mesh)
 
       // The hill's heather and the bracken under it share the grass's

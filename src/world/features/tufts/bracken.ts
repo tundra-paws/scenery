@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 import type { QualityTier, SeededRng } from 'threejs-scenes'
 
-import { commitInstances, tellReach } from '../../shared/instances.ts'
+import { commitInstances, tellHolds, tellReach } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { scatterOnGround } from '../../shared/scatter.ts'
@@ -30,6 +30,9 @@ const FRONDS: Record<QualityTier, number> = { mobile: 3, desktop: 5, highEnd: 5 
 
 /** How much of a facet's own lean its light keeps; the rest is straight up, so a bed reads as the slope it covers. */
 const FACETED = 0.4
+
+/** How much of a fall a frond holds, against a tussock's: it is thin and springy and sheds most of it, so a bed stands rust through the white. */
+const HOLDS = 0.3
 
 /** How far a clump keeps from the house, the mill, the yard and their ways, and from the cairn. */
 const OFF_HOUSE = 1.6
@@ -177,6 +180,7 @@ export function plantBracken (world: World, rng: SeededRng, material: THREE.Mate
   // land's own rust under them.
   keepOutOfMirror(mesh)
   tellReach(mesh)
+  tellHolds(mesh, HOLDS)
   commitInstances(mesh)
 
   return mesh

@@ -14,6 +14,16 @@ export function tellReach (mesh: THREE.InstancedMesh): void {
   mesh.geometry.setAttribute('aReach', new THREE.InstancedBufferAttribute(reach, 1))
 }
 
+/**
+ * Tell a mesh's shader how much of a fall of snow its instances hold, as
+ * the instanced attribute `aHolds`: meshes of one material, and so of one
+ * program, that hold it differently (a cushion of heather all of it, a
+ * springy frond little).
+ */
+export function tellHolds (mesh: THREE.InstancedMesh, share: number): void {
+  mesh.geometry.setAttribute('aHolds', new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count).fill(share), 1))
+}
+
 /** Call once every matrix and colour is set: uploads them and fits the culling sphere. */
 export function commitInstances (mesh: THREE.InstancedMesh): void {
   mesh.instanceMatrix.needsUpdate = true

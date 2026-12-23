@@ -244,6 +244,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   /** Its texture, if it has been given one (`finish`). */
   private surface: Surface | null = null
 
+  /** The normal it last worked out for itself (`shape`), to know it from one it was given. */
+  private shaped: Node | null = null
+
   /** The hour whose sky lights the shade on its snow: none, and the shade is the fill's own colour. */
   sky: DaylightNodes | null = null
 
@@ -269,8 +272,14 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   private shape (): void {
     const own = this.surface?.height ?? null
 
+    // With neither a texture nor a pack it has nothing to say: a normal
+    // somebody else gave the material (a blade's, which is the ground's)
+    // is left as it is, and only one of its own making is taken back.
     if (!this.snowed || this.snowed.dusted) {
-      this.normalNode = own ? relief(own) : null
+      if (own || this.normalNode === this.shaped)
+        this.normalNode = own ? relief(own) : null
+
+      this.shaped = this.normalNode
 
       return
     }
@@ -281,6 +290,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
     const packed                       = snow.pack.height.add(DEPTH).mul(deep ?? cover)
 
     this.normalNode = relief(own ? own.mul(cover.mul(BURIES).oneMinus()).add(packed) : packed, rounded)
+    this.shaped     = this.normalNode
   }
 
   override setupOutput (_builder: NodeBuilder, outputNode: Node<'vec4'>): Node<'vec4'> {
