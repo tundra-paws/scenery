@@ -1,11 +1,12 @@
 // src/world/shared/skerry.ts
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
-import { createSeededRng, smoothstep } from 'threejs-scenes/primitives'
+import { createNoise3D, createSeededRng, smoothstep } from 'threejs-scenes/primitives'
 
+import { cutRock, layJoints } from './bedrock.ts'
 import type { Ground } from './ground.ts'
 import type { Waypoint } from './path.ts'
-import { SQUAT, createStoneGeometry } from './stone.ts'
+import { SQUAT } from './stone.ts'
 
 /**
  * Where the skerry lies: its middle, the way its back runs, and half its
@@ -56,11 +57,33 @@ const BREATH = 31
 /** Where it comes up: along the reef and out from it on the side the open sea is, in the reef's own frame. */
 const RISES = [[ -2.5, 6.2 ], [ 3.4, 7.4 ], [ 0.6, 9.5 ]] as const
 
-/** Where on the stone its top is planed off, as a part of its half-height, and how much of what was over that is left. */
-const PLANED = { from: 0.18, keep: 0.3 } as const
+/** How tall the reef's slab is, foot to top, for each unit it is stretched upward: a boulder's squat half under, and less than half of that over. */
+const TALL = SQUAT * 1.426
 
-/** How tall the planed stone is, foot to top, for each unit it is stretched upward: its squat half under, the planed part over. */
-const TALL = SQUAT * (1 + PLANED.from + (1 - PLANED.from) * PLANED.keep)
+/**
+ * The reef's slab (`createReefStone`), in its own space, where a rock is
+ * about one unit each way from its middle and is stretched some five
+ * times upward. Its joints, how far apart along the reef and across it;
+ * its flags, how many step down from its top and how thick each is
+ * (fewer of both on a phone, and thicker); `whole`, how far from its middle its top flag is unbroken,
+ * for a seal to lie on; how broad a step is on the side the beds dip to
+ * and on the scarp, where they break off; `half`, the furthest any corner
+ * of it lies from its middle, a boulder's reach; `out`, where the rock ends, and
+ * how ragged that edge and the steps are; `dip`, how much the beds rise
+ * across the reef; and how far a corner is knocked off the lattice.
+ */
+const SLAB = {
+  half:    1.3,
+  joints:  { mobile: [ 0.5, 0.86 ], desktop: [ 0.34, 0.64 ], highEnd: [ 0.3, 0.58 ]},
+  flags:   { mobile: 3, desktop: 5, highEnd: 5 },
+  flag:    { mobile: 0.11, desktop: 0.068, highEnd: 0.068 },
+  whole:   0.4,
+  step:    [ 0.21, 0.1 ],
+  out:     0.98,
+  ragged:  0.16,
+  dip:     0.03,
+  knocked: { x: 0.05, y: 0.011, z: 0.05 },
+} as const
 
 /** Module-scope scratch, so a question allocates nothing. */
 const ray    = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0))
@@ -145,7 +168,7 @@ export interface Swim extends Waypoint {
  */
 export interface Skerry extends Waypoint {
 
-  /** The seed the one stone every rock is a copy of was cut from. */
+  /** The seed the one slab every rock is a copy of was cut from. */
   shape: number
   rocks: readonly Rock[]
 
@@ -181,21 +204,52 @@ interface Surface {
 }
 
 /**
- * The reef's stone: the boulders' own (`stone.ts`), with its top planed
- * nearly flat by the sea, so a rock that goes down to the bed still shows
- * the sky a level face, and a seal has somewhere to lie.
+ * The reef's slab: flagstone, as the island's every wall is built of, where
+ * it grew. A few flags lying one on the next, the top one whole in the
+ * middle, so a rock that goes down to the bed still shows the sky a level
+ * face and a seal has somewhere to lie; each flag broken back along its
+ * joints from the one under it, in steps, broad on the side the beds dip
+ * to and short on the other, where they end in a scarp; and under the
+ * lowest a plain footing down to the bed. Every rock of the reef is this
+ * one slab (`setRock`), all of them turned nearly one way, so the whole
+ * reef dips together.
  */
-export function createReefStone (seed: number): THREE.BufferGeometry {
-  const geometry = createStoneGeometry(seed)
-  const position = geometry.getAttribute('position')
+export function createReefStone (seed: number, tier: QualityTier = 'desktop'): THREE.BufferGeometry {
+  const rng   = createSeededRng(seed)
+  const noise = createNoise3D(rng.fork('reef:edge').int(1, 1_000_000))
+  const xs    = layJoints(rng.fork('reef:along'), -SLAB.half, SLAB.half, SLAB.joints[tier])
+  const zs    = layJoints(rng.fork('reef:across'), -SLAB.half, SLAB.half, SLAB.joints[tier])
+  const reach = (lines: readonly number[], cell: number): number => Math.max(Math.abs(lines[cell]!), Math.abs(lines[cell + 1]!))
+  const top   = TALL - SQUAT
+  const flags = SLAB.flags[tier]
+  const ys    = [ -SQUAT, ...Array.from({ length: flags + 1 }, (_, flag) => top - (flags - flag) * SLAB.flag[tier]) ]
 
-  for (let index = 0; index < position.count; index += 1) {
-    const y = position.getY(index)
+  // How many flags of a column are left, of all of them: none past the rock's edge.
+  const left = (x: number, z: number): number => {
+    const from  = Math.hypot(x, z) * (1 + SLAB.ragged * noise.sample(x * 1.7, 0, z * 1.7))
+    const scarp = from > 0 ? (1 - z / from) / 2 : 0
+    const broad = SLAB.step[0] + (SLAB.step[1] - SLAB.step[0]) * scarp
 
-    if (y > PLANED.from * SQUAT)
-      position.setY(index, PLANED.from * SQUAT + (y - PLANED.from * SQUAT) * PLANED.keep)
+    return from > SLAB.out ? -1 : flags - Math.min(flags, Math.max(0, Math.ceil((from - SLAB.whole) / broad)))
   }
 
+  const geometry = new THREE.BufferGeometry()
+  const cut      = cutRock({
+    xs,
+    ys,
+    zs,
+    knocked: SLAB.knocked,
+    footed:  true,
+    seed:    rng.fork('reef:knocked').int(1, 1_000_000),
+
+    // The beds rise across the reef: nothing at the foot, all of it at the top.
+    place: (x, y, z) => [ x, y + SLAB.dip * z * (y + SQUAT) / TALL, z ],
+    // A block is rock by its middle, and none reaches past a boulder's own
+    // reach (`SLAB.half`): what keeps clear of the reef counts on that.
+    solid: (i, j, k) => Math.hypot(reach(xs, i), reach(zs, k)) <= SLAB.half && j <= left((xs[i]! + xs[i + 1]!) / 2, (zs[k]! + zs[k + 1]!) / 2),
+  })
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(cut.triangles, 3))
   geometry.computeVertexNormals()
   geometry.computeBoundingBox()
   geometry.computeBoundingSphere()
@@ -384,8 +438,8 @@ function findRoosts (height: (x: number, z: number) => number | null, level: num
   return roosts
 }
 
-/** The top of a rock: a lumpy stone's highest point is seldom over its middle, so it is looked for, as far as `reach` from it. */
-function topOf (rock: Rock, height: (x: number, z: number) => number | null, reach = 1.5): Waypoint & { y: number } {
+/** The top of a rock: its top flag lies over its middle, unless another rock lies on that, so it is looked for, as far as `reach` from it. */
+function topOf (rock: Rock, height: (x: number, z: number) => number | null, reach = 0.5): Waypoint & { y: number } {
   const top = { x: rock.x, z: rock.z, y: height(rock.x, rock.z) ?? rock.top }
 
   for (let dx = -reach; dx <= reach; dx += 0.25)
@@ -405,7 +459,7 @@ function topOf (rock: Rock, height: (x: number, z: number) => number | null, rea
 export function createSkerry (ground: Ground, seed: number, tier: QualityTier): Skerry {
   const shape  = createSeededRng(seed).fork('skerry:shape')
     .int(1, 1_000_000)
-  const cut    = createReefStone(shape)
+  const cut    = createReefStone(shape, tier)
   const cuts   = layReef(ground, seed, cut.getAttribute('position') as THREE.BufferAttribute)
   const rocks  = cuts.map(({ rock }) => rock)
   const seals  = haulOut(cuts, seed, SEALS[tier])
@@ -466,6 +520,6 @@ export function createSkerry (ground: Ground, seed: number, tier: QualityTier): 
   }
 }
 
-// perf: cheap — at build, eighty corners a rock set and measured, and a ray
+// perf: cheap — at build, a slab's few hundred corners a rock set and measured, and a ray
 // through a few rocks' facets for each seal. A step asks `haul` once a seal
 // and `swim` once: a dozen sines.

@@ -155,6 +155,59 @@ describe('the stack', () => {
     }
   })
 
+  test('is cut in flags and blocks: ledges under every bird, level for the snow, and coarser on a phone', () => {
+    const corner   = new THREE.Vector3()
+    const edge     = new THREE.Vector3()
+    const other    = new THREE.Vector3()
+    const normal   = new THREE.Vector3()
+    const point    = new THREE.Vector3()
+    const face     = new THREE.Triangle()
+    const { rock } = stack
+
+    let level   = 0
+    let upright = 0
+    let highest = -Infinity
+
+    const stood = stack.ledges.map(() => false)
+
+    expect(rock.length % 9).toBe(0)
+
+    for (let at = 0; at < rock.length; at += 9) {
+      face.set(corner.fromArray(rock, at), edge.fromArray(rock, at + 3), other.fromArray(rock, at + 6))
+      face.getNormal(normal)
+      highest = Math.max(highest, corner.y, edge.y, other.y)
+
+      if (Math.min(corner.y, edge.y, other.y) < ground.waterLevel)
+        continue
+
+      // By area: what looks at the sky holds the snow, what stands is the bed's own edge.
+      if (normal.y > 0.9)
+        level += face.getArea()
+      else if (Math.abs(normal.y) < 0.3)
+        upright += face.getArea()
+
+      // A bird stands on a face that looks up, not in the air over one.
+      stack.ledges.forEach(([ x, y, z ], index) => {
+        if (normal.y > 0.9 && Math.abs(face.closestPointToPoint(point.set(x, y, z), corner).y - y) < 0.15 && Math.hypot(corner.x - x, corner.z - z) < 0.01)
+          stood[index] = true
+      })
+    }
+
+    expect(highest).toBeLessThan(stack.pillar.top + 0.2)
+    expect(stood.every(Boolean)).toBe(true)
+
+    // Mostly a wall, with a tenth of it and more in ledges.
+    expect(level).toBeGreaterThan(upright * 0.1)
+    expect(level).toBeLessThan(upright)
+
+    // A phone gets the same rock in under half the triangles, and still has its ledges.
+    const phone = createStack(ground, WORLD_SEED, 'mobile')
+
+    expect(phone.rock.length).toBeLessThan(rock.length * 0.5)
+    expect(phone.ledges.length).toBeGreaterThanOrEqual(6)
+    expect(phone.pillar).toEqual(stack.pillar)
+  })
+
   test('has fulmars that go round it by day, off the rock, and are on its ledges by night', () => {
     const wind         = createWind()
     const gulls        = createStackGulls(stack, wind.direction, WORLD_SEED, 'desktop')

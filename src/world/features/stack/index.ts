@@ -39,10 +39,10 @@ export function createStackFeature (world: World): Feature {
       const stoneMaterial              = createLitMaterial(world, { name: 'stack' })
       const turfMaterial               = createLitMaterial(world, { name: 'stack-cap', vertexColors: true })
 
-      stoneMaterial.finish(stone(inWorld(quality.tier)))
+      stoneMaterial.finish(stone(inWorld(quality.tier), { living: [ 1, 1, 1 ]}))
       turfMaterial.finish(turf(inWorld(quality.tier)))
 
-      rock = new THREE.InstancedMesh(createRockGeometry(stack, level, (x, z) => ground.heightAt(x, z)), stoneMaterial, 1)
+      rock = new THREE.InstancedMesh(createRockGeometry(stack), stoneMaterial, 1)
       rock.name          = 'stack'
       rock.castShadow    = true
       rock.receiveShadow = true

@@ -330,7 +330,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     moor,
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
     skerry,
-    stack:    createStack(ground, seed),
+    stack:    createStack(ground, seed, quality.tier),
     ring,
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
     gannets:  createGannets(ground.waterLevel, seed, quality.tier),

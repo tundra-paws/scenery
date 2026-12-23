@@ -29,6 +29,7 @@ const dummy      = new THREE.Object3D()
 const tint       = new THREE.Color()
 const pale       = new THREE.Color(PALETTE.cairn).offsetHSL(0, 0, 0.1)
 const dark       = new THREE.Color(PALETTE.face)
+const size       = new THREE.Vector3()
 const haul: Haul = { lift: 0, turn: 0, tail: 0 }
 const swim: Swim = { x: 0, z: 0, up: 0, yaw: 0 }
 
@@ -38,11 +39,27 @@ interface Drawn {
   seals:  THREE.InstancedMesh
 }
 
-/** A mesh lit like the boulders and shaded by the clouds: stone, textured where it lies (so it shares the boulders' program), or a seal's hide, which goes with the seal. */
+/**
+ * How many of the world's units one of the slab's own is, each way, on the
+ * whole: every rock of the reef is the one slab stretched, some five times
+ * upward, and its beds are told in the world's measure (`stone`, `living`).
+ * The rocks awash are small, and left out.
+ */
+function stretchOf ({ rocks }: Skerry): [number, number, number] {
+  const big = rocks.filter(rock => rock.reach > 1.5)
+  const sum = new THREE.Vector3()
+
+  for (const rock of big)
+    sum.add(size.setFromMatrixScale(rock.matrix))
+
+  return sum.divideScalar(Math.max(1, big.length)).toArray()
+}
+
+/** A mesh lit like the boulders and shaded by the clouds: the living rock, textured where it lies (so it shares the boulders' program), or a seal's hide, which goes with the seal. */
 function lit (world: World, name: string, geometry: THREE.BufferGeometry, count: number, alive = false): THREE.InstancedMesh {
   const material = createLitMaterial(world, { name })
 
-  material.finish(alive ? hide(inItself(world.quality.tier)) : stone(inWorld(world.quality.tier)))
+  material.finish(alive ? hide(inItself(world.quality.tier)) : stone(inWorld(world.quality.tier), { living: stretchOf(world.skerry) }))
 
   // A seal is warm, and wet from the sea: the frost is the stone's.
   if (alive)
@@ -126,7 +143,7 @@ export function createSkerryFeature (world: World): Feature {
 
     build ({ scene, rng }) {
       const { skerry, quality } = world
-      const stones              = lit(world, 'skerry', createReefStone(skerry.shape), skerry.rocks.length + COURSES + 1)
+      const stones              = lit(world, 'skerry', createReefStone(skerry.shape, quality.tier), skerry.rocks.length + COURSES + 1)
       const seals               = lit(world, 'seals', createLumpGeometry(), skerry.seals.length * LUMPS + 1, true)
 
       skerry.rocks.forEach((rock, index) => {

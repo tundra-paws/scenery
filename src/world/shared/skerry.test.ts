@@ -10,7 +10,7 @@ import type { Pose } from '../views.ts'
 import { WORLD_SEED } from '../world.ts'
 import { createGround } from './ground.ts'
 import { createPath } from './path.ts'
-import { createSkerry } from './skerry.ts'
+import { createReefStone, createSkerry } from './skerry.ts'
 import type { Haul, Swim } from './skerry.ts'
 import { createWind } from './wind.ts'
 
@@ -45,6 +45,51 @@ describe('the skerry', () => {
     expect(skerry.seals.length).toBeGreaterThanOrEqual(5)
     expect(createSkerry(ground, WORLD_SEED, 'mobile').seals.length).toBeGreaterThanOrEqual(3)
     expect(createSkerry(ground, WORLD_SEED, 'mobile').seals.length).toBeLessThan(skerry.seals.length)
+  })
+
+  test('is cut from one slab of flags: a level top, steps down from it, a scarp on one side, fewer on a phone', () => {
+    const slab     = createReefStone(skerry.shape)
+    const position = slab.getAttribute('position')
+    const normal   = slab.getAttribute('normal')
+    const top      = slab.boundingBox!.max.y
+
+    let treads  = 0
+    let risers  = 0
+    let highest = 0
+    let dip     = 0
+
+    const levels = new Set<string>()
+
+    for (let index = 0; index < position.count; index += 3) {
+      const up = normal.getY(index)
+
+      if (up > 0.9) {
+        treads += 1
+        dip    += normal.getZ(index)
+        levels.add((Math.round(position.getY(index) * 10) / 10).toFixed(1))
+
+        if (position.getY(index) > top - 0.06 && Math.hypot(position.getX(index), position.getZ(index)) < 0.35)
+          highest += 1
+      }
+      else if (Math.abs(up) < 0.3)
+        risers += 1
+    }
+
+    // Its middle is its top flag, and level; flags step down from it at more heights than one.
+    expect(highest).toBeGreaterThan(0)
+    expect(levels.size).toBeGreaterThanOrEqual(3)
+    expect(risers).toBeGreaterThan(treads)
+
+    // The beds dip one way across the reef, a little: every tread leans the same way.
+    expect(dip / treads).toBeLessThan(-0.01)
+    expect(dip / treads).toBeGreaterThan(-0.3)
+
+    const phone = createReefStone(skerry.shape, 'mobile')
+
+    expect(phone.getAttribute('position').count).toBeLessThan(position.count * 0.6)
+
+    slab.dispose()
+    phone.dispose()
   })
 
   test('stands in the sea, off the land, and its back is never covered', () => {

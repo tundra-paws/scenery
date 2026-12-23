@@ -1,11 +1,12 @@
 // src/world/shared/stonework.ts
-import { abs, clamp, dot, fwidth, hash, instanceIndex, length, max, min, mix, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, uniform, varying, vec2, vec3 } from 'three/tsl'
+import * as THREE from 'three'
+import { abs, clamp, dot, fwidth, hash, instanceIndex, length, max, min, mix, mx_noise_float, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, uniform, varying, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
 import { HIGH_WATER } from './ground.ts'
 import { wrack, wrackOn } from './shore.ts'
 import { BLOCK } from './stone.ts'
-import { grain, grit, ink, toned, vein } from './surface.ts'
+import { grain, grit, ink, kept, toned, tuned, vein } from './surface.ts'
 import type { Seen, Surface } from './surface.ts'
 
 /** How much of a stone's own colour the weed hides where it grows. */
@@ -24,6 +25,36 @@ const BEDS     = [ 0.13, 6.5, 0.13 ] as const
 const BED_TONE = 0.14
 const BED_HIGH = 0.008
 const PARTING  = { pitch: [ 0.09, 2.3, 0.09 ], wide: 0.05, dark: 0.2, deep: 0.014 } as const
+
+/** The squiggle that stands for a stone's cracks: its cycles a unit, and how wide a crack is in it. */
+const CRACK = { pitch: 1.15, wide: 0.045 } as const
+
+/**
+ * The living rock: a stack, a reef, never moved since it was laid down. It
+ * is the same flagstone, seen whole. Its beds are bands a stride thick,
+ * lighter and darker and warmer and colder, the hard ones weathered proud
+ * of the soft (`beds`, their cycles a unit of the world; `tone`, `warm`
+ * and `high` how much); the partings between its leaves, a hand apart,
+ * are deeper and darker than a loose stone's, and the wind packs the snow
+ * into them (`snowed`, how much of a parting it fills). Its cracks are
+ * its joints, which stand: the squiggle drawn out upward by `stands`. And
+ * the sea's spray does not coat a standing face of it: it runs off every
+ * ledge and freezes as it goes, in icicles side by side, dark rock in the
+ * gaps (`iced`: how far from the line between two of the frost's own
+ * drips the ice begins, and where it is whole), and `level` is how level
+ * a face must be to be coated like anything else.
+ */
+const LIVING = {
+  beds:    [ 0.03, 0.85, 0.03 ],
+  tone:    0.36,
+  warm:    0.9,
+  high:    0.035,
+  parting: { pitch: [ 0.05, 3.1, 0.05 ], dark: 0.36, deep: 0.03 },
+  snowed:  0.85,
+  stands:  0.11,
+  iced:    [ 0.2, 0.4 ],
+  level:   [ 0.25, 0.7 ],
+} as const
 
 /**
  * A block's edges (`BLOCK` in `shared/stone.ts`), as shares of the way
@@ -92,6 +123,13 @@ export interface Won {
 
   /** Whether it is rock at all: bedded, crusted, mossed. Not what only borrows the stone's program (bound straw, cut peat), which keeps its blotch and its cracks and nothing else. */
   rock?: boolean
+
+  /**
+   * That it is the living rock, where it was laid down (`LIVING`): how many
+   * of the world's units one of its mesh's own is, each way, for its beds
+   * are told in the world's measure and a reef's slab is drawn stretched.
+   */
+  living?: readonly [number, number, number]
 }
 
 /** Where on a block a fragment is. */
@@ -158,17 +196,38 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
  * ragged line the ebb shows on every stone alike, wherever in the world it
  * was put. A stone up the hill never knows.
  *
- * Every stone is one program, laid or not: what a boulder is not is
- * multiplied by nothing.
+ * And where it was never moved (`living`), a stack or a reef, it is the
+ * same stone seen whole: beds in bands, partings the snow lies in, joints
+ * that stand, the spray frozen down them (`LIVING`).
+ *
+ * Every stone is one program, laid or not, loose or living: what a
+ * boulder is not is multiplied by nothing, and what the living rock has
+ * more of is told in uniforms.
  */
-export function stone (seen: Seen, { dressed = false, rock = true }: Won = {}): Surface {
+export function stone (seen: Seen, { dressed = false, rock = true, living }: Won = {}): Surface {
   const laid   = uniform(dressed ? 1 : 0)
   const leaved = uniform(rock ? 1 : 0)
+  const bedded = uniform(living ? 1 : 0)
+  const scaled = (pitch: readonly [number, number, number]): [number, number, number] => [ pitch[0] * (living?.[0] ?? 1), pitch[1] * (living?.[1] ?? 1), pitch[2] * (living?.[2] ?? 1) ]
+
+  // What differs between a loose stone and the living rock is told, not
+  // compiled: the pitch of its beds and partings, how strong they are, and
+  // which way its cracks run.
+  const told = {
+    tone:   uniform(living ? LIVING.tone : BED_TONE),
+    high:   uniform(living ? LIVING.high : BED_HIGH),
+    dark:   uniform(living ? LIVING.parting.dark : PARTING.dark),
+    deep:   uniform(living ? LIVING.parting.deep : PARTING.deep),
+    stands: uniform(new THREE.Vector3(1, living ? LIVING.stands : 1, 1)),
+  }
 
   const blotch = grain(seen, 0.7)
   const mottle = grain(seen, 2.3)
   const fine   = grit(seen, 8.5)
-  const crack  = vein(seen, 1.15, 0.045).mul(mix(1, SOUND, laid))
+  const run    = mx_noise_float(seen.at.mul(told.stands).mul(CRACK.pitch))
+  const crack  = smoothstep(0, CRACK.wide, abs(run)).oneMinus()
+    .mul(kept(seen, CRACK.pitch * 2))
+    .mul(mix(1, SOUND, laid))
   const weed   = wrackOn(positionWorld.y.sub(HIGH_WATER), blotch.mul(0.6).add(mottle.mul(0.4)))
   const fronds = wrack()
 
@@ -178,8 +237,9 @@ export function stone (seen: Seen, { dressed = false, rock = true }: Won = {}): 
   const one    = varying(hash(instanceIndex)) as unknown as Node<'float'>
   const own    = positionGeometry
   const within = { at: own.add(vec3(one.mul(61), one.mul(37), one.mul(23))), pixel: length(fwidth(own)), fine: seen.fine }
-  const leaf   = grain(within, BEDS).mul(leaved)
-  const parted = vein(within, PARTING.pitch, PARTING.wide).mul(leaved)
+  const leaf   = grain(within, tuned(living ? scaled(LIVING.beds) : BEDS)).mul(leaved)
+  const parted = vein(within, tuned(living ? scaled(LIVING.parting.pitch) : PARTING.pitch), PARTING.wide).mul(leaved)
+  const banded = mix(vec3(1, 1, 1), mix(vec3(...COLD), vec3(...WARM), clamp(leaf.mul(LIVING.warm).add(0.5), 0, 1)), bedded)
 
   const { arris, joint, ledge } = hewn(own, mottle)
   const shut                    = joint.mul(joint).mul(JOINT.shade)
@@ -206,10 +266,10 @@ export function stone (seen: Seen, { dressed = false, rock = true }: Won = {}): 
 
   return {
     colour: plain => {
-      const grey    = toned(mix(plain, plain.mul(odd), laid), blotch.mul(0.5).add(mottle.mul(0.3))
+      const grey    = toned(mix(plain, plain.mul(odd), laid).mul(banded), blotch.mul(0.5).add(mottle.mul(0.3))
         .add(fine.mul(0.3))
-        .add(leaf.mul(BED_TONE / 0.34)), 0.34)
-        .mul(parted.mul(-PARTING.dark).add(1))
+        .add(leaf.mul(told.tone.div(0.34))), 0.34)
+        .mul(parted.mul(told.dark).oneMinus())
         .mul(crack.mul(-0.5).add(1))
       const crusted = mix(grey.mul(crust.mul(leaved.oneMinus()).mul(PALED)
         .add(1)), toned(sage, mottle.mul(0.6).add(fine.mul(0.4)), 0.25), crust.mul(leaved).mul(CRUSTED))
@@ -225,8 +285,8 @@ export function stone (seen: Seen, { dressed = false, rock = true }: Won = {}): 
     height: blotch.mul(0.07).add(mottle.mul(0.035))
       .add(fine.mul(0.006))
       .add(crust.mul(0.012))
-      .add(leaf.mul(BED_HIGH))
-      .sub(parted.mul(PARTING.deep))
+      .add(leaf.mul(told.high))
+      .sub(parted.mul(told.deep))
       .sub(crack.mul(0.04))
       .sub(arris.mul(arris).mul(ARRIS.deep)
         .add(joint.mul(joint).mul(JOINT.proud))
@@ -241,9 +301,12 @@ export function stone (seen: Seen, { dressed = false, rock = true }: Won = {}): 
         .mul(HELD.share)
       const packed = ledge.mul(smoothstep(-0.35, 0.25, mottle.add(blotch.mul(0.5)))).mul(mix(0.45, 1, smoothstep(-0.3, 0.5, square)))
 
-      return max(snow.lies, max(stuck, packed).mul(snow.over)
-        .mul(laid))
+      return max(snow.lies, max(max(stuck, packed).mul(laid), parted.mul(bedded).mul(LIVING.snowed)).mul(snow.over))
     },
+
+    // On the living rock the spray coats what is level, and hangs in
+    // icicles down what stands.
+    glazed: frost => frost.glaze.mul(mix(1, mix(smoothstep(LIVING.iced[0], LIVING.iced[1], frost.drips), 1, smoothstep(LIVING.level[0], LIVING.level[1], facet.y)), bedded)),
 
     rimed: frost => frost.lies.mul(arris.mul(EDGE_RIME).mul(laid)
       .add(1)).clamp(0, 1),

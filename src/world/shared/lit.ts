@@ -86,6 +86,9 @@ interface Rimed {
   frost:  FrostNodes
   cover:  Node<'float'>
   glazed: boolean
+
+  /** How much of the frozen spray coats a fragment: all that reaches it, unless its surface says (`Surface.glazed`). */
+  glaze: Node<'float'>
 }
 
 /** The snow on a surface: the hill's, and how much of it lies on each fragment. */
@@ -315,7 +318,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
       diffuseColor.rgb.mulAssign(mix(1, this.soaking.sheds ? DAMP : SOAKED, this.soaking.wet).mul(mix(1, DROWNED, this.soaking.pooled)))
 
     if (this.rimed?.glazed)
-      diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.ice, this.rimed.frost.glaze))
+      diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.ice, this.rimed.glaze))
 
     if (this.rimed)
       diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.white, this.rimed.cover))
@@ -331,7 +334,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
       roughness.assign(mix(mix(roughness, SHEEN, this.soaking.wet.mul(this.soaking.film)), STILL, this.soaking.pooled))
 
     if (this.rimed?.glazed)
-      roughness.assign(mix(roughness, GLASSY, this.rimed.frost.glaze))
+      roughness.assign(mix(roughness, GLASSY, this.rimed.glaze))
 
     if (this.snowed)
       roughness.assign(mix(roughness, 1, this.snowed.cover))
@@ -373,7 +376,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
    * ice foot, and a grass blade is under the snow.
    */
   rimes (frost: FrostNodes | null, cover?: Node<'float'>, glazed = !cover): void {
-    this.rimed = frost ? { frost, cover: cover ?? frost.lies, glazed } : null
+    this.rimed = frost ? { frost, cover: cover ?? frost.lies, glazed, glaze: frost.glaze } : null
   }
 
   /**
@@ -429,6 +432,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
     if (this.rimed && surface.rimed && this.rimed.cover === this.rimed.frost.lies)
       this.rimed.cover = surface.rimed(this.rimed.frost)
+
+    if (this.rimed && surface.glazed)
+      this.rimed.glaze = surface.glazed(this.rimed.frost)
 
     this.shape()
   }

@@ -69,7 +69,7 @@ const DUST = [ 6, 17 ] as const
 const GLAZE        = 1.45
 const GLAZE_WOBBLE = 0.45
 const DRIP         = 0.75
-const DRIP_PITCH   = [ 5.5, 0.35 ] as const
+const DRIP_PITCH   = [ 5.5, 0.13 ] as const
 const GLAZE_COVER  = 0.74
 
 /**
@@ -146,6 +146,9 @@ export interface FrostNodes {
 
   /** The glaze's colour: the snow's white gone a little toward the sea's own blue, where the light goes into it. */
   ice: Node<'vec3'>
+
+  /** The icicles' own pattern, drawn out up and down: 0 down the middle of each, toward 1 between two. What hangs under the glaze's line, and what freezes down a standing face. */
+  drips: Node<'float'>
 }
 
 /** How hard the frost is in the shade, for the sun this high in degrees. */
@@ -224,6 +227,7 @@ export function createFrost (day: DaylightNodes): Frost {
       glaze: glazed,
       ice:   uniform(new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.waterShallow), 0.45)
         .multiplyScalar(0.84)) as unknown as Node<'vec3'>,
+      drips,
     },
 
     hardAt: time => hardFor(elevationAt(time)),

@@ -27,6 +27,9 @@ export interface Surface {
 
   /** How much frost forms on it, where that is not by its facet alone (`frost.lies`): hoar grows on an edge first. */
   rimed?: (frost: FrostNodes) => Node<'float'>
+
+  /** How much of the sea's frozen spray coats it, where that is not all that reaches it (`frost.glaze`): it runs off a standing face and freezes in streaks. */
+  glazed?: (frost: FrostNodes) => Node<'float'>
 }
 
 /**
@@ -41,16 +44,34 @@ export interface Seen {
   fine:  boolean
 }
 
-/** A pattern's cycles a unit: one number, or one each way for a grain that runs. */
-type Pitch = number | readonly [number, number, number]
+/**
+ * A pitch a material is told as it is drawn, not as it is made: two
+ * surfaces whose grain differs only in its pitch are then one program.
+ * Its cycles a unit each way, and the finest of them.
+ */
+export interface Tuned {
+  cycles: Node<'vec3'>
+  finest: Node<'float'>
+}
+
+/** A pattern's cycles a unit: one number, or one each way for a grain that runs, or one that is told (`tuned`). */
+type Pitch = number | readonly [number, number, number] | Tuned
 
 /** A palette colour as a node. */
 export function ink (name: keyof typeof PALETTE): Node<'vec3'> {
   return uniform(new THREE.Color(PALETTE[name])) as unknown as Node<'vec3'>
 }
 
+/** A pitch as uniforms: what `grain` and `vein` take in place of numbers, for a material that shares its program. */
+export function tuned ([ x, y, z ]: readonly [number, number, number]): Tuned {
+  return { cycles: uniform(new THREE.Vector3(x, y, z)) as unknown as Node<'vec3'>, finest: uniform(Math.max(x, y, z)) as unknown as Node<'float'> }
+}
+
 /** The finest of a pitch, and the pitch as a vector. */
-function spread (pitch: Pitch): [number, Node<'vec3'>] {
+function spread (pitch: Pitch): [number | Node<'float'>, Node<'vec3'>] {
+  if (typeof pitch === 'object' && 'cycles' in pitch)
+    return [ pitch.finest, pitch.cycles ]
+
   const [ x, y, z ] = typeof pitch === 'number' ? [ pitch, pitch, pitch ] : pitch
 
   return [ Math.max(x, y, z), vec3(x, y, z) ]
@@ -61,7 +82,7 @@ function spread (pitch: Pitch): [number, Node<'vec3'>] {
  * spans a few pixels, none once a pixel spans half of one. Without it a
  * grain finer than the picture turns to sparkle, and its relief to noise.
  */
-function kept ({ pixel }: Seen, finest: number): Node<'float'> {
+export function kept ({ pixel }: Seen, finest: number | Node<'float'>): Node<'float'> {
   return smoothstep(SHARP, LOST, pixel.mul(finest)).oneMinus()
 }
 
@@ -111,7 +132,7 @@ export function vein (seen: Seen, pitch: Pitch, width: number): Node<'float'> {
   const [ finest, cycles ] = spread(pitch)
 
   return smoothstep(0, width, abs(mx_noise_float(seen.at.mul(cycles)))).oneMinus()
-    .mul(kept(seen, finest * 2))
+    .mul(kept(seen, typeof finest === 'number' ? finest * 2 : finest.mul(2)))
 }
 
 /** Cells: 0 at the middle of each, toward 1 at its edge, flat across the ground (the x and z of the place). Pebbles, clumps. */
