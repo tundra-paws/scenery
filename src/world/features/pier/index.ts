@@ -85,6 +85,9 @@ export function createPierFeature (world: World): Feature {
       const stone = createLitMaterial(world, { name: 'pier-stone' })
       const sawn  = createLitMaterial(world, { name: 'pier-gear', vertexColors: true })
 
+      // The gear is the boat's timber in this too: kept clear of the
+      // frozen spray as she is (`features/boat`), the small boat with her.
+      sawn.rimes(world.frost.nodes, undefined, false)
       stone.finish(stonework(inWorld(quality.tier), { dressed: true }))
       sawn.finish(timber(inItself(quality.tier)))
 

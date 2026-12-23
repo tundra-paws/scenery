@@ -70,7 +70,7 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The glaze is the frost's** (`FrostNodes.glaze`): everything rimed by a height over
   high water (`GLAZE`), icicles under its line; the stack and the door typed in
   (`PILLAR`, `DOOR`, `HEAVED`), more on the weather face. The land has its ice foot
-  (`FOOT` in `terrain/index.ts`); the boat is kept clear (`rimes(…, false)`).
+  (`FOOT` in `terrain/index.ts`); the boats and the pier's gear are kept clear (`rimes(…, false)`: one program).
 - **The bow is drawn round the camera** (`features/bow`) in two typed showers' rain
   (`ASTERN`, `MORNING`): whole over the cairn from `east` and `skerry` at `--t 239` (tests).
 
