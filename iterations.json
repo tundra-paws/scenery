@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-23T02:17:59.431Z",
+  "updated": "2026-12-23T04:53:21.125Z",
   "iterations": [
     {
       "id": 1,
@@ -2593,6 +2593,54 @@
       },
       "three": "0.184.0",
       "distHash": "b842d90e835f80fcf40b518da8d1de15b071c94e3ca1ae0a815d14e6a52470c8",
+      "withdrawn": false
+    },
+    {
+      "id": 55,
+      "dir": "i/0055/",
+      "date": "2026-12-23",
+      "sha": "883a07246121fb7b3d3276c6a61d02995eb37a2c",
+      "title": "Stone as stone: every wall re-laid in split flagstone, bed on bed",
+      "summary": "The walls were heaps of boulders. Now the house, the mill, the pier, its tower and every dyke are split flagstone in courses, joints in shade, lichen to the south, snow in every bed joint.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-23-stone-as-stone.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 140,
+          "triangles": 700448,
+          "live": {
+            "buffers": 737,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 161
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 270745,
+          "live": {
+            "buffers": 511,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 103
+          }
+        }
+      },
+      "bytes": {
+        "new": 555213,
+        "site": 20678955
+      },
+      "three": "0.184.0",
+      "distHash": "f43d758eeb58dfc77e93243d965ab0885457e293940a8d1fcde442d3297ab6cd",
       "withdrawn": false
     }
   ]
