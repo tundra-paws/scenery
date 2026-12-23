@@ -181,6 +181,10 @@ export function createBoat (world: World): Feature {
     build ({ scene }) {
       const material = createLitMaterial(world, { name: 'boat', vertexColors: true })
 
+      // She is out on the sea every day and somebody beats the ice off her
+      // when she comes in: the frost is on her, not the frozen spray.
+      material.rimes(world.frost.nodes, undefined, false)
+
       // Planks, their grain run from stem to stern, in the boat's own space: it goes where she swings.
       material.finish(timber(inItself(world.quality.tier)))
 

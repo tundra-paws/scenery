@@ -8,15 +8,14 @@ this short.
 Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks for
 photorealism, and detail on what is there before new things: materials first.
 
-1. **Ice as ice**: the plates lit by the sun's height, a foot of ice at the tide's
-   mark, depth in the burn's ice and the puddles'.
-2. **The living rock**: stack, skerry, crags: beds a man thick, snow on their
+1. **The living rock**: stack, skerry, crags: beds a man thick, snow on their
    ledges. The far land is in the glare at second ten: tried, not seen.
-3. **What `hero` cannot hold** (a framework day: a second picture, of the night).
-4. **The light comes down**: the shafts' rays from the dome's ripples; pools of
+2. **What `hero` cannot hold** (a framework day: a second picture, of the night).
+3. **The light comes down**: the shafts' rays from the dome's ripples; pools of
    light on the sea; the haar and the smoke lit where one crosses.
 
-Leftovers: the showers snowing; surf on the land beyond; lamplight on walls; birds on
+Leftovers: depth in the burn's ice and the puddles'; the ice foot's face catching the
+sun (it is a dye, not lit); the showers snowing; surf on the land beyond; lamplight on walls; birds on
 the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 
 ## Known problems
@@ -60,9 +59,18 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
   copy of the land's height, a third of it over the pack. Not in the mirror.
 - **The pack is a rule** (`shared/floes.ts`): by the sea's depth at high water and a
   noise, drifting before the wind (`DRIFT`); the gannets' pool (`POOL`) keeps its
-  place. All in the sea's shader: no draw. The boat's lane is her wake's line and
-  closes with it. Plates on the strand are the land's (`strandedOn`); the burn's ice
-  is by its fall (`STILL`). It never thaws. Only the beacon lights it.
+  place. All in the sea's shader: no draw. Plates packed edge to edge in a cell
+  noise; the rim's two faces are a tilt (`tilt`) the sun lights (`SUNLIT`); under
+  eight pixels a cell is the average. The boat's lane is her wake's line and
+  closes with it. Plates on the strand are the land's (`strandedOn`, their rims a
+  dye by the sun); the burn's ice is by its fall (`STILL`). It never thaws.
+- **The pack smothers the spray** (`Site.packed`, `PACK_*` in `shared/spray.ts`): every
+  site is under it, so the stack's column and the skerry's bursts are a low heave.
+  Open the pack and the spray comes back as it was.
+- **The glaze is the frost's** (`FrostNodes.glaze`): everything rimed by a height over
+  high water (`GLAZE`), icicles under its line; the stack and the door typed in
+  (`PILLAR`, `DOOR`, `HEAVED`), more on the weather face. The land has its ice foot
+  (`FOOT` in `terrain/index.ts`); the boat is kept clear (`rimes(…, false)`).
 - **The bow is drawn round the camera** (`features/bow`) in two typed showers' rain
   (`ASTERN`, `MORNING`): whole over the cairn from `east` and `skerry` at `--t 239` (tests).
 

@@ -367,10 +367,13 @@ export class LitMaterial extends MeshStandardNodeMaterial {
    * Let the frost form on it (`shared/frost.ts`): white over its own colour
    * where it is turned from the sun, or everywhere once the sun is down,
    * under the snow. `cover` says how much forms on a fragment, for a
-   * surface that knows better than its facet; `null` keeps it bare.
+   * surface that knows better than its facet; `null` keeps it bare. And
+   * the sea's frozen spray glazes it where it stands by the sea
+   * (`FrostNodes.glaze`), unless it is said not to: the land has its own
+   * ice foot, and a grass blade is under the snow.
    */
-  rimes (frost: FrostNodes | null, cover?: Node<'float'>): void {
-    this.rimed = frost ? { frost, cover: cover ?? frost.lies, glazed: !cover } : null
+  rimes (frost: FrostNodes | null, cover?: Node<'float'>, glazed = !cover): void {
+    this.rimed = frost ? { frost, cover: cover ?? frost.lies, glazed } : null
   }
 
   /**

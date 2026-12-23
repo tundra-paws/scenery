@@ -121,7 +121,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The line between.* Shore, ridge, horizon: edges are where the detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples, where the ice leaves it open.
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
-  white on all that stands in it, to its size.
+  white on all that stands in it, to its size, where the ice lets them.
 - *Distance.* What is far is seen through air: fainter, bluer.
 - *The flock.* Sheep, never people: grazing, looking round;
   lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
@@ -133,9 +133,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The haar.* Sea fog in long banks on the water: in as the sun goes down, over the
   bay's low ground at night, burnt off by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
-- *The pack* (`shared/floes.ts`). The bay frozen in pancakes, rims white, slush grey,
-  leads dark through it, out into the sound in fields; plates the ebb leaves on the
-  strand; the burn skinned where it runs slow.
+- *The pack* (`shared/floes.ts`). The bay frozen in pancakes packed edge to edge,
+  rims rucked up and lit on the sun's side, middles flooded grey, slush in the
+  cracks, leads dark through it, out into the sound in fields; plates the ebb
+  leaves on the strand; the burn skinned where it runs slow. It takes the break
+  out of the swell: what spray there was is a glaze on every rock in the sea,
+  icicles under it, high up the stack's weather face; an ice foot at the tide's mark.
 - *The diamond dust* (`frost.dust`). The air freezes too: a crystal glints round
   the eye as it turns, a pillar stands over the low sun, and at night over every lamp.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
