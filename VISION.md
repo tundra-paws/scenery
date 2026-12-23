@@ -112,8 +112,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   lighting walls from below; drifts by every dyke. The morning's sun takes it.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
-- *The moor.* Above the worked ground the hill is heather, in patches: low faceted
-  bushes on a mauve ground.
+- *The moor.* Above the worked ground, heather in patches: low faceted bushes.
 - *The hour.* The other shared signal (`world.day`): the sun, and from it the sky, the
   light, the haze, the sea. The lamps are somebody's, lit at dusk.
 - *The tide.* The sea's clock (`world.tide`): out as the visit opens, twice a day. It
@@ -123,22 +122,20 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size, where the ice lets them.
 - *Distance.* What is far is seen through air: fainter, bluer.
-- *The flock.* Sheep, never people: grazing, looking round;
-  lying down as the sun goes. A faceted woolsack, a dark head and four sticks.
+- *The flock.* Sheep, never people: grazing, lying down as the sun goes. A
+  faceted woolsack, a dark head and four sticks.
 - *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
   where they bunch. Into the walls at sunset, away at first light.
 - *The seals.* Pale lumps on dark rock; one shows its head.
 - *The stack.* What the sea leaves of the land: a pillar in beds, a holed fin, stumps.
-- *The gannets.* White, black-handed, high; one folds and dives.
-- *The haar.* Sea fog in long banks on the water: in as the sun goes down, over the
-  bay's low ground at night, burnt off by noon.
+- *The gannets.* White, black-handed, high; one dives.
+- *The haar.* Sea fog in long banks: in at sundown, over the low ground at night,
+  burnt off by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
-- *The pack* (`shared/floes.ts`). The bay frozen in pancakes packed edge to edge,
-  rims rucked up and lit on the sun's side, middles flooded grey, slush in the
-  cracks, leads dark through it, out into the sound in fields; plates the ebb
-  leaves on the strand; the burn skinned where it runs slow. It takes the break
-  out of the swell: what spray there was is a glaze on every rock in the sea,
-  icicles under it, high up the stack's weather face; an ice foot at the tide's mark.
+- *The pack* (`shared/floes.ts`). Pancakes packed edge to edge, rims lit on the
+  sun's side, slush grey, leads dark, fields out in the sound; plates on the
+  strand; the burn skinned. It stills the swell: the spray is a glaze, icicled,
+  on every rock in the sea; an ice foot at the tide's mark.
 - *The diamond dust* (`frost.dust`). The air freezes too: a crystal glints round
   the eye as it turns, a pillar stands over the low sun, and at night over every lamp.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that

@@ -57,22 +57,16 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in
   one mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own
   copy of the land's height, a third of it over the pack. Not in the mirror.
-- **The pack is a rule** (`shared/floes.ts`): by the sea's depth at high water and a
-  noise, drifting before the wind (`DRIFT`); the gannets' pool (`POOL`) keeps its
-  place. All in the sea's shader: no draw. Plates packed edge to edge in a cell
-  noise; the rim's two faces are a tilt (`tilt`) the sun lights (`SUNLIT`); under
-  eight pixels a cell is the average. The boat's lane is her wake's line and
-  closes with it. Plates on the strand are the land's (`strandedOn`, their rims a
-  dye by the sun); the burn's ice is by its fall (`STILL`). It never thaws.
+- **The pack is a rule** (`shared/floes.ts`): by depth at high water and a noise,
+  drifting (`DRIFT`); the gannets' pool (`POOL`) stays. In the sea's shader. The
+  rims' faces are a `tilt` the sun lights (`SUNLIT`); on the strand a dye. The
+  boat's lane closes with her wake. It never thaws.
 - **The pack smothers the spray** (`Site.packed`, `PACK_*` in `shared/spray.ts`): every
-  site is under it, so the stack's column and the skerry's bursts are a low heave.
-  Open the pack and the spray comes back as it was.
-- **The glaze is the frost's** (`FrostNodes.glaze`): everything rimed by a height over
-  high water (`GLAZE`), icicles under its line; the stack and the door typed in
-  (`PILLAR`, `DOOR`, `HEAVED`), more on the weather face. The land has its ice foot
-  (`FOOT` in `terrain/index.ts`); the boats and the pier's gear are kept clear (`rimes(…, false)`: one program).
-- **The bow is drawn round the camera** (`features/bow`) in two typed showers' rain
-  (`ASTERN`, `MORNING`): whole over the cairn from `east` and `skerry` at `--t 239` (tests).
+  site is under it. Open the pack and the bursts come back.
+- **The glaze is the frost's** (`FrostNodes.glaze`): all that is rimed, by height over
+  high water (`GLAZE`); the stack and door typed (`HEAVED`). The land's is its ice
+  foot (`FOOT`). Boats and pier gear kept clear (`rimes(…, false)`, one program).
+- **The bow is drawn round the camera** (`features/bow`), in two typed showers (tests).
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks, every face looking at its camera (a test). The cut is real (`openTheFloor`).
@@ -111,7 +105,6 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The room is the house's** (`features/hearth`; `ROOM_*` in `shared/shelter.ts`): one
   unlit mesh for every inside, its light worked out a corner (`Interior`). No shadow
   inside; no fire lights anything past its door. Leaves fall through roofs.
-- **The geese are typed in** (`SKEINS` in `shared/geese.ts`). They never land.
 - **The ring is typed in to fit `hero`** (`RING`, `WAYS_IN` in `shared/ring.ts`): east of
   the cairn, three ways in; the avenue five pairs along the path. Solid; the cairn's
   program. Tests keep it off the path, the banks, the burn, every postcard and the tour.
@@ -125,15 +118,13 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
-- **The kelp is typed in** (`KILNS` in `shared/kelp.ts`). Its smoke rolls up the brae
-  (`floor`, `CLEAR`), clear of `summit` and the leg to `shore` (tests).
+- **The kelp is typed in** (`KILNS`); its smoke rolls up the brae, clear of `summit` (tests).
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`); the flock is told.
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
   no boulder, pennant, smoke or waymark. A phone's smoke and spray are icosahedra.
-- **The catch is typed in** (`FLAKES` in `shared/catch.ts`). Timber, stones
-  and gulls are the pier's; the fish are one mesh in the sail's program (`hungAt`).
+- **The catch is typed in** (`FLAKES`): the pier's timber, stones and gulls; the fish in the sail's program.
 - **The light's tower is the pier's** (`pier/tower.ts`); stair and lantern are the
   hearth's mesh. The lamp is a second point light (`pier/beacon.ts`).
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
@@ -142,7 +133,6 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - `HEAD_START` (`shared/wind.ts`) keeps the low sun clear of cloud in `hero` at second ten:
   change the clouds, wind or sun and pick it again, and `OPENING` with it.
 
-- `main.ts` reaches into three's backend (instance matrices): look again on a bump.
 
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
   (494 s; the tide is half of it). `NIGHT`
@@ -186,7 +176,8 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
   `COVER` and `OPACITY` tuned on `hero` at second ten; the night thins it.
 
-- **The starlings are typed in** (`OVER`, `LIE`, `ROOST_AT` in `shared/starlings.ts`; a test).
+- **Typed in**: the geese (`SKEINS`, never landing), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
+- `main.ts` reaches into three's backend (instance matrices): look again on a bump.
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still
   things `inWorld`, moving ones `inItself`. Each finish is a program: copy an old one.
