@@ -123,13 +123,14 @@ export function cells (seen: Seen, pitch: number): Node<'float'> {
  * `bumpMap` does it, but from a height that is worked out (three's wants a
  * texture to look up) and with nothing normalised: the height is in world
  * units, so a bump is as steep as it says and no steeper from far off.
- * Under flat shading the facet's own normal is what is turned.
+ * Under flat shading the facet's own normal is what is turned, unless
+ * another is given (`from`): a facet the snow has rounded off.
  */
-export function relief (height: Node<'float'>): Node<'vec3'> {
+export function relief (height: Node<'float'>, from: Node<'vec3'> = normalViewGeometry): Node<'vec3'> {
   return Fn(() => {
     const across = positionView.dFdx()
     const down   = positionView.dFdy()
-    const normal = normalViewGeometry
+    const normal = from
     const r1     = down.cross(normal)
     const r2     = normal.cross(across)
     const det    = across.dot(r1)

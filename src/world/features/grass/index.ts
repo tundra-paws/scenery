@@ -56,7 +56,7 @@ export function createGrass (world: World): Feature {
       material.sheds()
 
       // Over the hill's line the blades stand out of the snow rimed with it.
-      material.snows(world.snow.nodes, world.snow.nodes.over.mul(RIMED))
+      material.snows(world.snow.nodes, world.snow.nodes.over.mul(RIMED), { dusted: true })
 
       // And under it, wherever the sun has gone from them, with the frost.
       material.rimes(world.frost.nodes, world.frost.nodes.on(normalWorldGeometry).mul(HOARY))

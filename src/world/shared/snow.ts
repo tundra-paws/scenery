@@ -2,12 +2,16 @@
 import * as THREE from 'three'
 import { mix, mx_noise_float, normalWorldGeometry, positionWorld, smoothstep, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
+import type { QualityTier } from 'threejs-scenes'
 
 import { elevationAt } from './daylight.ts'
 import { HIGH_WATER } from './ground.ts'
 import { heldFloat } from './nodes.ts'
 import type { Held } from './nodes.ts'
 import { PALETTE } from './palette.ts'
+import { snowpack } from './snowpack.ts'
+import type { Snowpack } from './snowpack.ts'
+import { inWorld } from './surface.ts'
 
 /**
  * How far down the hill the snow lasts once the low ground has thawed, as a
@@ -80,12 +84,27 @@ const WANDER_REACH = 2.6
 /** How level a face must be for snow to lie on it, from none to all of it: off a wall, on a cope. */
 const LIES = [ 0.52, 0.8 ] as const
 
+/**
+ * How ragged its edge is on a face that is barely level enough: the pitch
+ * of the patches it clings in, and how much they add to or take from how
+ * level the face is. So a facet is not all white or all bare: the snow
+ * breaks up across it.
+ */
+const CLING       = 1.9
+const CLING_REACH = 0.16
+
 /** How much of the sea's white the snow is: a little under it, so a lit drift is not a hole in the picture. */
 const WHITE = 0.9
 
 /** What the snow asks of the weather: how hard it is falling on the island at a time. */
 interface Falls {
   rainAt (time: number): number
+}
+
+/** Where the snow lies: the way the wind goes over it, which carves it, and the tier, for how fine its crust is drawn. */
+interface Lie {
+  lee:  readonly [number, number]
+  tier: QualityTier
 }
 
 /**
@@ -149,8 +168,11 @@ export interface SnowNodes {
   /** How much lies at the height of the fragment being drawn, whichever way it faces: for what holds snow its own way (a bush's crown, a blade). */
   over: Node<'float'>
 
-  /** How much lies on the fragment being drawn: by its height, and by how level its facet is. */
+  /** How much lies on the fragment being drawn: by its height, and by how level its facet is, raggedly. */
   lies: Node<'float'>
+
+  /** What it is as a surface, wherever it lies (`shared/snowpack.ts`): dunes, ridges the wind cut, crystals. */
+  pack: Snowpack
 }
 
 /** The line for so much of a fall on the high ground, and so much of one left on the low. */
@@ -167,7 +189,7 @@ function thawFor (elevation: number): number {
   return part * part * (3 - 2 * part)
 }
 
-export function createSnow (weather: Falls): Snow {
+export function createSnow (weather: Falls, { lee, tier }: Lie = { lee: [ 1, 0 ], tier: 'desktop' }): Snow {
   const lying   = { value: 0 }
   const low     = { value: 0 }
   const drifted = { value: 0 }
@@ -214,6 +236,7 @@ export function createSnow (weather: Falls): Snow {
   const wander = (at: Node<'vec2'>): Node<'float'> => mx_noise_float(at.mul(WANDER)).mul(WANDER_REACH)
   const high   = positionWorld.y.sub(HIGH_WATER)
   const over   = deep(high.add(wander(positionWorld.xz))).mul(smoothstep(SALT[0], SALT[1], high))
+  const flat   = normalWorldGeometry.y.add(mx_noise_float(positionWorld.mul(CLING)).mul(CLING_REACH))
 
   return {
     lying,
@@ -226,7 +249,8 @@ export function createSnow (weather: Falls): Snow {
       deep,
       wander,
       over,
-      lies:  over.mul(smoothstep(LIES[0], LIES[1], normalWorldGeometry.y)),
+      lies:  over.mul(smoothstep(LIES[0], LIES[1], flat)),
+      pack:  snowpack(inWorld(tier), lee),
     },
 
     lyingAt,
@@ -249,13 +273,13 @@ export function createSnow (weather: Falls): Snow {
   }
 }
 
-/** A colour with the snow laid over it: `cover` of it. */
-export function snowed (colour: Node<'vec3'>, snow: SnowNodes, cover: Node<'float'>): Node<'vec3'> {
-  return mix(colour, snow.white, cover)
+/** A colour with the snow laid over it: `cover` of it, toned as a pack is (wind-packed crests, powder) unless it is only a dusting. */
+export function snowed (colour: Node<'vec3'>, snow: SnowNodes, cover: Node<'float'>, packed = true): Node<'vec3'> {
+  return mix(colour, packed ? snow.pack.colour(snow.white) : snow.white, cover)
 }
 
-// perf: trivial on the GPU — one uniform, and one noise a fragment of what
-// can be snowed on. On the CPU a step adds up 260 moments of the showers'
+// perf: cheap on the GPU — one uniform, and two noises a fragment of what
+// can be snowed on (its line, its ragged edge), and the pack's own. On the CPU a step adds up 260 moments of the showers'
 // fall, three times: once for the high ground and, with the sun's height at
 // each, once for the low and once for the drifts. A few thousand
 // multiplies, as the wet does.

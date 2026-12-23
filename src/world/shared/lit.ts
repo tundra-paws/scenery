@@ -1,5 +1,5 @@
 // src/world/shared/lit.ts
-import { cameraViewMatrix, clamp, diffuseColor, dot, float, max, mix, normalView, normalViewGeometry, normalWorldGeometry, positionViewDirection, positionWorld, pow, roughness, smoothstep, vec4 } from 'three/tsl'
+import { cameraViewMatrix, clamp, diffuseColor, dot, float, max, mix, normalView, normalViewGeometry, normalWorldGeometry, positionViewDirection, positionWorld, pow, roughness, smoothstep, vec3, vec4 } from 'three/tsl'
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial, PhysicalLightingModel } from 'three/webgpu'
 import type { LightingModelDirectInput, MeshBasicNodeMaterialParameters, MeshStandardNodeMaterialParameters, Node, NodeBuilder } from 'three/webgpu'
 
@@ -10,6 +10,7 @@ import type { Frost, FrostNodes } from './frost.ts'
 import { developed, hazed } from './output.ts'
 import { snowed } from './snow.ts'
 import type { Snow, SnowNodes } from './snow.ts'
+import { DEPTH, lightInSnow, shadeOfSnow } from './snowpack.ts'
 import { relief } from './surface.ts'
 import type { Surface } from './surface.ts'
 import type { Weather } from './weather.ts'
@@ -57,6 +58,17 @@ const WALL = 0.35
 const SKYLIGHT = 1.6
 const MIRROR   = 0.32
 
+/**
+ * What a fall does to the shape under it. How much of that surface's own
+ * relief it buries; how far it turns a facet's light toward the smooth
+ * shape the facets were cut from, where the material knows it (`under`:
+ * the land does), and toward level where it does not: a cap of snow on a
+ * stone is a pillow, whatever the stone's facets.
+ */
+const BURIES = 0.8
+const ROUNDS = 0.9
+const PILLOW = 0.4
+
 /** The part of the world a material needs: the clouds that shade it, the hour, for the haze it fades into, and the rain and the snow, if it can be rained on. */
 interface Air {
   clouds:   CloudShadow
@@ -73,9 +85,22 @@ interface Rimed {
 }
 
 /** The snow on a surface: the hill's, and how much of it lies on each fragment. */
-interface Snowed {
+interface Snowed extends Lain {
   snow:  SnowNodes
   cover: Node<'float'>
+}
+
+/** How a fall lies on a surface, where that is not as it does on a stone. */
+export interface Lain {
+
+  /** The smooth shape the facets were cut from, as a normal in the eye's space: the snow rounds the facets off to it. */
+  under?: Node<'vec3'>
+
+  /** Only a dusting, on what is too thin to hold a pack (a blade, a far hill): its white and nothing else. */
+  dusted?: boolean
+
+  /** How much of a fall's depth and of its relief is there, where that is not `cover`: where feet have worn the white off, the pack is still deep either side. */
+  deep?: Node<'float'>
 }
 
 /** What the rain has done to a surface, a fragment: how wet it is, how much water stands on it, and the sky it gives back. */
@@ -129,14 +154,17 @@ class CloudedLighting extends PhysicalLightingModel {
 
   private readonly soaking: Soaking | null
 
-  private readonly bare: Node<'float'> | number
+  private readonly snowed: Snowed | null
 
-  constructor (lit: Node<'float'>, through: number, soaking: Soaking | null, bare: Node<'float'> | number) {
+  private readonly sky: DaylightNodes | null
+
+  constructor (lit: Node<'float'>, through: number, soaking: Soaking | null, snowed: Snowed | null, sky: DaylightNodes | null) {
     super()
     this.lit     = lit
     this.through = through
     this.soaking = soaking
-    this.bare    = bare
+    this.snowed  = snowed
+    this.sky     = sky
   }
 
   // Called once for each light. A flat-shaded facet's normal is always
@@ -144,10 +172,18 @@ class CloudedLighting extends PhysicalLightingModel {
   override direct (input: LightingModelDirectInput, builder: NodeBuilder): void {
     super.direct(input, builder)
 
+    const { lightDirection, lightColor, reflectedLight } = input as unknown as Lighted
+
+    // Snow is lit as snow (`shared/snowpack.ts`): round the terminator, with a sheen and its crystals.
+    if (this.snowed && !this.snowed.dusted) {
+      const scattered = lightInSnow(this.snowed.snow.pack, { lightDirection, lightColor }, diffuseColor.rgb, this.snowed.cover)
+
+      reflectedLight.directDiffuse.addAssign(scattered.diffuse)
+      reflectedLight.directSpecular.addAssign(scattered.specular)
+    }
+
     if (this.through <= 0)
       return
-
-    const { lightDirection, lightColor, reflectedLight } = input as unknown as Lighted
 
     reflectedLight.directDiffuse.addAssign(normalView.dot(lightDirection).negate()
       .clamp()
@@ -169,9 +205,13 @@ class CloudedLighting extends PhysicalLightingModel {
     reflectedLight.directSpecular.mulAssign(this.lit)
     reflectedLight.indirectDiffuse.mulAssign(mix(1, this.lit, GLOOM))
 
+    // What the sky alone lights of snow is the zenith's colour more than the fill's: a dusting's too.
+    if (this.snowed && this.sky)
+      reflectedLight.indirectDiffuse.mulAssign(mix(vec3(1, 1, 1), shadeOfSnow(this.sky.zenith), this.snowed.cover))
+
     if (this.soaking && !this.soaking.sheds)
       reflectedLight.indirectSpecular.addAssign(skyGivenBack(this.soaking).mul(mix(1, this.lit, GLOOM))
-        .mul(this.bare))
+        .mul(this.snowed?.cover.oneMinus() ?? 1))
   }
 }
 
@@ -201,6 +241,12 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   /** The frost on it: none, unless it is out under the sky (`rimes`). */
   private rimed: Rimed | null = null
 
+  /** Its texture, if it has been given one (`finish`). */
+  private surface: Surface | null = null
+
+  /** The hour whose sky lights the shade on its snow: none, and the shade is the fill's own colour. */
+  sky: DaylightNodes | null = null
+
   /**
    * The way to the screen (`shared/output.ts`): developed, then hazed into
    * the horizon's colour. Something far off that fades into more than that
@@ -214,12 +260,35 @@ export class LitMaterial extends MeshStandardNodeMaterial {
     this.shown      = shown
   }
 
+  /**
+   * The normal the light is worked out from: the facet's own, turned by
+   * its texture's relief; and under a fall, by less of that and by the
+   * pack's own, a fall's depth proud of what is bare beside it, on a facet
+   * rounded off toward the smooth shape under it.
+   */
+  private shape (): void {
+    const own = this.surface?.height ?? null
+
+    if (!this.snowed || this.snowed.dusted) {
+      this.normalNode = own ? relief(own) : null
+
+      return
+    }
+
+    const { snow, cover, under, deep } = this.snowed
+    const level                        = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz
+    const rounded                      = mix(normalViewGeometry, under ?? level, cover.mul(under ? ROUNDS : PILLOW)).normalize()
+    const packed                       = snow.pack.height.add(DEPTH).mul(deep ?? cover)
+
+    this.normalNode = relief(own ? own.mul(cover.mul(BURIES).oneMinus()).add(packed) : packed, rounded)
+  }
+
   override setupOutput (_builder: NodeBuilder, outputNode: Node<'vec4'>): Node<'vec4'> {
     return vec4(this.shown(outputNode.rgb), outputNode.a)
   }
 
   override setupLightingModel (): PhysicalLightingModel {
-    return new CloudedLighting(this.cloudLight, this.through, this.soaking, this.snowed?.cover.oneMinus() ?? 1)
+    return new CloudedLighting(this.cloudLight, this.through, this.soaking, this.snowed, this.sky)
   }
 
   override setupDiffuseColor (builder: NodeBuilder): void {
@@ -235,7 +304,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
       diffuseColor.rgb.assign(mix(diffuseColor.rgb, this.rimed.frost.white, this.rimed.cover))
 
     if (this.snowed)
-      diffuseColor.rgb.assign(snowed(diffuseColor.rgb, this.snowed.snow, this.snowed.cover))
+      diffuseColor.rgb.assign(snowed(diffuseColor.rgb, this.snowed.snow, this.snowed.cover, !this.snowed.dusted))
   }
 
   override setupVariants (builder: NodeBuilder): void {
@@ -264,9 +333,14 @@ export class LitMaterial extends MeshStandardNodeMaterial {
    * above the line, on what of it is level, matt, and giving back no sky.
    * `cover` says how much lies on a fragment, for a surface that knows
    * better than its height and its facet (the land); `null` keeps it bare.
+   * Where it lies it is a pack (`shared/snowpack.ts`): it buries the
+   * surface's own relief under its dunes and ridges, rounds its facets
+   * off, and takes the light as snow does; `lain` says how, where that is
+   * not as on a stone.
    */
-  snows (snow: SnowNodes | null, cover?: Node<'float'>): void {
-    this.snowed = snow ? { snow, cover: cover ?? snow.lies } : null
+  snows (snow: SnowNodes | null, cover?: Node<'float'>, lain: Lain = {}): void {
+    this.snowed = snow ? { snow, cover: cover ?? snow.lies, ...lain } : null
+    this.shape()
   }
 
   /**
@@ -293,6 +367,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
     this.snowed = null
     this.rimed  = null
+    this.shape()
   }
 
   /**
@@ -321,7 +396,8 @@ export class LitMaterial extends MeshStandardNodeMaterial {
    */
   finish (surface: Surface): void {
     this.dye(surface.colour)
-    this.normalNode = relief(surface.height)
+    this.surface = surface
+    this.shape()
   }
 }
 
@@ -375,6 +451,7 @@ function skyGivenBack ({ wet, pooled, day, film: holds }: Soaking): Node<'vec3'>
 export function createLitMaterial ({ clouds, day, weather, snow, frost }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
   const material = new LitMaterial(clouds.light(positionWorld), light => hazed(developed(light), day.nodes.horizon), { flatShading: true, roughness: 1, metalness: 0, ...parameters })
 
+  material.sky = day.nodes
   material.wets(weather?.nodes.wet ?? null, day.nodes)
   material.snows(snow?.nodes ?? null)
   material.rimes(frost?.nodes ?? null)

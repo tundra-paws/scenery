@@ -1,6 +1,6 @@
 // src/world/features/terrain/land.ts
 import * as THREE from 'three'
-import { clamp, max, mix, mx_noise_float, normalLocal, normalWorldGeometry, positionLocal, positionWorld, smoothstep, uniform } from 'three/tsl'
+import { clamp, max, mix, mx_noise_float, normalLocal, normalWorldGeometry, positionLocal, positionWorld, smoothstep, transformNormalToView, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import { smoothstep as eased } from 'threejs-scenes/primitives'
 
@@ -57,13 +57,12 @@ const CAST   = { over: 0.42, broad: 0.16 } as const
  * The snow on the land (`shared/snow.ts`): how much of the land's own grain
  * is in its line, so its hem is ragged at every scale; the slope between
  * which it stops lying, steeper than where the heather gives way to rock,
- * and how much of a cliff it leaves bare; and how much of the ground's
- * relief is left under it: a fall is a hand deep.
+ * and how much of a cliff it leaves bare. (What it buries of the ground's
+ * relief is the material's to say: `shared/lit.ts`.)
  */
 const SNOW_GRAIN  = [ 1.3, 0.7 ] as const
 const SNOW_CLINGS = [ 0.3, 0.52 ] as const
 const SNOW_OFF    = 0.9
-const SNOW_SMOOTH = 0.3
 
 /** The height over high water between which the tide's salt keeps the snow off the shore: its hem lies along the weed the last flood cast up. */
 const SNOW_SALT = [ 0.45, 1 ] as const
@@ -99,6 +98,9 @@ export interface Land {
 
   /** How much frost lies on it: on the faces turned from the sun, over the tussocks' tops, none on the shore. */
   frost: Node<'float'>
+
+  /** The land as it was before it was cut into facets: the normal its corners share, in the eye's space. A fall of snow rounds the facets off to it. */
+  smooth: Node<'vec3'>
 }
 
 /** A palette colour as a node. */
@@ -247,8 +249,7 @@ export function textureLand (world: World): Land {
           .add(finest.mul(0.006))
           .sub(crack.mul(0.07)),
         bare,
-      ).mul(mix(1, SNOW_SMOOTH, lain))
-        .add(weedy.mul(lumpy).mul(0.05)),
+      ).add(weedy.mul(lumpy).mul(0.05)),
     },
 
     position: positionLocal.add(normalLocal.mul(mx_noise_float(positionLocal.mul(CRAG_PITCH)).mul(CRAG)
@@ -261,6 +262,9 @@ export function textureLand (world: World): Land {
     snow: lain,
 
     frost: rime,
+
+    smooth: transformNormalToView(normalLocal).toVarying('vLandSmooth')
+      .normalize(),
   }
 }
 

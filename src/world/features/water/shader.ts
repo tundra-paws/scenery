@@ -15,6 +15,7 @@ import type { Held } from '../../shared/nodes.ts'
 import { developed, hazed } from '../../shared/output.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { TANGLE_SHADE, tangleOn, wrack } from '../../shared/shore.ts'
+import { crystals, glitter } from '../../shared/snowpack.ts'
 import { leadNode, swellNode } from '../../shared/swell.ts'
 import type { Wash } from '../../shared/wash.ts'
 import type { Weather } from '../../shared/weather.ts'
@@ -410,15 +411,16 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
     return { shaded, wake, lane }
   }
 
-  /** The plates on the open sea's colour, lit as its foam is and shaded with it, and by the lamp when it is lit, except where she has shoved them aside: the colour, and how much of it is ice. */
+  /** The plates on the open sea's colour, lit as its foam is and shaded with it, and by the lamp when it is lit, except where she has shoved them aside; and the snow that lies on them, which throws the sun back as the land's does (`frosted`, of the sun's light): the colour, and how much of it is ice. */
   type IcedOverReturnType = { colour: Node<'vec3'>, plate: Node<'float'> }
 
-  const icedOver = (open: Node<'vec3'>, pack: Pancakes, lane: Node<'float'>, shade: Node<'float'>): IcedOverReturnType => {
+  const icedOver = (open: Node<'vec3'>, pack: Pancakes, lane: Node<'float'>, shade: Node<'float'>, frosted: Node<'float'>): IcedOverReturnType => {
     const plate = pack.plate.mul(lane.oneMinus())
     const lit   = amber.mul(lamp.w.mul(POOLED)).div(length(lamp.xz.sub(positionWorld.xz)).div(POOL_HALF)
       .pow(2)
       .add(1))
-    const ice   = white.mul(plateWhite(pack)).mul(nodes.seaTint.mul(shade).add(lit))
+    const ice   = white.mul(plateWhite(pack)).mul(nodes.seaTint.mul(shade).add(lit)
+      .add(nodes.seaGlint.mul(frosted)))
 
     return { colour: mix(open, ice, plate), plate }
   }
@@ -532,8 +534,11 @@ export function createSeaMaterial ({ wind, clouds, day, wash, weather, tide, gro
       .mul(light)
       .mul(light)
 
+    // The plates lie level: what they throw back of the sun is by where it and the eye stand, and the clouds.
+    const frosted = glitter(max(normalize(nodes.lightDirection.add(view)).y, 0), max(view.y, 0), crystals({ at: vec3(at.x, 0, at.y), pixel: length(fwidth(at)), fine: true })).mul(light)
+
     const { colour, plate } = icedOver(mix(dulled, mirrored, reflectance).add(glint)
-      .add(roadOn(along, view)), pack, lane, shade)
+      .add(roadOn(along, view)), pack, lane, shade, frosted)
 
     // The sea has no edge of its own: it thins over the last of the sand until
     // the sand is all there is. Over a couple of pixels at least, so the edge

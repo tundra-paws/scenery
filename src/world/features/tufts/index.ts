@@ -188,7 +188,7 @@ export function createTufts (world: World): Feature {
       const material = createLitMaterial(world, { name: 'tuft', flatShading: false, side: THREE.DoubleSide })
 
       material.sheds()
-      material.snows(world.snow.nodes, capped(world))
+      material.snows(world.snow.nodes, capped(world), { dusted: true })
       material.rimes(world.frost.nodes, rimed(world))
 
       swayInWind(material, world.wind)

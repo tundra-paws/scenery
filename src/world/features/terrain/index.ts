@@ -34,8 +34,9 @@ import type { WetShore } from './wet.ts'
  */
 const BUILT = RANGE + DEEP_WATER * 0.53 + 0.45
 
-/** How much of the snow feet have taken off the path. */
+/** How much of the snow feet have taken off the path, and the flock's off its trods: a line of trampled white, the turf showing through. */
 const TRODDEN = 0.86
+const TRACKED = 0.6
 
 /** How white a frozen puddle is, and how much of the land's grit shows in that: the air caught in it, the cracks across it. */
 const ICE_WHITE = 0.4
@@ -206,7 +207,7 @@ export function createTerrain (world: World): Feature {
 
       shore = wetTheShore(material, world.wind, world.tide)
 
-      const onPath = wearPath(material, wear, land.grit, world.lanterns)
+      const { onPath, onTrod } = wearPath(material, wear, land.grit, world.lanterns)
 
       const ice = poolTheRain(material, world.weather, world.day.nodes, onPath, land.stony, shore.strand, heldByTheYair(world.yair, world.tide), world.frost.nodes.on(normalWorldGeometry))
 
@@ -227,9 +228,13 @@ export function createTerrain (world: World): Feature {
 
       material.dye(colour => mix(colour, floe.mul(plateWhite(stranded)).mul(land.grit.mul(ICE_GRAIN * 0.3).add(1)), stranded.plate))
 
-      // The snow lies by the land's own word, not by its facets', and the
-      // path is trodden through it: somebody has been up since it fell.
-      material.snows(world.snow.nodes, land.snow.mul(onPath.mul(TRODDEN).oneMinus()).mul(kept))
+      // The snow lies by the land's own word, not by its facets', rounding
+      // them off to the land they were cut from; and the path is trodden
+      // through it, and the sheep's trods: somebody has been up since it
+      // fell. The pack is as deep either side of both as anywhere.
+      const lain = land.snow.mul(kept)
+
+      material.snows(world.snow.nodes, lain.mul(onPath.mul(TRODDEN).oneMinus()).mul(onTrod.mul(TRACKED).oneMinus()), { under: land.smooth, deep: lain })
 
       // The frost lies by the land's grain, and the feet that wore the path
       // have broken it there too.

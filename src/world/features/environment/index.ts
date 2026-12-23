@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
 import { createHemisphereFill, createSun } from 'threejs-scenes/raster'
 import { POLE } from '../../shared/daylight.ts'
-import { HOURS } from '../../shared/palette.ts'
+import { HOURS, PALETTE } from '../../shared/palette.ts'
+import { bounced } from '../../shared/snowpack.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createSkyMaterial } from './sky.ts'
@@ -15,6 +16,9 @@ const SUN_DISTANCE = 260
 
 /** Radius of the sky dome. Inside the camera's far plane, outside everything else. */
 const SKY_RADIUS = 1200
+
+/** The snow's white, for what it gives back to the fill. */
+const WHITE = new THREE.Color(PALETTE.foam)
 
 /** Stars on the whole sphere. Half are under the horizon at any time, and the haze takes the low ones. */
 const STARS: Record<QualityTier, number> = { mobile: 700, desktop: 1400, highEnd: 2000 }
@@ -54,7 +58,10 @@ export function createEnvironment (world: World): Feature {
 
     if (fill) {
       fill.color.copy(day.fill.sky)
-      fill.groundColor.copy(day.fill.ground)
+      // Under a fall the land gives back the snow's white, not the earth's
+      // brown: every wall is lit from below. (The snow as the last step
+      // left it: it is stepped after this, with the weather.)
+      bounced(fill.groundColor.copy(day.fill.ground), WHITE, { sky: day.fill.sky, colour: day.light.colour, intensity: day.light.intensity, fill: day.fill.intensity, height: day.light.direction.y }, world.snow.lying.value, world.snow.low.value)
       fill.intensity = day.fill.intensity
     }
 

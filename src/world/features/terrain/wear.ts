@@ -74,6 +74,12 @@ export interface PathWear {
   frame: THREE.Vector4
 }
 
+/** How much a fragment of the land is worn: on the bare path, and on a sheep's trod. */
+export interface Worn {
+  onPath: Node<'float'>
+  onTrod: Node<'float'>
+}
+
 /** The picture being painted: its texels (`CHANNELS` each), how many, how big, and where its corner is in the world. */
 interface Canvas {
   data:    Uint8Array<ArrayBuffer>
@@ -187,13 +193,14 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
  * Let a ground material show the path: bare earth down its middle, gritty
  * with the land's own grain (`grit`), yellowed grass beside it, and the
  * sheep's trods fainter than either. Says back how much a fragment is on
- * the bare path, where the rain stands in puddles (`wet.ts`).
+ * the bare path, where the rain stands in puddles (`wet.ts`), and on a
+ * trod, which the flock keeps open through a fall of snow.
  *
  * The picture holds distance from the path, not the path, so the edge is
  * found between texels the way a distance-field font's is and stays clean
  * however coarse the terrain's own grid is on this tier.
  */
-export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'float'>, lanterns?: Lanterns): Node<'float'> {
+export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'float'>, lanterns?: Lanterns): Worn {
   const frame = uniform(wear.frame)
   const worn  = texture(wear.texture, positionWorld.xz.sub(frame.xy).mul(frame.zw))
   const bare  = uniform(new THREE.Color(PALETTE.path)).mul(grit.mul(GRAVEL).add(1))
@@ -205,6 +212,7 @@ export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'flo
   const trodAway = worn.g.oneMinus().mul(TROD_REACH)
   const trodEdge = max(fwidth(trodAway), 0.08)
   const onPath   = smoothstep(pathEdge.oneMinus(), pathEdge.add(1), pathAway).oneMinus()
+  const onTrod   = smoothstep(trodEdge.oneMinus(), trodEdge.add(1), trodAway).oneMinus()
 
   material.dye(colour => {
     const verged = mix(colour, verge, smoothstep(1, VERGE, pathAway).oneMinus()
@@ -212,9 +220,7 @@ export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'flo
       .mul(VERGE_TINT))
     const walked = mix(verged, bare, onPath.mul(BARE))
 
-    return mix(walked, bare, smoothstep(trodEdge.oneMinus(), trodEdge.add(1), trodAway).oneMinus()
-      .mul(turf)
-      .mul(TROD_BARE))
+    return mix(walked, bare, onTrod.mul(turf).mul(TROD_BARE))
   })
 
   // The lanterns' light, on whatever the land is there: snow takes all of
@@ -231,7 +237,7 @@ export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'flo
       .mul(heldFloat(lanterns.glow))
   }
 
-  return onPath
+  return { onPath, onTrod }
 }
 
 // perf: cheap — one four-channel texture of at most 160, 256 or 384 texels a

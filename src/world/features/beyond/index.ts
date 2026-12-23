@@ -109,8 +109,10 @@ export function createBeyond (world: World): Feature {
       // The same frost as the island's, on the far faces the sun has gone from.
       material.rimes(world.frost.nodes)
 
-      // And the same snow: to its shore on a fresh fall, thawing up to its tops.
-      material.snows(world.snow.nodes, fallen(world.snow.nodes))
+      // And the same snow: to its shore on a fresh fall, thawing up to its
+      // tops; too far off for its pack to be seen, blue in the same shade.
+      material.sky = world.day.nodes
+      material.snows(world.snow.nodes, fallen(world.snow.nodes), { dusted: true })
 
       mesh      = new THREE.Mesh(createBeyondGeometry(world.beyond, world.quality.tier), material)
       mesh.name = 'beyond'

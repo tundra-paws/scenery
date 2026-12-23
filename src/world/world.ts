@@ -308,7 +308,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     wind,
     clouds:   createCloudShadow(wind),
     weather,
-    snow:     createSnow(weather),
+    snow:     createSnow(weather, { lee: wind.direction, tier: quality.tier }),
     frost:    createFrost(day.nodes),
     tide:     createTide(ground.waterLevel),
     beyond,
