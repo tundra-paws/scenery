@@ -12,6 +12,8 @@ photorealism, and detail on what is there before new things: materials first.
 2. **The light comes down**: the shafts' rays from the dome's ripples; pools of
    light on the sea; the haar and the smoke lit where one crosses.
 3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
+4. **The far land made real**: the mountains beyond are still faceted planes (left
+   and right of `hero`): ridges, gullies holding snow, rock between.
 
 Leftovers: depth in the burn's ice and the puddles'; the ice foot's face catching the
 sun; the showers snowing; surf on the land beyond; lamplight on walls; birds on
@@ -57,15 +59,13 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
   one mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own
   copy of the land's height, a third of it over the pack. Not in the mirror.
 - **The pack is a rule** (`shared/floes.ts`): by depth at high water and a noise,
-  drifting (`DRIFT`); the gannets' pool (`POOL`) stays. In the sea's shader. The
-  rims' faces are a `tilt` the sun lights (`SUNLIT`); on the strand a dye. The
-  boat's lane closes with her wake. It never thaws.
+  drifting; the gannets' pool stays. In the sea's shader. It never thaws.
 - **The pack smothers the spray** (`Site.packed`, `PACK_*` in `shared/spray.ts`): every
   site is under it. Open the pack and the bursts come back.
 - **The glaze is the frost's** (`FrostNodes.glaze`): all that is rimed, by height over
   high water (`GLAZE`); the stack and door typed (`HEAVED`). The land's is its ice
   foot (`FOOT`). Boats and pier gear kept clear (`rimes(…, false)`, one program).
-- **The bow is drawn round the camera** (`features/bow`), in two typed showers (tests).
+- **The bow is drawn round the camera** (`features/bow`), in two typed showers.
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks, every face looking at its camera (a test). The cut is real (`openTheFloor`).
@@ -79,8 +79,7 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **Wet sand** (`terrain/wet.ts`): drained by height (`DRAINS`), typed for this bay.
 - **The yair is typed in** (`SITE`, `FENCE` in `shared/yair.ts`); in the pier's meshes and
   gulls (`Guests`). The pool is a rule in the land's shader (`heldByTheYair`).
-- **The waders keep to lines** (`shared/waders.ts`, `fallAlong`), never over the yair
-  (`OFF_WALL`), and never fly. Their stream (`waders:c`) was picked by the tests.
+- **The waders keep to lines** (`shared/waders.ts`), never over the yair, never fly.
 - **The foreshore is three rules** (`shared/shore.ts`): weed on stones and rock below high
   water, a cast-up line (`terrain/land.ts`), tangle under low water (`water/shader.ts`).
 - What stands in the sea tells it for high water and for low (`wash.stand`). The views'
@@ -108,7 +107,7 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
   the cairn, three ways in; the avenue five pairs along the path. Solid; the cairn's
   program. Tests keep it off the path, the banks, the burn, every postcard and the tour.
 - **The tour's sway is the clock's** (`rig/tour.ts`): a stop added before `grist` moves
-  it into the brae unless the time added is about 6.5 s or 18-27 s (`ring` took 6.5).
+  it into the brae unless it adds about 6.5 s or 18-27 s.
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
   `boat/voyage.ts`): away 105 seconds, home at second 17.5; tests hold her off what is
   in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
@@ -117,18 +116,22 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
-- **The kelp is typed in** (`KILNS`); its smoke rolls up the brae, clear of `summit` (tests).
-- **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`); the flock is told.
+- **The kelp is typed in** (`KILNS`); its smoke rolls up the brae (tests).
+- **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`).
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
 - A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
-  no boulder, pennant, smoke or waymark. A phone's smoke and spray are icosahedra.
+  no boulder, pennant, smoke or waymark.
 - **The catch is typed in** (`FLAKES`): the pier's timber, stones and gulls; the fish in the sail's program.
-- **The light's tower is the pier's** (`pier/tower.ts`); stair and lantern are the
-  hearth's mesh. The lamp is a second point light (`pier/beacon.ts`).
+- **The light's tower is the pier's** (`pier/tower.ts`). The lamp is a second point light.
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
   headland's foot in `hero` (a test); `haarAt` the sun's height, `mistAt` the night's.
 - The clouds' shadow and the sun's shadow map do not know each other (`REACH`).
+- **Clouds and smoke are cards** (`clouds/material.ts`, `shared/smoke.ts`): a quad a
+  puff, square to the camera, its outline, round and curds per pixel, cut out by
+  alpha test. Cloud cards have no depth (a camera in one sees a flat card); smoke
+  writes a heap's. Heads (`crown.ts`) lay no shadow. Float noise only: three's
+  vector noise makes the sea's build a second program.
 - `HEAD_START` (`shared/wind.ts`) keeps the low sun clear of cloud in `hero` at second ten:
   change the clouds, wind or sun and pick it again, and `OPENING` with it.
 
@@ -174,10 +177,9 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 
 - **The heather is a rule** (`shared/moor.ts`): above a fifth of the relief, off slopes over 0.3.
 - **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
-  `COVER` and `OPACITY` tuned on `hero` at second ten; the night thins it.
 
 - **Typed in**: the geese (`SKEINS`, never landing), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
-- `main.ts` reaches into three's backend (instance matrices): look again on a bump.
+- `main.ts` reaches into three's backend: look again on a bump.
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still
   things `inWorld`, moving ones `inItself`. Each finish is a program: copy an old one.
@@ -189,16 +191,15 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
 - **The mill is typed in to fit `hero`** (`ABOVE_POOL`, `MILL_RACE` in `shared/mill.ts`),
   astride the burn. Its room is in the hearth's mesh; the slit (`WINDOW`) is typed so
   `hero` sees its lamp (a test).
-- **The yard is typed in to fit `hero`** (`KILN`, `STACKS` in `shared/yard.ts`): four
-  stacks, no room for a fifth (tests).
+- **The yard is typed in to fit `hero`** (`KILN`, `STACKS` in `shared/yard.ts`; tests).
 - **The back end of the year is three rules.** The turn (`TURNED` in `wood/birch.ts`), the
   bracken (`shared/bracken.ts`, sharing `aLand.z` with the heather) and the litter
   (`wood.litterAt`). The falling leaves (`wood/fall.ts`) are 720 matrices set on the CPU.
 - **The grass is not planted** (`features/grass`): the same blades are gathered ahead of the
   camera (`PATCH`). Where it grows is one picture (`sward.ts`): move a wall or the path
   and it follows. Blades cast no shadow. Tufts are still planted.
-- **The wet is one number for the whole island** (`shared/weather.ts`): a shower over any
-  of it wets all of it, and it dries in some four minutes (`DRY`). `PASSED` in
+- **The wet is one number for the whole island** (`shared/weather.ts`): it dries in
+  some four minutes (`DRY`). `PASSED` in
   `clouds/showers.ts` is typed in to fit `hero` (a test). Nothing under a roof keeps dry.
 - **The run-off faces `hero`** (`TOWARD` in `shared/runoff.ts`): rills on steep high
   faces looking at its camera, in the burn's material, out of the mirror.
@@ -216,6 +217,6 @@ the wreck; waders that rise; eiders that dive; tails of snow behind stones.
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles: desktop 90%, mobile 90%; draws 140 of 160 and 98 of 100; programs 39 of
+- Triangles: desktop 80%, mobile 82%; draws 140 of 160 and 98 of 100; programs 39 of
   40: make room before adding one. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.

@@ -103,6 +103,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   Its ice rings a low sun and the moon, a mock sun at either hand.
 - *The shafts.* A low sun's light seen in the haze: rays between what stands beside
   it, the hill's shadow under them. The moon's, fainter.
+- *The clouds.* Cumulus: rounded heads heaped on a flat, shaded belly, silver at
+  the edge with the light behind; cards drawn round per pixel. Smoke the same.
 - *Showers.* A few clouds trail rain: one in the sound as the visit opens. What they
   leave (`world.weather`): stone shining, puddles, run-off, the burn in spate. A bow.
 - *The squall.* The snow's showers going north as the visit opens: towers dark from
@@ -122,14 +124,13 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size, where the ice lets them.
 - *Distance.* What is far is seen through air: fainter, bluer.
-- *The flock.* Sheep, never people: grazing, lying down as the sun goes. A
-  faceted woolsack, a dark head and four sticks.
+- *The flock.* Sheep, never people: grazing, lying down as the sun goes.
 - *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
   where they bunch. Into the walls at sunset, away at first light.
-- *The seals.* Pale lumps on the reef; one's head shows.
+- *The seals.* Pale lumps on the reef.
 - *The living rock* (`shared/bedrock.ts`): stack, door, skerry. Flags in blocks;
   snow on each ledge, icicles under.
-- *The gannets.* White, black-handed; one dives.
+- *The gannets.* White; one dives.
 - *The haar.* Sea fog in long banks: in at sundown, over the low ground at night,
   burnt off by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
@@ -137,20 +138,20 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   sun's side, slush grey, leads dark, fields out in the sound; plates on the
   strand; the burn skinned. It stills the swell: the spray a glaze, icicled,
   on every rock in the sea; an ice foot at the tide's mark.
-- *The diamond dust* (`frost.dust`). The air freezes too: a crystal glints round
-  the eye as it turns, a pillar stands over the low sun, and at night over every lamp.
+- *The diamond dust* (`frost.dust`): crystals glint round the eye; a pillar over
+  the low sun, at night over every lamp.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
   stir, the yair, an old boat roped down, fish split on flakes.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
-- *Work left running.* The mill turns, the kiln smokes, the kelp burns, the spade stands in the bank:
-  somebody is about, and is never seen.
+- *Work left running.* The mill turns, the kiln smokes, the kelp burns: somebody
+  is about, never seen.
 - *Inside.* A room is lit by its own fire and the day at its door: amber within.
-- *The year.* Its back end: harvest, the birches gold, the bracken rust, snow on the top.
+- *The year.* Its back end: harvest, the birches gold, the bracken rust.
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
   home by the peat road, amber on the snow; a fire in the ring.
 - *Facets for form, real light.* Few colours; each stuff takes the light as
-  it does: grain, relief, snow's glow.
+  it does. What is soft (cloud, smoke) is not faceted.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
