@@ -1,14 +1,13 @@
 // src/world/features/clouds/index.ts
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
-import { createNoise3D } from 'threejs-scenes/primitives'
 
 import { createCloudShadowTexture } from '../../shared/cloud-shadow.ts'
 import type { Blot } from '../../shared/cloud-shadow.ts'
-import { disposeInstances } from '../../shared/instances.ts'
-import { keepOutOfMirror, showOnlyInMirror } from '../../shared/mirror.ts'
+import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
+import { crownClouds } from './crown.ts'
 import { PUFF_FLOOR, layOutClouds } from './layout.ts'
 import type { Cloud } from './layout.ts'
 import { createCloudMaterial } from './material.ts'
@@ -36,89 +35,52 @@ const POSTCARD = 10
 /** Texels a side of the picture the clouds' shadow is drawn from: eight world units each on a phone, four above. */
 const SHADOW_SIDE: Record<QualityTier, number> = { mobile: 256, desktop: 512, highEnd: 512 }
 
-/** What a phone's puff is cut as: twelve faces, not twenty split in four. Its clouds were 30k of its 264k triangles. */
-const COARSE = -1
-
-/** Module-scope scratch, so placing an instance allocates nothing. */
-const dummy = new THREE.Object3D()
-
 /**
- * One puff: an icosahedron, barely lumpy, cut flat underneath (a
- * dodecahedron, for `detail` under nought: a phone's).
- *
- * The stone's recipe with the noise turned down. A cloud should read as soft
- * from the same facets a boulder reads as hard from, and the flat cut is what
- * makes a heap of them a cumulus and not a rock in the sky.
+ * Every puff of every cloud as one card: four corners, square to the camera
+ * (`material.ts`), each instance told where its cloud is at home (`aCloud`)
+ * and how heavy (`aHeft`), where the puff is in its cloud and how wide
+ * (`aPlace`), and its height, the floor it is cut at and a seed for its
+ * lumps (`aBody`). Returns the cards and the blot each puff of a row lays
+ * on the clouds' shadow: a head on a puff lays none, the puff under it does.
  */
-function createPuffGeometry (seed: number, detail: number = 1): THREE.BufferGeometry {
-  const geometry = detail < 0 ? new THREE.DodecahedronGeometry(1, 0) : new THREE.IcosahedronGeometry(1, detail)
-  const noise    = createNoise3D(seed)
-  const position = geometry.getAttribute('position')
+type CreateCardsReturnType = { geometry: THREE.InstancedBufferGeometry, blots: Blot[] }
 
-  for (let index = 0; index < position.count; index += 1) {
-    const x    = position.getX(index)
-    const y    = position.getY(index)
-    const z    = position.getZ(index)
-    const bump = 1 + noise.sample(x * 1.1, y * 1.1, z * 1.1) * 0.14
-
-    position.setXYZ(index, x * bump, Math.max(y * bump, -PUFF_FLOOR), z * bump)
-  }
-
-  geometry.computeVertexNormals()
-
-  return geometry
-}
-
-/** The same puffs in the same places from a coarser puff, with the clouds' own material: what the sea gives back on all but the largest tier. */
-function createCoarseCopy (clouds: THREE.InstancedMesh, puff: THREE.BufferGeometry): THREE.InstancedMesh {
-  const copy = new THREE.InstancedMesh(puff, clouds.material, clouds.count)
-
-  copy.name          = 'clouds, in the sea'
-  copy.frustumCulled = false
-
-  copy.instanceMatrix.copyArray(clouds.instanceMatrix.array)
-  puff.setAttribute('aCloud', clouds.geometry.getAttribute('aCloud').clone())
-  puff.setAttribute('aHeft', clouds.geometry.getAttribute('aHeft').clone())
-  copy.instanceMatrix.needsUpdate = true
-
-  return copy
-}
-
-/**
- * Every puff of every cloud into its instance: its place in its cloud in the
- * matrix, where its cloud is at home (`aCloud`) and how heavy (`aHeft`) as
- * attributes. Returns the blot each lays on the clouds' shadow.
- */
-function placePuffs (mesh: THREE.InstancedMesh, clouds: readonly Cloud[]): Blot[] {
-  const homes         = new Float32Array(mesh.count * 3)
-  const hefts         = new Float32Array(mesh.count)
+function createCards (clouds: readonly Cloud[]): CreateCardsReturnType {
+  const count         = clouds.reduce((sum, cloud) => sum + cloud.puffs.length, 0)
+  const homes         = new Float32Array(count * 3)
+  const hefts         = new Float32Array(count)
+  const places        = new Float32Array(count * 4)
+  const bodies        = new Float32Array(count * 4)
   const blots: Blot[] = []
 
   let index = 0
 
   for (const cloud of clouds)
     for (const puff of cloud.puffs) {
-      dummy.position.set(...puff.offset)
-      dummy.rotation.set(0, puff.turn, 0)
-      dummy.scale.set(...puff.scale)
-      dummy.updateMatrix()
+      const [ x, y, z ]          = puff.offset
+      const [ wide, high, deep ] = puff.scale
 
-      mesh.setMatrixAt(index, dummy.matrix)
       homes.set([ cloud.x, cloud.y, cloud.z ], index * 3)
       hefts[index] = cloud.heft ?? 0
+      places.set([ x, y, z, (wide + deep) / 2 ], index * 4)
+      bodies.set([ high, puff.floor ?? y - high * PUFF_FLOOR, puff.turn * 7.3 + index * 0.618, 0 ], index * 4)
       index += 1
 
-      blots.push({
-        x:      cloud.x + puff.offset[0],
-        z:      cloud.z + puff.offset[2],
-        radius: (puff.scale[0] + puff.scale[2]) / 2,
-      })
+      if (!puff.cap)
+        blots.push({ x: cloud.x + x, z: cloud.z + z, radius: (wide + deep) / 2 })
     }
 
-  mesh.geometry.setAttribute('aCloud', new THREE.InstancedBufferAttribute(homes, 3))
-  mesh.geometry.setAttribute('aHeft', new THREE.InstancedBufferAttribute(hefts, 1))
+  const geometry = new THREE.InstancedBufferGeometry()
 
-  return blots
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([ -1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0 ], 3))
+  geometry.setIndex([ 0, 1, 2, 0, 2, 3 ])
+  geometry.setAttribute('aCloud', new THREE.InstancedBufferAttribute(homes, 3))
+  geometry.setAttribute('aHeft', new THREE.InstancedBufferAttribute(hefts, 1))
+  geometry.setAttribute('aPlace', new THREE.InstancedBufferAttribute(places, 4))
+  geometry.setAttribute('aBody', new THREE.InstancedBufferAttribute(bodies, 4))
+  geometry.instanceCount = count
+
+  return { geometry, blots }
 }
 
 /**
@@ -134,8 +96,7 @@ function placePuffs (mesh: THREE.InstancedMesh, clouds: readonly Cloud[]): Blot[
  * their own, so the fair-weather sky is the one it was.
  */
 export function createClouds (world: World): Feature {
-  let mesh: THREE.InstancedMesh | null = null
-  let far: THREE.InstancedMesh | null  = null
+  let mesh: THREE.Mesh | null          = null
   let rain: THREE.Mesh | null          = null
   let shadow: THREE.DataTexture | null = null
 
@@ -156,28 +117,19 @@ export function createClouds (world: World): Feature {
         layOutStanding({ rng: stream, along: wind.direction, drift: wind.driftAt(MORNING.at) }, 'morning', MORNING),
       ]
       // The squall line that brought the snow, going north: its own stream, so the rest are the sky they were.
-      const squall = layOutSquall({ rng: rng.fork('clouds:squall'), along: wind.direction, drift })
-      const clouds = [ ...layOutClouds({ rng: rng.fork('clouds:layout'), count: COUNT, along: wind.direction }), ...showers, ...squall ]
-      const puffs  = clouds.reduce((sum, cloud) => sum + cloud.puffs.length, 0)
-
-      const seed     = rng.fork('clouds:puff').int(1, 1_000_000)
-      const geometry = createPuffGeometry(seed, world.quality.tier === 'mobile' ? COARSE : 1)
+      const squall              = layOutSquall({ rng: rng.fork('clouds:squall'), along: wind.direction, drift })
+      const clouds              = [ ...layOutClouds({ rng: rng.fork('clouds:layout'), count: COUNT, along: wind.direction }), ...showers, ...squall ]
+      const { geometry, blots } = createCards(crownClouds(clouds, rng.fork('clouds:crown')))
 
       // The lit face is the light's own colour and the far side the sky's,
       // whatever the hour makes of either, so a cloud belongs to the sky it
       // is in (`shared/daylight.ts`).
-      const material = createCloudMaterial(world.wind.nodes, world.day.nodes)
-
-      mesh      = new THREE.InstancedMesh(geometry, material, puffs)
+      mesh      = new THREE.Mesh(geometry, createCloudMaterial(world.wind.nodes, world.day.nodes))
       mesh.name = 'clouds'
 
-      // The shader moves every instance, so the box three would cull by is
+      // The shader moves every card, so the box three would cull by is
       // nowhere near them. There is always some cloud in sight anyway.
       mesh.frustumCulled = false
-
-      const blots = placePuffs(mesh, clouds)
-
-      mesh.instanceMatrix.needsUpdate = true
 
       shadow = createCloudShadowTexture(blots, SHADOW_SIDE[world.quality.tier])
 
@@ -191,19 +143,9 @@ export function createClouds (world: World): Feature {
 
       scene.add(mesh, rain)
 
-      // The sea gives back a coarser copy of the cloud, a quarter of the
-      // facets on the same places: its mirror is half the picture's size
-      // (a third on a phone) and the ripples take the rest. Only the
-      // largest tier's sea is given every facet. A phone's gives back no
-      // rain either: the streaks are a pixel wide.
-      if (world.quality.tier !== 'highEnd') {
-        far = createCoarseCopy(mesh, createPuffGeometry(seed, 0))
-
-        keepOutOfMirror(mesh)
-        showOnlyInMirror(far)
-        scene.add(far)
-      }
-
+      // The sea gives back the same cards, turned to its own camera: four
+      // corners a puff cost it nothing to draw again. A phone's gives back
+      // no rain: the streaks are a pixel wide.
       if (world.quality.tier === 'mobile')
         keepOutOfMirror(rain)
     },
@@ -216,11 +158,12 @@ export function createClouds (world: World): Feature {
 
     dispose () {
       world.weather.fall([])
-      // The copy in the sea shares the clouds' material: only its facets are its own.
-      far?.geometry.dispose()
-      far?.removeFromParent()
-      far?.dispose()
-      disposeInstances(mesh)
+      mesh?.geometry.dispose()
+
+      if (mesh?.material instanceof THREE.Material)
+        mesh.material.dispose()
+
+      mesh?.removeFromParent()
       rain?.geometry.dispose()
 
       if (rain?.material instanceof THREE.Material)
@@ -232,7 +175,6 @@ export function createClouds (world: World): Feature {
       world.clouds.cover(null)
 
       mesh   = null
-      far    = null
       rain   = null
       shadow = null
     },
@@ -240,8 +182,8 @@ export function createClouds (world: World): Feature {
 }
 
 // perf: cheap — two draw calls and no shadow pass (the shadow is a texture).
-// Some 450 puffs of 80 triangles, 36k (36 and 16k on a phone), the squall's
-// eighty of them, and 10k of rain and snow (`rain.ts`): the sky is one
-// thing, like the cairn. The sea draws them again: 9k of them (the coarser
-// copy), all 36k on the largest tier. Placed once; the drift is a uniform
-// the environment writes.
+// Some 1,100 puffs, heads and all, as cards of two triangles: 2.2k for the
+// whole sky where the faceted puffs were 36k (16k on a phone), and the sea
+// draws the same cards again for no more. 10k of rain and snow (`rain.ts`).
+// The cost is in the fragments now: the sky's share of the picture, three
+// noises a pixel (`material.ts`). Placed once; the drift is a uniform.

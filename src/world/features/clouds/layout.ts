@@ -19,8 +19,14 @@ export interface Puff {
   offset: [number, number, number]
   scale:  [number, number, number]
 
-  /** Rotation about the vertical, so no two puffs show the same facets. */
+  /** Rotation about the vertical, so no two puffs show the same lumps. */
   turn: number
+
+  /** A head heaped on another puff (`crown.ts`): it lays no shadow of its own, since the puff under it already does. */
+  cap?: boolean
+
+  /** Where it is cut flat, over the cloud's base; none is `PUFF_FLOOR` of its height under its middle. */
+  floor?: number
 }
 
 /** A cloud: where its flat underside is before the wind has moved it, and the puffs heaped on it. */
