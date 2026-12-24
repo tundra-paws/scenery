@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-23T09:09:31.345Z",
+  "updated": "2026-12-24T06:30:58.062Z",
   "iterations": [
     {
       "id": 1,
@@ -2737,6 +2737,54 @@
       },
       "three": "0.184.0",
       "distHash": "2f3bb430794d7b81ebcb172c745109f83d48d6cda563d4a8dd4ef6c599af7066",
+      "withdrawn": false
+    },
+    {
+      "id": 58,
+      "dir": "i/0058/",
+      "date": "2026-12-24",
+      "sha": "c8b3d8ebb87b6ddb3abfbfa15b6634c477ed5c3f",
+      "title": "The clouds made real: cumulus in rounded heads, shaded bellies, silver edges",
+      "summary": "The sky's clouds were faceted lumps, and the smoke too. Every puff is now drawn round and lumpy per pixel: cauliflower heads, a flat grey belly, edges lit through with the light behind.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-24-the-clouds-made-real.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 140,
+          "triangles": 640911,
+          "live": {
+            "buffers": 742,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 159
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 244611,
+          "live": {
+            "buffers": 514,
+            "textures": 13,
+            "programs": 39,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 101
+          }
+        }
+      },
+      "bytes": {
+        "new": 585990,
+        "site": 22404964
+      },
+      "three": "0.184.0",
+      "distHash": "b76eb032e1af954410aebd86b75d584350cdd43c7b55e91b05a5d92090e28116",
       "withdrawn": false
     }
   ]
