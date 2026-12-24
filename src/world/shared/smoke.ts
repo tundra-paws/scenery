@@ -1,13 +1,13 @@
 // src/world/shared/smoke.ts
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
-import { positionWorld, smoothstep as fading, uniform, vec3 } from 'three/tsl'
+import { cameraProjectionMatrix, cameraWorldMatrix, dot, length, max, mx_noise_float, mx_noise_vec3, normalize, positionGeometry, positionView, positionWorld, smoothstep as fading, sqrt, step, uniform, varying, vec3, vec4 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
-import { createNoise3D, hash2, smoothstep } from 'threejs-scenes/primitives'
+import { hash2, smoothstep } from 'threejs-scenes/primitives'
 
 import { createLitMaterial } from './lit.ts'
 import type { LitMaterial } from './lit.ts'
-import { heldColour } from './nodes.ts'
+import { displaceInstances, heldColour, vec4Attribute } from './nodes.ts'
 import { PALETTE } from './palette.ts'
 import type { Wind } from './wind.ts'
 
@@ -55,8 +55,22 @@ const CLEAR = 0.45
 /** What a plume of no colour of its own takes from the material: all of it. */
 const WHITE = new THREE.Color(1, 1, 1)
 
+/** How much bigger than its puff a card is drawn, so the lumps of its outline have room. */
+const MARGIN = 1.35
+
+/** A puff's outline: how far its lumps stand out from the round, and how many go round it. */
+const LUMPS = 0.22
+const LUMPY = 1.8
+
+/** How hard the curls of smoke turn the light on a puff's face, and how fine they are; and how much of a ball's turn its face has toward its outline. */
+const CURLS  = 0.32
+const CURLED = 2.2
+const LIMB   = 0.75
+
 /** Module-scope scratch, so moving a puff allocates nothing. */
 const dummy = new THREE.Object3D()
+const at    = new THREE.Vector3()
+const span  = new THREE.Vector3()
 
 /**
  * One fire's smoke among several in the one mesh: where it leaves the fire,
@@ -126,29 +140,88 @@ interface SmokeOptions {
 }
 
 /**
- * One puff: the clouds' own shape in small, all the way round. Cut coarse,
- * twelve faces and not twenty split in four, but on the largest tier:
- * smoke and spray are soft and small on the screen, and they are most of
- * the island's puffs that move. A phone's are twenty plain faces: twenty
- * triangles for the twelve faces' thirty-six.
+ * Puffs as cards, the clouds' way (`features/clouds/material.ts`): four
+ * corners each, held square to the camera, the round and the lumps of a
+ * puff drawn on them per pixel (`createSmokeMaterial`). Where each puff is
+ * and its seed (`aPuff`), and how wide, high and deep (`aSpan`), are
+ * written with its matrix (`placePuff`): the matrix is what the CPU and
+ * the tests read, the two attributes what the shader does.
  */
-export function createPuffGeometry (seed: number, tier: QualityTier): THREE.BufferGeometry {
-  const geometry = tier === 'highEnd' ? new THREE.IcosahedronGeometry(1, 1) : tier === 'mobile' ? new THREE.IcosahedronGeometry(1, 0) : new THREE.DodecahedronGeometry(1, 0)
-  const noise    = createNoise3D(seed)
-  const position = geometry.getAttribute('position')
+export function createPuffGeometry (count: number): THREE.BufferGeometry {
+  const geometry = new THREE.BufferGeometry()
+  const puffs    = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4)
+  const spans    = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4)
 
-  for (let index = 0; index < position.count; index += 1) {
-    const x    = position.getX(index)
-    const y    = position.getY(index)
-    const z    = position.getZ(index)
-    const bump = 1 + noise.sample(x * 1.2, y * 1.2, z * 1.2) * 0.2
-
-    position.setXYZ(index, x * bump, y * bump, z * bump)
-  }
-
-  geometry.computeVertexNormals()
+  puffs.setUsage(THREE.DynamicDrawUsage)
+  spans.setUsage(THREE.DynamicDrawUsage)
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([ -1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0 ], 3))
+  geometry.setIndex([ 0, 1, 2, 0, 2, 3 ])
+  geometry.setAttribute('aPuff', puffs)
+  geometry.setAttribute('aSpan', spans)
 
   return geometry
+}
+
+/** Put puff `index` of a card mesh at `x, y, z`, `wide`, `high` and `deep`, with a seed for its lumps. */
+export function placePuff (mesh: THREE.InstancedMesh, index: number, at: THREE.Vector3, span: THREE.Vector3, seed: number): void {
+  dummy.position.copy(at)
+  dummy.rotation.set(0, 0, 0)
+  dummy.scale.copy(span)
+  dummy.updateMatrix()
+  mesh.setMatrixAt(index, dummy.matrix)
+
+  const puffs = mesh.geometry.getAttribute('aPuff') as THREE.InstancedBufferAttribute
+  const spans = mesh.geometry.getAttribute('aSpan') as THREE.InstancedBufferAttribute
+
+  puffs.setXYZW(index, at.x, at.y, at.z, seed)
+  spans.setXYZW(index, span.x, span.y, span.z, 0)
+}
+
+/** Say every puff of a card mesh has been placed: its matrices and its cards go to the GPU. */
+export function puffsPlaced (mesh: THREE.InstancedMesh): void {
+  mesh.instanceMatrix.needsUpdate                 = true
+  mesh.geometry.getAttribute('aPuff').needsUpdate = true
+  mesh.geometry.getAttribute('aSpan').needsUpdate = true
+}
+
+/**
+ * A puff's card, for a lit material: its corners square to the camera,
+ * its outline lumpy and cut out, and its face turned as a heap's would be,
+ * curled, so the sun lights one side of a puff and the sky the other.
+ */
+function cardOf (material: LitMaterial): void {
+  const puff  = vec4Attribute('aPuff')
+  const span  = vec4Attribute('aSpan')
+  const right = cameraWorldMatrix.mul(vec4(1, 0, 0, 0)).xyz
+  const up    = cameraWorldMatrix.mul(vec4(0, 1, 0, 0)).xyz
+  const wide  = span.x.add(span.z).mul(0.5)
+
+  displaceInstances(material, () => puff.xyz.add(right.mul(positionGeometry.x).mul(wide)
+    .add(up.mul(positionGeometry.y).mul(span.y))
+    .mul(MARGIN)))
+
+  const at    = varying(positionGeometry.xy).mul(MARGIN)
+  const seed  = varying(puff.w)
+  const reach = mx_noise_float(vec3(at.mul(LUMPY), seed)).mul(LUMPS)
+    .add(1)
+  const flat  = at.div(reach)
+  const depth = sqrt(max(dot(flat, flat).oneMinus(), 0))
+  const round = normalize(vec3(flat.mul(LIMB), depth.add(1 - LIMB)))
+  const curl  = mx_noise_vec3(round.mul(CURLED).add(seed.mul(2.3)))
+
+  // The camera's own frame is the view's: the face is a view normal as it stands.
+  material.normalNode  = normalize(round.add(curl.mul(CURLS)))
+  material.opacityNode = step(length(at), reach)
+  material.alphaTest   = 0.5
+
+  // And as deep as a heap: each pixel's depth is the puff's front there,
+  // not the card's, so a puff that rolls on the land meets it in a curve
+  // and not along a ruled line. Through the camera's own projection, the
+  // sea's tilted one too.
+  const front = cameraProjectionMatrix.mul(vec4(positionView.xy, positionView.z.add(depth.mul(varying(wide))), 1))
+
+  material.depthNode = front.z.div(front.w).mul(0.5)
+    .add(0.5)
 }
 
 /**
@@ -173,9 +246,11 @@ export function createSmokeMaterial (air: Parameters<typeof createLitMaterial>[0
     .mul(THIN)
     .add(amber.mul(fading(fire.w, 0, positionWorld.sub(fire.xyz).length()).pow(2)))
 
-  // Smoke is not rained on, nor rimed: it is in the air, and warm.
+  // Smoke is not rained on, nor rimed, nor snowed on: it is in the air, and warm.
   material.wets(null)
   material.rimes(null)
+  material.snows(null)
+  cardOf(material)
 
   return material
 }
@@ -198,7 +273,7 @@ export function createSmoke ({ tier, seed, wind, from, material, name = 'shelter
   const firsts = counts.map((_, index) => counts.slice(0, index).reduce((sum, count) => sum + count, 0))
   const count  = counts.reduce((sum, each) => sum + each, 0)
 
-  const mesh = new THREE.InstancedMesh(createPuffGeometry(seed, tier), material, count)
+  const mesh = new THREE.InstancedMesh(createPuffGeometry(count), material, count)
 
   mesh.name = name
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
@@ -222,16 +297,16 @@ export function createSmoke ({ tier, seed, wind, from, material, name = 'shelter
 
     drift (time) {
       plumes.forEach((plume, index) => {
-        drift(mesh, plume, firsts[index]!, counts[index]!, wind, time, floor)
+        drift(mesh, plume, firsts[index]! + seed % 997, firsts[index]!, counts[index]!, wind, time, floor)
       })
 
-      mesh.instanceMatrix.needsUpdate = true
+      puffsPlaced(mesh)
     },
   }
 }
 
-/** Put the puffs of one plume where they are at `time`: `first` is its first puff in the mesh, and it has `count`. */
-function drift (mesh: THREE.InstancedMesh, { from, fire, last, rise, rolls }: Plume, first: number, count: number, wind: Wind, time: number, floor?: (x: number, z: number) => number): void {
+/** Put the puffs of one plume where they are at `time`: `first` is its first puff in the mesh, and it has `count`; `lumps` seeds their outlines. */
+function drift (mesh: THREE.InstancedMesh, { from, fire, last, rise, rolls }: Plume, lumps: number, first: number, count: number, wind: Wind, time: number, floor?: (x: number, z: number) => number): void {
   const life = LIFE * fire * last
 
   for (let each = 0; each < count; each += 1) {
@@ -253,20 +328,18 @@ function drift (mesh: THREE.InstancedMesh, { from, fire, last, rise, rolls }: Pl
     const far   = speed * (gone - CATCH * (1 - Math.exp(-gone / CATCH)))
     const stray = STRAY * fire * Math.sqrt(age)
 
-    dummy.position.set(
+    at.set(
       from.x + wind.direction[0] * far + (hash2(born, puff + 0.3) - 0.5) * stray,
       from.y + RISE * rise * gone * (1 - TIRE * age) + (hash2(born + 0.7, puff) - 0.5) * stray,
       from.z + wind.direction[1] * far + (hash2(puff + 0.6, born + 0.2) - 0.5) * stray,
     )
 
     if (rolls && floor)
-      dummy.position.y = Math.max(dummy.position.y, floor(dummy.position.x, dummy.position.z) + size * CLEAR)
+      at.y = Math.max(at.y, floor(at.x, at.z) + size * CLEAR)
 
-    dummy.rotation.set(hash2(puff, born + 0.4) * 6.28 + gone * 0.21, hash2(born, puff + 0.9) * 6.28 + gone * 0.13, 0)
-    dummy.scale.set(size * (0.8 + 0.6 * hash2(puff, born)), size * (0.7 + 0.4 * hash2(born + 0.5, puff)), size * (0.8 + 0.6 * hash2(puff + 0.5, born)))
-    dummy.updateMatrix()
-
-    mesh.setMatrixAt(puff, dummy.matrix)
+    // Its lumps are its own, and turn slowly as it goes up.
+    span.set(size * (0.8 + 0.6 * hash2(puff, born)), size * (0.7 + 0.4 * hash2(born + 0.5, puff)), size * (0.8 + 0.6 * hash2(puff + 0.5, born)))
+    placePuff(mesh, puff, at, span, hash2(puff + lumps, born + 0.4) * 40 + gone * 0.12)
   }
 }
 

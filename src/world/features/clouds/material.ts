@@ -46,14 +46,14 @@ const LUMPY  = 1.6
 const KNOBBY = 4.2
 
 /** How hard the cauliflower turns the light on a puff's face, and how fine it is. */
-const CURDS   = 0.3
-const CURDLED = 1.9
+const CURDS   = 0.45
+const CURDLED = 1.5
 
 /** How much a fold between the curds is shaded: the light does not get into it. */
 const FOLDS = 0.1
 
 /** How much of a ball's turn a puff's face has toward its outline. */
-const LIMB = 0.8
+const LIMB = 0.95
 
 /**
  * A cumulus's belly: how high over the floor it is cut at its shade
@@ -70,8 +70,11 @@ const RAGGED = 1.6
  * light the look has to be, and how bright the edge goes, as a part of the
  * light's own colour.
  */
-const LINING = 7
-const SILVER = 1.15
+const LINING = 5
+const SILVER = 1.5
+
+/** How much darker than the sky's fill the heart of a puff's far side is: the light has been through the whole cloud to get there. */
+const CORE = 0.24
 
 /** The glow all over a cloud the light is behind: the same light, scattered through it. */
 const THROUGH_LIT = 0.3
@@ -171,12 +174,14 @@ export function createCloudMaterial (wind: WindNodes, day: DaylightNodes): NodeM
     // Two colours and the light's own direction do the rest: the light's
     // colour where the face is turned to the sun or the moon, the sky's
     // where it is turned away, and the folds between the curds deeper.
-    const toward = smoothstep(-0.35, 0.55, dot(facing, day.bodyDirection))
+    const toward = smoothstep(-0.3, 0.45, dot(facing, day.bodyDirection))
     const under  = smoothstep(0.5, 0.95, facing.y.negate())
     const fold   = smoothstep(0, 0.5, dot(curd, round).negate()).mul(FOLDS)
       .oneMinus()
     const belly = smoothstep(BELLY, 0, placed.y.sub(floor)).mul(BELLIED)
-    const plain = mix(mix(day.cloudShade, day.cloudLit, toward), day.cloudShade.mul(0.92), belly).mul(under.mul(-0.1).add(1))
+    const away  = smoothstep(0.1, -0.7, dot(facing, day.bodyDirection)).mul(depth)
+    const shade = day.cloudShade.mul(away.mul(-CORE).add(1))
+    const plain = mix(mix(shade, day.cloudLit, toward), shade.mul(0.92), belly).mul(under.mul(-0.1).add(1))
       .mul(fold)
 
     // A heavy cloud is dark from its foot up, and the light gets into it
@@ -184,7 +189,7 @@ export function createCloudMaterial (wind: WindNodes, day: DaylightNodes): NodeM
     const rise  = smoothstep(0, HEAD, placed.y.sub(cloudY))
     const gloom = heft.mul(rise.oneMinus().mul(DEEP)
       .add(DULL)).add(under.mul(heft).mul(0.15))
-      .mul(toward.mul(rise.sqrt()).mul(GLEAM)
+      .mul(toward.mul(rise.mul(0.5).add(0.5)).mul(GLEAM)
         .oneMinus())
       .min(1)
     const shaded = mix(plain, day.zenith.mul(STORM), gloom)
@@ -195,12 +200,12 @@ export function createCloudMaterial (wind: WindNodes, day: DaylightNodes): NodeM
     const behind = pow(max(dot(sight, day.bodyDirection), 0), LINING)
     const thin   = smoothstep(THIN, 0, inside).max(depth.oneMinus().pow(3))
     const lit    = shaded.add(day.cloudLit.mul(behind.mul(thin.mul(SILVER).add(THROUGH_LIT)))
-      .mul(heft.mul(-0.7).add(1)))
+      .mul(heft.mul(-0.9).add(1)))
 
     // And at its edge, where the light is not behind it, a thin cloud lets
     // the air behind it through.
     const colour = mix(lit, day.horizon, thin.mul(SHEERED).mul(behind.oneMinus())
-      .mul(heft.mul(-0.8).add(1)))
+      .mul(heft.oneMinus()))
 
     // Haze by hand, and printed, not developed, for the reason the sky is: a
     // far cloud has to arrive at the horizon in the horizon's exact colour.

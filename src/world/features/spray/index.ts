@@ -6,7 +6,7 @@ import { coverFor } from '../../shared/floes.ts'
 import { disposeInstances } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
-import { createPuffGeometry, createSmokeMaterial } from '../../shared/smoke.ts'
+import { createPuffGeometry, createSmokeMaterial, placePuff, puffsPlaced } from '../../shared/smoke.ts'
 import { findSites, puffsFor, sprayAt } from '../../shared/spray.ts'
 import type { Puff, Site } from '../../shared/spray.ts'
 import { surgeAt, surgeReach } from '../../shared/surge.ts'
@@ -29,8 +29,9 @@ const REACH = 6
 const PLAIN = new THREE.Color(1, 1, 1)
 
 /** Module-scope scratch, so a step allocates nothing. */
-const dummy      = new THREE.Object3D()
 const puff: Puff = { x: 0, y: 0, z: 0, size: 0, turn: 0 }
+const at         = new THREE.Vector3()
+const span       = new THREE.Vector3()
 
 /** A run of the mesh's puffs: which site's, and where they start. */
 interface Run {
@@ -41,11 +42,9 @@ interface Run {
 
 /** Put one puff where `puff` says, a little out of round by its own index. */
 function place (mesh: THREE.InstancedMesh, index: number, each: number): void {
-  dummy.position.set(puff.x, puff.y, puff.z)
-  dummy.rotation.set(puff.turn, puff.turn * 0.7, 0)
-  dummy.scale.set(puff.size * (0.75 + 0.5 * (each * 0.618 % 1)), puff.size * (0.6 + 0.5 * (each * 0.382 % 1)), puff.size * (0.75 + 0.5 * (each * 0.854 % 1)))
-  dummy.updateMatrix()
-  mesh.setMatrixAt(index, dummy.matrix)
+  at.set(puff.x, puff.y, puff.z)
+  span.set(puff.size * (0.75 + 0.5 * (each * 0.618 % 1)), puff.size * (0.6 + 0.5 * (each * 0.382 % 1)), puff.size * (0.75 + 0.5 * (each * 0.854 % 1)))
+  placePuff(mesh, index, at, span, puff.turn * 5 + each * 0.618)
 }
 
 /**
@@ -96,13 +95,13 @@ export function createSprayFeature (world: World): Feature {
       place(mesh, first + each, each)
     }
 
-    mesh.instanceMatrix.needsUpdate = true
+    puffsPlaced(mesh)
   }
 
   return {
     name: 'spray',
 
-    build ({ scene, rng }) {
+    build ({ scene }) {
       const { ground, quality, stack, wash, wind } = world
       const tier                                   = quality.tier
       const depth                                  = (x: number, z: number): number => ground.waterLevel - ground.heightAt(x, z)
@@ -124,7 +123,7 @@ export function createSprayFeature (world: World): Feature {
 
       const count = first + surge
 
-      mesh      = new THREE.InstancedMesh(createPuffGeometry(rng.fork('spray:puff').int(1, 1_000_000), tier), createSmokeMaterial(world, world.day.haze, PLAIN), count)
+      mesh      = new THREE.InstancedMesh(createPuffGeometry(count), createSmokeMaterial(world, world.day.haze, PLAIN), count)
       mesh.name = 'spray'
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
 
