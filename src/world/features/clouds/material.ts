@@ -1,6 +1,6 @@
 // src/world/features/clouds/material.ts
-import { Discard, Fn, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, distance, dot, exp, float, length, max, mix, mod, mx_noise_float, mx_noise_vec3, normalize, positionGeometry, pow, smoothstep, sqrt, varying, vec3, vec4 } from 'three/tsl'
-import { NodeMaterial } from 'three/webgpu'
+import { cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, distance, dot, exp, float, length, max, mix, mod, mx_noise_float, normalize, positionGeometry, pow, select, smoothstep, sqrt, varying, vec3, vec4 } from 'three/tsl'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
 import type { Node } from 'three/webgpu'
 
 import type { DaylightNodes } from '../../shared/daylight.ts'
@@ -91,10 +91,23 @@ interface PuffNodes {
   body:  Node<'vec4'>
 }
 
-/** Where a card's corner is in the world: a puff seen face on, from any camera (the sea's mirror's too). */
-type CardCornerReturnType = { corner: Node<'vec3'>, middle: Node<'vec3'>, floor: Node<'float'> }
+/** Where a card's corner is in the world, and the floor its puff is cut at. */
+interface Card {
+  corner: Node<'vec3'>
+  floor:  Node<'float'>
+}
 
-function cardCorner (wind: WindNodes, { cloud, place, body }: PuffNodes): CardCornerReturnType {
+/** What `heapOn` works out for a pixel of a card. */
+interface Heap {
+  inside: Node<'float'>
+  floor:  Node<'float'>
+  depth:  Node<'float'>
+  fold:   Node<'float'>
+  facing: Node<'vec3'>
+}
+
+/** Where a card's corner is in the world: a puff seen face on, from any camera (the sea's mirror's too). */
+function cardCorner (wind: WindNodes, { cloud, place, body }: PuffNodes): Card {
   // The cloud rides the wind, and comes round again on the far side of the
   // weather's square.
   const home = mod(cloud.xz.add(wind.drift).add(WEATHER_SPAN / 2), WEATHER_SPAN).sub(WEATHER_SPAN / 2)
@@ -114,7 +127,84 @@ function cardCorner (wind: WindNodes, { cloud, place, body }: PuffNodes): CardCo
     .add(up.mul(positionGeometry.y).mul(body.x))
     .mul(MARGIN)
 
-  return { corner: middle.add(out.mul(presence)), middle, floor: cloud.y.add(body.y.mul(presence)) }
+  return { corner: middle.add(out.mul(presence)), floor: cloud.y.add(body.y.mul(presence)) }
+}
+
+/**
+ * The heap drawn on a card: where on it this pixel is, how far in from
+ * the lumpy outline, the floor it is cut at here, and its face as if it
+ * were a heap, the round of it from the outline in, curdled into
+ * cauliflower, turned into the world by the camera's own frame the way the
+ * card was.
+ */
+function heapOn (seed: Node<'float'>, cut: Node<'float'>, placed: Node<'vec3'>): Heap {
+  const at = varying(positionGeometry.xy).mul(MARGIN)
+
+  // The outline: round, with lumps round it, big and small.
+  const reach = mx_noise_float(vec3(at.mul(LUMPY), seed)).mul(LUMPS)
+    .add(mx_noise_float(vec3(at.mul(KNOBBY), seed.add(17))).mul(KNOBS))
+    .add(1)
+  const flat  = at.div(reach)
+  const depth = sqrt(max(dot(flat, flat).oneMinus(), 0))
+
+  // Rounder than a ball at its edge: light scattered in a cloud does not
+  // let its limb go as dark as a stone's.
+  const round = normalize(vec3(flat.mul(LIMB), depth.add(1 - LIMB)))
+  const grain = round.mul(CURDLED).add(seed.mul(3.1))
+
+  // Three of the one noise and not three's vector noise, which the sky's
+  // build and the sea's write out in different orders: two programs for one.
+  const curd  = vec3(mx_noise_float(grain), mx_noise_float(grain.add(vec3(19.1, 0, 0))), mx_noise_float(grain.add(vec3(0, 37.3, 0))))
+  const local = normalize(round.add(curd.mul(CURDS)))
+
+  return {
+    inside: reach.sub(length(at)),
+    floor:  cut.add(mx_noise_float(vec3(placed.xz.mul(0.09), seed)).mul(RAGGED)),
+    depth,
+    fold:   smoothstep(0, 0.5, dot(curd, round).negate()).mul(FOLDS)
+      .oneMinus(),
+    facing: normalize(cameraWorldMatrix.mul(vec4(local, 0)).xyz),
+  }
+}
+
+/**
+ * A heap's colour, before the haze: two colours and the light's own
+ * direction do most of it, the light's colour where the face is turned to
+ * the sun or the moon and the sky's where it is turned away, the folds
+ * between the curds and the belly deeper; a heavy cloud dark from its foot
+ * up; and with the light behind it, a thin edge lit through.
+ */
+function lightOn (day: DaylightNodes, { inside, floor, depth, fold, facing }: Heap, placed: Node<'vec3'>, heft: Node<'float'>, cloudY: Node<'float'>): Node<'vec3'> {
+  const turned = dot(facing, day.bodyDirection)
+  const toward = smoothstep(-0.3, 0.45, turned)
+  const under  = smoothstep(0.5, 0.95, facing.y.negate())
+  const belly  = smoothstep(BELLY, 0, placed.y.sub(floor)).mul(BELLIED)
+  const shade  = day.cloudShade.mul(smoothstep(0.1, -0.7, turned).mul(depth)
+    .mul(-CORE)
+    .add(1))
+  const plain  = mix(mix(shade, day.cloudLit, toward), shade.mul(0.92), belly).mul(under.mul(-0.1).add(1))
+    .mul(fold)
+
+  // A heavy cloud is dark from its foot up, and the light gets into it
+  // mostly at its head.
+  const rise  = smoothstep(0, HEAD, placed.y.sub(cloudY))
+  const gloom = heft.mul(rise.oneMinus().mul(DEEP)
+    .add(DULL)).add(under.mul(heft).mul(0.15))
+    .mul(toward.mul(rise.mul(0.5).add(0.5)).mul(GLEAM)
+      .oneMinus())
+    .min(1)
+
+  // With the light behind it, a cloud's thin edge is lit through, silver
+  // or gold, and the whole of it glows a little; least the heavy ones.
+  const behind = pow(max(dot(normalize(placed.sub(cameraPosition)), day.bodyDirection), 0), LINING)
+  const thin   = smoothstep(THIN, 0, inside).max(depth.oneMinus().pow(3))
+  const lit    = mix(plain, day.zenith.mul(STORM), gloom).add(day.cloudLit.mul(behind.mul(thin.mul(SILVER).add(THROUGH_LIT)))
+    .mul(heft.mul(-0.9).add(1)))
+
+  // And at its edge, where the light is not behind it, a thin cloud lets
+  // the air behind it through.
+  return mix(lit, day.horizon, thin.mul(SHEERED).mul(behind.oneMinus())
+    .mul(heft.oneMinus()))
 }
 
 /**
@@ -130,94 +220,30 @@ function cardCorner (wind: WindNodes, { cloud, place, body }: PuffNodes): CardCo
  * A card has four corners, where the faceted puff it replaces had eighty
  * triangles: the outline, the roundness and the cauliflower on its face are
  * worked out per pixel, so a cloud is as soft near as far, and a few hundred
- * of them cost the sky a thousand triangles.
+ * of them cost the sky a thousand triangles. Unlit and cut out by its
+ * alpha test, as the smoke's cards are: one program, in the sea's mirror
+ * as in the picture.
  */
-export function createCloudMaterial (wind: WindNodes, day: DaylightNodes): NodeMaterial {
-  const material          = new NodeMaterial()
-  const puff              = { cloud: vec3Attribute('aCloud'), heft: floatAttribute('aHeft'), place: vec4Attribute('aPlace'), body: vec4Attribute('aBody') }
-  const { corner, floor } = cardCorner(wind, puff)
-  const placed            = varying(corner)
-  const cut               = varying(floor)
-  const seed              = varying(puff.body.z)
-  const heft              = varying(puff.heft)
-  const cloudY            = varying(puff.cloud.y)
+export function createCloudMaterial (wind: WindNodes, day: DaylightNodes): MeshBasicNodeMaterial {
+  const material = new MeshBasicNodeMaterial()
+  const puff     = { cloud: vec3Attribute('aCloud'), heft: floatAttribute('aHeft'), place: vec4Attribute('aPlace'), body: vec4Attribute('aBody') }
+  const card     = cardCorner(wind, puff)
+  const placed   = varying(card.corner)
+  const heft     = varying(puff.heft)
+  const heap     = heapOn(varying(puff.body.z), varying(card.floor), placed)
 
-  material.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(corner, 1)))
+  // Haze by hand, and printed, not developed, for the reason the sky is: a
+  // far cloud has to arrive at the horizon in the horizon's exact colour.
+  const far  = distance(cameraPosition, placed).mul(HAZE)
+  const haze = exp(far.mul(far).negate()).oneMinus()
+    .mul(heft.mul(-THROUGH).add(1))
 
-  material.fragmentNode = Fn(() => {
-    // Where on its card this pixel is, out to the card's edge at `MARGIN`.
-    const at  = varying(positionGeometry.xy).mul(MARGIN)
-    const out = length(at)
-
-    // The outline: round, with lumps round it, big and small.
-    const reach = mx_noise_float(vec3(at.mul(LUMPY), seed)).mul(LUMPS)
-      .add(mx_noise_float(vec3(at.mul(KNOBBY), seed.add(17))).mul(KNOBS))
-      .add(1)
-    const inside = reach.sub(out)
-
-    const floor = cut.add(mx_noise_float(vec3(placed.xz.mul(0.09), seed)).mul(RAGGED))
-
-    Discard(inside.lessThan(0).or(placed.y.lessThan(floor)))
-
-    // Its face as if it were a heap: the round of it from the outline in,
-    // curdled into cauliflower, and turned into the world by the camera's
-    // own frame, the way the card was.
-    const flat  = at.div(reach)
-    const depth = sqrt(max(dot(flat, flat).oneMinus(), 0))
-    // Rounder than a ball at its edge: light scattered in a cloud does not
-    // let its limb go as dark as a stone's.
-    const round  = normalize(vec3(flat.mul(LIMB), depth.add(1 - LIMB)))
-    const curd   = mx_noise_vec3(round.mul(CURDLED).add(seed.mul(3.1)))
-    const local  = normalize(round.add(curd.mul(CURDS)))
-    const facing = normalize(cameraWorldMatrix.mul(vec4(local, 0)).xyz)
-
-    // Two colours and the light's own direction do the rest: the light's
-    // colour where the face is turned to the sun or the moon, the sky's
-    // where it is turned away, and the folds between the curds deeper.
-    const toward = smoothstep(-0.3, 0.45, dot(facing, day.bodyDirection))
-    const under  = smoothstep(0.5, 0.95, facing.y.negate())
-    const fold   = smoothstep(0, 0.5, dot(curd, round).negate()).mul(FOLDS)
-      .oneMinus()
-    const belly = smoothstep(BELLY, 0, placed.y.sub(floor)).mul(BELLIED)
-    const away  = smoothstep(0.1, -0.7, dot(facing, day.bodyDirection)).mul(depth)
-    const shade = day.cloudShade.mul(away.mul(-CORE).add(1))
-    const plain = mix(mix(shade, day.cloudLit, toward), shade.mul(0.92), belly).mul(under.mul(-0.1).add(1))
-      .mul(fold)
-
-    // A heavy cloud is dark from its foot up, and the light gets into it
-    // only at its head.
-    const rise  = smoothstep(0, HEAD, placed.y.sub(cloudY))
-    const gloom = heft.mul(rise.oneMinus().mul(DEEP)
-      .add(DULL)).add(under.mul(heft).mul(0.15))
-      .mul(toward.mul(rise.mul(0.5).add(0.5)).mul(GLEAM)
-        .oneMinus())
-      .min(1)
-    const shaded = mix(plain, day.zenith.mul(STORM), gloom)
-
-    // With the light behind it, a cloud's thin edge is lit through, silver
-    // or gold, and the whole of it glows a little; least the heavy ones.
-    const sight  = normalize(placed.sub(cameraPosition))
-    const behind = pow(max(dot(sight, day.bodyDirection), 0), LINING)
-    const thin   = smoothstep(THIN, 0, inside).max(depth.oneMinus().pow(3))
-    const lit    = shaded.add(day.cloudLit.mul(behind.mul(thin.mul(SILVER).add(THROUGH_LIT)))
-      .mul(heft.mul(-0.9).add(1)))
-
-    // And at its edge, where the light is not behind it, a thin cloud lets
-    // the air behind it through.
-    const colour = mix(lit, day.horizon, thin.mul(SHEERED).mul(behind.oneMinus())
-      .mul(heft.oneMinus()))
-
-    // Haze by hand, and printed, not developed, for the reason the sky is: a
-    // far cloud has to arrive at the horizon in the horizon's exact colour.
-    const far  = distance(cameraPosition, placed).mul(HAZE)
-    const haze = exp(far.mul(far).negate()).oneMinus()
-      .mul(heft.mul(-THROUGH).add(1))
-
-    return vec4(printed(mix(colour, day.horizon, haze)), float(1))
-  })()
-
-  material.name = 'cloud'
-  material.fog  = false
+  material.name        = 'cloud'
+  material.vertexNode  = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(card.corner, 1)))
+  material.colorNode   = printed(mix(lightOn(day, heap, placed, heft, varying(puff.cloud.y)), day.horizon, haze))
+  material.opacityNode = select(heap.inside.lessThan(0).or(placed.y.lessThan(heap.floor)), float(0), float(1))
+  material.alphaTest   = 0.5
+  material.fog         = false
 
   return material
 }

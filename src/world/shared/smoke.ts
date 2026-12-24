@@ -1,7 +1,7 @@
 // src/world/shared/smoke.ts
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
-import { cameraProjectionMatrix, cameraWorldMatrix, dot, length, max, mx_noise_float, mx_noise_vec3, normalize, positionGeometry, positionView, positionWorld, smoothstep as fading, sqrt, step, uniform, varying, vec3, vec4 } from 'three/tsl'
+import { cameraProjectionMatrix, cameraWorldMatrix, dot, length, max, mx_noise_float, normalize, positionGeometry, positionView, positionWorld, smoothstep as fading, sqrt, step, uniform, varying, vec3, vec4 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import { hash2, smoothstep } from 'threejs-scenes/primitives'
 
@@ -207,7 +207,12 @@ function cardOf (material: LitMaterial): void {
   const flat  = at.div(reach)
   const depth = sqrt(max(dot(flat, flat).oneMinus(), 0))
   const round = normalize(vec3(flat.mul(LIMB), depth.add(1 - LIMB)))
-  const curl  = mx_noise_vec3(round.mul(CURLED).add(seed.mul(2.3)))
+  const grain = round.mul(CURLED).add(seed.mul(2.3))
+
+  // Three of the one noise and not three's vector noise, whose helpers the
+  // picture's build and the sea's write out in different orders: two
+  // programs for one (`features/clouds/material.ts` does the same).
+  const curl  = vec3(mx_noise_float(grain), mx_noise_float(grain.add(vec3(19.1, 0, 0))), mx_noise_float(grain.add(vec3(0, 37.3, 0))))
 
   // The camera's own frame is the view's: the face is a view normal as it stands.
   material.normalNode  = normalize(round.add(curl.mul(CURLS)))
