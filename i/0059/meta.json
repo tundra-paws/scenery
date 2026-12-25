@@ -1,0 +1,48 @@
+{
+  "id": 59,
+  "dir": "i/0059/",
+  "date": "2026-12-25",
+  "sha": "263b082c3ef3592a90fd4240c0ca33f3c03ad799",
+  "title": "The wood made real: birches of boughs and hanging sprays, lit through",
+  "summary": "Every birch was a trunk and six faceted lumps. Now a round scarred trunk, boughs that climb and hang, sprays of small leaves cut out per pixel, sky between, snow on the twigs, gold against the sun.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-25-the-wood-made-real.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 140,
+      "triangles": 645663,
+      "live": {
+        "buffers": 743,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 159
+      }
+    },
+    "mobile": {
+      "draws": 98,
+      "triangles": 244323,
+      "live": {
+        "buffers": 515,
+        "textures": 13,
+        "programs": 39,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 101
+      }
+    }
+  },
+  "bytes": {
+    "new": 606709,
+    "site": 23011697
+  },
+  "three": "0.184.0",
+  "distHash": "9cd0611cbaf060c0c43f6b81b13876ecb0d91fad6b83655068d013122080ecc3",
+  "withdrawn": false
+}
