@@ -49,6 +49,9 @@ const FOOT = 0.5
 const LADEN = [ 0.3, 0.72 ] as const
 const HELD  = 0.94
 
+/** The frost in the wood (`shared/frost.ts`): how white it turns bark, a twig, and a leaf, where it forms. */
+const HOAR = [ 0.5, 0.85, 0.42 ] as const
+
 /**
  * Let the wood's material give to the wind. The wood is one mesh in world
  * space, so a vertex is pushed straight along the wind; its shadow is drawn
@@ -84,10 +87,12 @@ function swayInWind (material: LitMaterial, wind: Wind): void {
  *
  * The first thing on the island taller than grass that nobody put there,
  * and what the fire in the shelter burns: the trees nearest the door are
- * stumps, and their wood is stacked under the eave. Pale trunks, the
- * meadow's greens in the leaves, most of them gone to gold, and all of it
- * one mesh, which leans and tosses with the same gusts as the grass under
- * it; and the leaves coming down off it on the wind (`fall.ts`).
+ * stumps, and their wood is stacked under the eave. Pale round trunks,
+ * boughs that climb and hang, and from them sprays of leaves
+ * (`shared/foliage.ts`), the meadow's greens most of them gone to gold, the
+ * sky between; all of it one mesh, which leans and swings with the same
+ * gusts as the grass under it; and the leaves coming down off it on the
+ * wind (`fall.ts`).
  */
 export function createWoodFeature (world: World): Feature {
   let mesh: THREE.Mesh | null = null
@@ -124,6 +129,10 @@ export function createWoodFeature (world: World): Feature {
       // the back of every bough, in pads on the sprays that lie level, on a
       // stump's cut face and a log's back.
       material.snows(world.snow.nodes, mix(world.snow.nodes.over.mul(smoothstep(LADEN[0], LADEN[1], normalWorldGeometry.y)).mul(HELD), sprayed.pad, leafy))
+
+      // And the hoar: on the bark turned from the sun, and on the side of a
+      // crown the sun has left, on every twig of it and thinner on the leaves.
+      material.rimes(world.frost.nodes, world.frost.nodes.on(normalWorldGeometry).mul(mix(HOAR[0], mix(HOAR[1], HOAR[2], sprayed.leaf), leafy)), false)
 
       swayInWind(material, wind)
 
@@ -178,7 +187,9 @@ export function createWoodFeature (world: World): Feature {
 
 // perf: medium — the falling leaves' one draw call and a step's matrices
 // (`fall.ts`), and one draw call and one shadow pass for all the rest: 72 birches
-// (the wood's 52 and the island's 20) and the cut wood, 11k triangles on the
-// mobile tier (crowns of twenty-faced balls) and 43k on desktop, drawn twice. The sway is five sines a
-// vertex in the shader, from the wind's one uniform; nothing per frame on
-// the CPU.
+// (the wood's 52 and the island's 20) and the cut wood, 9k triangles on the
+// mobile tier and 24k on desktop, drawn twice, and a third time in the sea
+// on desktop. The cost is in the fragments: a spray's card is worked out a
+// pixel (`shared/foliage.ts`) and most of it thrown away, in the picture, the
+// mirror and, coarser, the shadow. The sway is five sines a vertex in the
+// shader, from the wind's one uniform; nothing per frame on the CPU.

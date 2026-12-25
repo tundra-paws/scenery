@@ -65,9 +65,10 @@ const IN_LEAF = [ 0.62, 0.96 ] as const
 const BLOWN   = 0.3
 const THINNED = 0.25
 
-/** How far up the tree the middle of its crown is, and how much of the sky's light every spray is turned to, whichever way it faces. */
+/** How far up the tree the middle of its crown is; how much of the sky's light every spray is turned to, whichever way it faces; and how far down the lowest of them may look before that. */
 const HEART   = 0.68
 const SKYWARD = 0.55
+const UNDER   = 0.25
 
 /** The angle between one bough and the next round the trunk: the golden one, so no two stand over each other. */
 const ROUND = 2.4
@@ -190,7 +191,7 @@ function hangSpray (crown: Crown, root: THREE.Vector3, along: THREE.Vector3, par
 
   facing.lerpVectors(root, to, 0.5).sub(heart)
     .normalize()
-    .addScaledVector(UP, SKYWARD)
+  facing.setY(Math.max(facing.y, -UNDER)).addScaledVector(UP, SKYWARD)
     .normalize()
 
   const leaf = rng.range(IN_LEAF[0], IN_LEAF[1]) * (1 - BLOWN * smoothstep(0.12, 0.32, tree.lean)) * (1 - THINNED * part)

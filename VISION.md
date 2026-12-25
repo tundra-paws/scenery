@@ -92,19 +92,19 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Placed stone.* Cairns and markers are boulders, stacked. A wall is flagstone split
   and laid on its bed (`shared/stonework.ts`): level courses, joints in shade, lichen
   south, moss north; a turf roof; a dyke's cope on edge. The oldest are slabs set on
-  end, gone grey: the ring, tallest across from the path; the avenue. Not a ruin.
+  end, gone grey: the ring, tallest across from the path; the avenue.
 - *Wind.* One shared signal everything that bends reads. Steady and gentle.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
   on its line, the nets, the pennant. It hangs in folds that travel and never
   thrash, and it is thin: a low sun comes through it.
-- *What grows.* Grass, and birch: one wood on low ground. A tree is a pale trunk and a
-  few lumps of leaves.
+- *What grows.* Grass, and birch: one wood on low ground. A tree is a pale round trunk,
+  boughs, and sprays of leaves cut per pixel (`shared/foliage.ts`), lit through.
 - *The high air.* A thin mackerel sky over the low clouds, combed by another wind.
   Its ice rings a low sun and the moon, a mock sun at either hand.
 - *The shafts.* A low sun's light seen in the haze: rays between what stands beside
   it, the hill's shadow under them. The moon's, fainter.
-- *The clouds.* Cumulus: rounded heads heaped on a flat, shaded belly, silver at
-  the edge with the light behind; cards drawn round per pixel. Smoke the same.
+- *The clouds.* Cumulus: rounded heads on a flat, shaded belly, silver-edged
+  against the light; cards drawn per pixel. Smoke the same.
 - *Showers.* A few clouds trail rain: one in the sound as the visit opens. What they
   leave (`world.weather`): stone shining, puddles, run-off, the burn in spate. A bow.
 - *The squall.* The snow's showers going north as the visit opens: towers dark from
@@ -114,7 +114,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   lighting walls from below; drifts by every dyke. The morning's sun takes it.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
-- *The moor.* Above the worked ground, heather in patches: low bushes.
+- *The moor.* Above the worked ground, heather in patches.
 - *The hour.* The other shared signal (`world.day`): the sun, and from it the sky, the
   light, the haze, the sea. The lamps are somebody's, lit at dusk.
 - *The tide.* The sea's clock (`world.tide`): out as the visit opens, twice a day. It
@@ -131,7 +131,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The living rock* (`shared/bedrock.ts`): stack, door, skerry. Flags in blocks;
   snow on each ledge, icicles under.
 - *The gannets.* White; one dives.
-- *The haar.* Sea fog in long banks: in at sundown, over the low ground at night,
+- *The haar.* Sea fog in banks: in at sundown, over the low ground at night,
   burnt off by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
 - *The pack* (`shared/floes.ts`). Pancakes packed edge to edge, rims lit on the
@@ -151,7 +151,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
   home by the peat road, amber on the snow; a fire in the ring.
 - *Facets for form, real light.* Few colours; each stuff takes the light as
-  it does. What is soft (cloud, smoke) is not faceted.
+  it does. What is soft (cloud, smoke, leaf) is not faceted.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
