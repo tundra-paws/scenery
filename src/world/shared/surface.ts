@@ -1,9 +1,10 @@
 // src/world/shared/surface.ts
 import * as THREE from 'three'
-import { Fn, abs, clamp, dFdx, dFdy, float, fwidth, length, mix, mx_noise_float, mx_worley_noise_float, normalViewGeometry, positionGeometry, positionView, positionWorld, sin, smoothstep, uniform, vec3 } from 'three/tsl'
+import { Fn, abs, clamp, dFdx, dFdy, float, fwidth, length, mix, mx_noise_float, mx_worley_noise_float, normalViewGeometry, positionGeometry, positionView, positionWorld, sin, smoothstep, step, uniform, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import type { QualityTier } from 'threejs-scenes'
 
+import type { Sprayed } from './foliage.ts'
 import type { FrostNodes } from './frost.ts'
 import { PALETTE } from './palette.ts'
 import type { SnowNodes } from './snow.ts'
@@ -259,29 +260,34 @@ export function hide (seen: Seen): Surface {
 }
 
 /**
- * A birch, all of it, in the wood's one material: `leafy` says which of a
- * vertex is leaf (1) and which bark or cut wood (0).
+ * A birch, all of it, in the wood's one material: `leafy` says which of it
+ * is a spray's card (1) and which bark or cut wood (0).
  *
  * The bark is the birch's own: pale, banded round the trunk with dark
- * dashes, darker and rougher toward the foot (`foot`, 1 at the ground). The
- * leaves are a crown of them: dabs of the meadow's two greens, light on top
- * of each dab and dark between.
+ * dashes, darker and rougher toward the foot (`foot`, 1 at the ground). A
+ * spray (`shared/foliage.ts`) is a dark twig and its leaves: each leaf its
+ * own tone of its spray's colour, a few gone to the bracken's rust, darker
+ * toward its stalk; and, too far off to tell one leaf from the next, the
+ * one tone they come to.
  */
-export function birch (seen: Seen, leafy: Node<'float'>, foot: Node<'float'>): Surface {
+export function birch (seen: Seen, foot: Node<'float'>, leafy: Node<'float'>, sprayed: Sprayed): Surface {
   const dash    = smoothstep(0.3, 0.42, grain(seen, [ 1.6, 9, 1.6 ]).add(foot.mul(0.25)))
   const peel    = grain(seen, [ 3, 1.1, 3 ])
-  const dab     = grain(seen, 2.6)
-  const leaf    = grit(seen, 7.5)
   const scarred = ink('face')
-  const sunlit  = ink('grassDry')
+  const twig    = mix(ink('bark'), ink('rock').mul(0.36), 0.72)
+  const rust    = ink('bracken')
+  const gone    = step(0.8, sprayed.each).mul(0.55)
+  const tone    = sprayed.each.mul(7.3).fract()
+    .sub(0.5)
+    .mul(sprayed.near)
 
   return {
     colour: plain => mix(
       toned(mix(plain, scarred, dash.mul(0.82)), peel, 0.1),
-      toned(mix(plain, sunlit, clamp(dab.mul(1.4), 0, 1).mul(0.5)), dab.mul(0.6).add(leaf.mul(0.4)), 0.34),
+      mix(twig, toned(mix(plain, rust, gone.mul(sprayed.near)), tone, 0.5).mul(mix(1, sprayed.run.mul(0.34).add(0.8), sprayed.near)), sprayed.leaf),
       leafy,
     ),
-    height: mix(dash.mul(-0.012).add(peel.mul(0.008)), dab.mul(0.07).add(leaf.mul(0.02)), leafy),
+    height: leafy.oneMinus().mul(dash.mul(-0.012).add(peel.mul(0.008))),
   }
 }
 

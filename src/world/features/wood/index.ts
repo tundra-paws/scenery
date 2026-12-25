@@ -1,8 +1,8 @@
 // src/world/features/wood/index.ts
 import * as THREE from 'three'
-import { cos, dot, normalWorldGeometry, positionLocal, sin, smoothstep, step, vec2, vec3 } from 'three/tsl'
-import { createNoise3D } from 'threejs-scenes/primitives'
+import { cos, dot, mix, normalWorldGeometry, positionLocal, sin, smoothstep, step, vec2, vec3 } from 'three/tsl'
 
+import { spray } from '../../shared/foliage.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
@@ -24,8 +24,11 @@ import { createTimber } from './timber.ts'
 const GIVE = 0.05
 const ROCK = 0.012
 
-/** How far a lump of leaves is tossed, in world units, on top of what its tree does. */
-const FLUTTER = 0.11
+/** How far a spray's tip is tossed, in world units, on top of what its tree does: it swings from the wood it hangs by, which is not. */
+const FLUTTER = 0.2
+
+/** How much of the light on a leaf's far side comes through it. */
+const THROUGH = 0.7
 
 /** How far a trunk's vertex travels with a gust (`sway.z`) below which it is the dark, rough foot of the tree. */
 const FOOT = 0.5
@@ -46,8 +49,8 @@ const HELD  = 0.94
  * A tree reads the gust at its own foot (`sway.xy`), so a front is seen to
  * cross the wood from tree to tree, and it gives by the square of the
  * height: `sway.z` already holds that, in world units, and is nothing for
- * cut wood. Each lump of leaves (`sway.w`) is tossed whole, out of step with
- * the next.
+ * cut wood. Each spray of leaves (`sway.w`) swings from where it hangs
+ * (`card.y`), out of step with the next.
  */
 function swayInWind (material: LitMaterial, wind: Wind): void {
   const sway = vec4Attribute('sway')
@@ -55,7 +58,7 @@ function swayInWind (material: LitMaterial, wind: Wind): void {
   const gust = wind.nodes.gust(sway.xy)
   const give = gust.mul(GIVE).add(sin(dot(air, vec2(61, -47)).add(sway.x)).mul(ROCK)
     .mul(gust.mul(0.7).add(0.3)))
-  const toss  = step(0.001, sway.w).mul(FLUTTER)
+  const toss  = vec4Attribute('card').y.mul(FLUTTER)
     .mul(gust.mul(0.65).add(0.35))
   const turn  = dot(air, vec2(173, -131)).add(sway.w.mul(43))
   const along = give.mul(sway.z).add(toss.mul(sin(turn)))
@@ -88,40 +91,44 @@ export function createWoodFeature (world: World): Feature {
     build ({ scene, rng }) {
       const { wood, wind, ground, shelter, quality } = world
 
-      const timber = createTimber(createNoise3D(rng.fork('wood:leaves').int(1, 1_000_000)))
+      const timber = createTimber()
       const grow   = rng.fork('wood:grow')
 
-      // The ball every lump of leaves is cut from. Unindexed, so each face
-      // has corners of its own and is shaded flat. Desktop cuts it from a
-      // dodecahedron, 36 facets, and a phone from an icosahedron, 20: the
-      // crowns are drawn three times (the picture, the shadow, the sea), and
-      // were the island's costliest triangles at 80 facets a lump.
-      const sphere = quality.tier === 'mobile' ? new THREE.IcosahedronGeometry(1, 0) : new THREE.DodecahedronGeometry(1, 0)
-      const ball   = sphere.getAttribute('position').array
-
       for (const tree of [ ...wood.trees, ...wood.outliers ])
-        growBirch(timber, tree, { tier: quality.tier, lee: wind.direction, rng: grow, ball })
+        growBirch(timber, tree, { tier: quality.tier, lee: wind.direction, rng: grow })
 
       cutStumps(timber, wood.stumps, rng.fork('wood:stumps'))
       stackLogs(timber, shelter, ground, rng.fork('wood:stack'))
-      sphere.dispose()
 
-      const material = createLitMaterial(world, { name: 'wood', vertexColors: true, flatShading: false })
+      const material = createLitMaterial(world, { name: 'wood', vertexColors: true, flatShading: false, side: THREE.DoubleSide })
+
+      // Bark and leaves in one material: a vertex on a card is a spray's
+      // (`shared/foliage.ts`), and one that hardly travels with a gust is
+      // near the tree's foot.
+      const sway    = vec4Attribute('sway')
+      const card    = vec4Attribute('card')
+      const leafy   = step(0.001, card.w)
+      const sprayed = spray(card, world.snow.nodes.over)
 
       material.sheds()
 
-      // A leaf sheds the rain, and a crown holds the snow all the same: on
-      // the top of every lump of it, on a stump's cut face and a log's back.
-      material.snows(world.snow.nodes, world.snow.nodes.over.mul(smoothstep(LADEN[0], LADEN[1], normalWorldGeometry.y)).mul(HELD))
+      // A leaf sheds the rain, and a tree holds the snow all the same: along
+      // the back of every bough, in pads on the sprays that lie level, on a
+      // stump's cut face and a log's back.
+      material.snows(world.snow.nodes, mix(world.snow.nodes.over.mul(smoothstep(LADEN[0], LADEN[1], normalWorldGeometry.y)).mul(HELD), sprayed.pad, leafy))
 
       swayInWind(material, wind)
 
-      // Bark and leaves in one material: a vertex that flutters is a leaf,
-      // and one that hardly travels with a gust is near the tree's foot.
-      // Read where the tree stands at rest, so the pattern sways with it.
-      const sway = vec4Attribute('sway')
+      // Read where the tree stands at rest, so the bark's pattern sways with it.
+      material.finish(birch(inItself(quality.tier), smoothstep(0, FOOT, sway.z).oneMinus(), leafy, sprayed))
 
-      material.finish(birch(inItself(quality.tier), step(0.001, sway.w), smoothstep(0, FOOT, sway.z).oneMinus()))
+      // A spray is its twig and its leaves and the air between, and its
+      // shadow lets as much light by; a leaf is thin, and a low sun behind
+      // it comes through gold. Snow on it lets none through.
+      material.maskNode       = mix(1, sprayed.shown, leafy).greaterThan(0.5)
+      material.maskShadowNode = mix(1, sprayed.shade, leafy).greaterThan(0.5)
+      material.letThrough(leafy.mul(sprayed.leaf).mul(sprayed.pad.oneMinus())
+        .mul(THROUGH))
 
       mesh               = new THREE.Mesh(timber.build(), material)
       mesh.name          = 'wood'

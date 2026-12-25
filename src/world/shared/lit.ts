@@ -157,7 +157,7 @@ interface Lighted {
 class CloudedLighting extends PhysicalLightingModel {
   private readonly lit: Node<'float'>
 
-  private readonly through: number
+  private readonly through: number | Node<'float'>
 
   private readonly soaking: Soaking | null
 
@@ -165,7 +165,7 @@ class CloudedLighting extends PhysicalLightingModel {
 
   private readonly sky: DaylightNodes | null
 
-  constructor (lit: Node<'float'>, through: number, soaking: Soaking | null, snowed: Snowed | null, sky: DaylightNodes | null) {
+  constructor (lit: Node<'float'>, through: number | Node<'float'>, soaking: Soaking | null, snowed: Snowed | null, sky: DaylightNodes | null) {
     super()
     this.lit     = lit
     this.through = through
@@ -189,7 +189,7 @@ class CloudedLighting extends PhysicalLightingModel {
       reflectedLight.directSpecular.addAssign(scattered.specular)
     }
 
-    if (this.through <= 0)
+    if (this.through === 0)
       return
 
     reflectedLight.directDiffuse.addAssign(normalView.dot(lightDirection).negate()
@@ -198,7 +198,7 @@ class CloudedLighting extends PhysicalLightingModel {
       .mul(lightColor)
       .mul(diffuseColor.rgb)
       .mul(diffuseColor.rgb)
-      .mul(this.through / Math.PI))
+      .mul(typeof this.through === 'number' ? this.through / Math.PI : this.through.div(Math.PI)))
   }
 
   // Called once every light has been added and the sky's share worked out,
@@ -237,7 +237,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   private readonly dyes: ((colour: Node<'vec3'>) => Node<'vec3'>)[] = []
 
   /** The share of the light on its far side that comes through it: nothing, unless it is cloth (`letThrough`). */
-  private through = 0
+  private through: number | Node<'float'> = 0
 
   /** How wet it is, and the hour whose sky it gives back: none, unless it is out in the rain (`wets`). */
   private soaking: Soaking | null = null
@@ -409,9 +409,10 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   /**
    * Say it is cloth, thin enough that this share of the light on one side
    * of it shows on the other. Every cloth that lets the same share through,
-   * and is otherwise made alike, is one program.
+   * and is otherwise made alike, is one program. A share that is worked
+   * out a fragment is for what is thin only in places: a tree is, in leaf.
    */
-  letThrough (share: number): void {
+  letThrough (share: number | Node<'float'>): void {
     this.through = share
   }
 
