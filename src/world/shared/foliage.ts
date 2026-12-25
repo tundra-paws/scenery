@@ -27,7 +27,7 @@ const FAR  = 0.11
  * cells; how far a leaf's middle strays from its cell's; how far it swings
  * from the way it hangs.
  */
-const LATTICES = [ 6.5, 9.2 ] as const
+const LATTICES = [ 7.6, 10.6 ] as const
 const LEAF     = [ 0.37, 0.27 ] as const
 const STRAY    = 0.24
 const SWING    = 2.3
@@ -40,6 +40,9 @@ const BEGIN = 0.06
 
 /** Cells along a spray of the lattice its shadow is cut from: a shadow map cannot hold a leaf, only that light comes through. */
 const DAPPLE = 3.2
+
+/** How much of a spray in full leaf stops the light. */
+const SHADES = 0.55
 
 /** The snow a spray holds: how far from its twig a pad of it reaches at most, as a part of the spray's length, and how many lumps a pad is along a spray. */
 const PAD   = 0.05
@@ -216,7 +219,7 @@ export function spray (card: Node<'vec4'>, fall: Node<'float'> = float(0)): Spra
 
   // Its shadow: the outline, with as much let through as the leaves let.
   const patch = luck(floor(at.mul(DAPPLE).add(key.mul(0.21))), key)
-  const shade = step(abs(aside), outline(at.y)).mul(step(patch, card.w.mul(0.7).add(holds.mul(0.2))))
+  const shade = step(abs(aside), outline(at.y)).mul(step(patch, card.w.mul(SHADES).add(holds.mul(0.2))))
 
   return {
     shown: max(max(twig, leaf), pad),

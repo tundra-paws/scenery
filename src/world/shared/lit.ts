@@ -159,16 +159,19 @@ class CloudedLighting extends PhysicalLightingModel {
 
   private readonly through: number | Node<'float'>
 
+  private readonly slant: number
+
   private readonly soaking: Soaking | null
 
   private readonly snowed: Snowed | null
 
   private readonly sky: DaylightNodes | null
 
-  constructor (lit: Node<'float'>, through: number | Node<'float'>, soaking: Soaking | null, snowed: Snowed | null, sky: DaylightNodes | null) {
+  constructor (lit: Node<'float'>, [ through, slant ]: readonly [number | Node<'float'>, number], soaking: Soaking | null, snowed: Snowed | null, sky: DaylightNodes | null) {
     super()
     this.lit     = lit
     this.through = through
+    this.slant   = slant
     this.soaking = soaking
     this.snowed  = snowed
     this.sky     = sky
@@ -194,7 +197,7 @@ class CloudedLighting extends PhysicalLightingModel {
 
     reflectedLight.directDiffuse.addAssign(normalView.dot(lightDirection).negate()
       .clamp()
-      .pow(SLANT)
+      .pow(this.slant)
       .mul(lightColor)
       .mul(diffuseColor.rgb)
       .mul(diffuseColor.rgb)
@@ -238,6 +241,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
   /** The share of the light on its far side that comes through it: nothing, unless it is cloth (`letThrough`). */
   private through: number | Node<'float'> = 0
+
+  /** How much faster than a lit face the light through it falls off as it turns from the light (`SLANT`, for cloth). */
+  private slant = SLANT
 
   /** How wet it is, and the hour whose sky it gives back: none, unless it is out in the rain (`wets`). */
   private soaking: Soaking | null = null
@@ -305,7 +311,7 @@ export class LitMaterial extends MeshStandardNodeMaterial {
   }
 
   override setupLightingModel (): PhysicalLightingModel {
-    return new CloudedLighting(this.cloudLight, this.through, this.soaking, this.snowed, this.sky)
+    return new CloudedLighting(this.cloudLight, [ this.through, this.slant ], this.soaking, this.snowed, this.sky)
   }
 
   override setupDiffuseColor (builder: NodeBuilder): void {
@@ -410,10 +416,13 @@ export class LitMaterial extends MeshStandardNodeMaterial {
    * Say it is cloth, thin enough that this share of the light on one side
    * of it shows on the other. Every cloth that lets the same share through,
    * and is otherwise made alike, is one program. A share that is worked
-   * out a fragment is for what is thin only in places: a tree is, in leaf.
+   * out a fragment is for what is thin only in places: a tree is, in leaf;
+   * and a crown is leaves turned every way, so the light through it falls
+   * off no faster than `slant` says as the crown turns from the light.
    */
-  letThrough (share: number | Node<'float'>): void {
+  letThrough (share: number | Node<'float'>, slant = SLANT): void {
     this.through = share
+    this.slant   = slant
   }
 
   /**

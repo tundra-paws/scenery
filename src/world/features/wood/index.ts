@@ -1,6 +1,7 @@
 // src/world/features/wood/index.ts
 import * as THREE from 'three'
 import { cos, dot, mix, normalWorldGeometry, positionLocal, sin, smoothstep, step, vec2, vec3 } from 'three/tsl'
+import type { Node } from 'three/webgpu'
 
 import { spray } from '../../shared/foliage.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
@@ -27,8 +28,15 @@ const ROCK = 0.012
 /** How far a spray's tip is tossed, in world units, on top of what its tree does: it swings from the wood it hangs by, which is not. */
 const FLUTTER = 0.2
 
-/** How much of the light on a leaf's far side comes through it. */
-const THROUGH = 0.7
+/**
+ * How much of the light on a leaf's far side comes through it, and how slowly
+ * that falls off round a crown (`LitMaterial.letThrough`); and how much of
+ * the sun still reaches a leaf in shade: a crown is thin, and the shadow
+ * map knows only that a spray stands in the way, not how little of one.
+ */
+const THROUGH = 0.8
+const ROUND   = 1.4
+const LET_BY  = 0.34
 
 /** How far a trunk's vertex travels with a gust (`sway.z`) below which it is the dark, rough foot of the tree. */
 const FOOT = 0.5
@@ -128,7 +136,10 @@ export function createWoodFeature (world: World): Feature {
       material.maskNode       = mix(1, sprayed.shown, leafy).greaterThan(0.5)
       material.maskShadowNode = mix(1, sprayed.shade, leafy).greaterThan(0.5)
       material.letThrough(leafy.mul(sprayed.leaf).mul(sprayed.pad.oneMinus())
-        .mul(THROUGH))
+        .mul(THROUGH), ROUND)
+
+      // three hands the shadow to this; its typings say it is handed nothing.
+      material.receivedShadowNode = ((shadow: Node<'vec3'>) => mix(shadow, vec3(1, 1, 1), leafy.mul(LET_BY))) as unknown as () => Node
 
       mesh               = new THREE.Mesh(timber.build(), material)
       mesh.name          = 'wood'

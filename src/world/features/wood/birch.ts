@@ -56,12 +56,12 @@ const BRANCH = 0.44
 const SPLAY  = [ 0.6, 1.1 ] as const
 
 /** A spray: how long, as a part of the tree's height, from and to; how far it hangs down for how far it goes out, from and to; how far round its own twig it is turned, either way. */
-const SPRAY = [ 0.1, 0.15 ] as const
+const SPRAY = [ 0.115, 0.17 ] as const
 const HANG  = [ 0.3, 1.25 ] as const
 const TWIST = 0.9
 
 /** How much of its leaf a spray still has, from and to, and how much of that a tree in the open has lost, and the top of any tree. */
-const IN_LEAF = [ 0.55, 0.92 ] as const
+const IN_LEAF = [ 0.62, 0.96 ] as const
 const BLOWN   = 0.3
 const THINNED = 0.25
 

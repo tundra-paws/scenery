@@ -12,8 +12,8 @@ import type { World } from '../../world.ts'
 /** Leaves in the air at once, by tier. */
 const COUNT: Record<QualityTier, number> = { mobile: 260, desktop: 720, highEnd: 1000 }
 
-/** A leaf's length, and the seconds one takes to come down, from and to. Twice a birch leaf's, or none would show past a few paces. */
-const SIZE = [ 0.3, 0.42 ] as const
+/** A leaf's length, and the seconds one takes to come down, from and to. A little over what hangs in the sprays (`shared/foliage.ts`), or none would show past a few paces. */
+const SIZE = [ 0.2, 0.3 ] as const
 const FALL = [ 6, 11 ] as const
 
 /** Where up its tree a leaf leaves from, as a part of its height, and how far out from the trunk. */
