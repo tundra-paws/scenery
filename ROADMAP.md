@@ -17,8 +17,7 @@ photorealism, and detail on what is there before new things: materials first.
    light on the sea; the haar and the smoke lit where one crosses.
 5. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
-Leftovers: the old boat in the noost and the wreck's strakes still plain timber (the
-gear's material, `planking(0)`); floats and sinkers on the nets; depth in the burn's ice; the ice foot's face catching the sun; the showers
+Leftovers: clinker on the noost's boat and the wreck; depth in the burn's ice; the ice foot's face catching the sun; the showers
 snowing; surf on the land beyond; lamplight on walls; birds on the wreck; waders
 that rise; eiders that dive; tails of snow behind stones; a bough's scar on the trunk.
 
@@ -34,32 +33,27 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   mesh; the flames one unlit mesh with the doorway's lamp; their light on the land
   only. The fire is the hearth's mesh, a third point light; `FIRE` keeps it off the tour.
 
-- **The dust is the hour's** (`dustFor` in `shared/frost.ts`): the sun under 17
-  degrees, all of it under 6. The sun's pillar is the sky's and the shafts'
-  (`pillarLight`). The crystals are all of the flurry's mesh, drawn in `hero`. The
-  lamps' pillars (`features/pillars`) are the dark's: not drawn, nor a program, by day.
+- **The dust is the hour's** (`dustFor`, `shared/frost.ts`): sun under 17 degrees,
+  all of it under 6; its pillar the sky's and shafts' (`pillarLight`); crystals the
+  flurry's mesh. The lamps' pillars (`features/pillars`): not drawn by day.
 
-- **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all of
-  them from dusk, off lit ones 40 s after sunrise; blind to cast shadow. The land's
-  mottle (`RIME_*`, `terrain/land.ts`) is under the snow till the thaw.
+- **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all
+  from dusk, off lit ones 40 s after sunrise; blind to cast shadow.
 
 - **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_FOOT` on a
   whole fall; the sun thaws it (`SUN`, `MELTS`) up to `SNOW_LINE`. A shower lays it.
   Lit things take it by height and facet (`lies`), the land by slope, off the path and
   the tide's mark. No aspect. The far land's line is times `FAR_RISE`. Under a whole
   fall half the tufts and blades are not drawn (`BURIED`).
-- **The pack is the material's** (`shared/snowpack.ts`, `LitMaterial.snows`): relief
-  and crystals in the world's space; rounded to the
-  land's vertex normals, pillowed elsewhere; `dusted` on blades and the far land. The
-  bounce (`bounced`) is the fill's ground colour, a step late. No light comes through
-  a cap. Bracken holds 0.3. A spray holds pads by how level its card lies.
-- **The drifts are the land's own triangles** (`shared/drifts.ts`): ribbons either side
-  of every wall in `solids.walls`; `aDrift` lets them down as `snow.drifted` goes; they
-  say they are high ground (`DRIFT_HIGH`) to stay white. None behind stones, stacks or
-  the tower. The lee is north: `hero` sees only the windward banks.
-- **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips in
-  one mesh (`LAYERS`), by the frost's hardness (`smokingAt`), over water by its own
-  copy of the land's height, a third of it over the pack. Not mirrored.
+- **The pack is the material's** (`shared/snowpack.ts`): relief and crystals in the
+  world's space; rounded to the land's normals, pillowed elsewhere; `dusted` on blades
+  and the far land. The bounce is the fill's ground colour, a step late. Bracken holds 0.3.
+- **The drifts are the land's own triangles** (`shared/drifts.ts`): ribbons by every
+  wall in `solids.walls`, let down as `snow.drifted` goes, high ground (`DRIFT_HIGH`)
+  to stay white. None by stones or stacks. The lee is north: `hero` sees the windward.
+- **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips
+  (`LAYERS`), by the frost (`smokingAt`), over water by its own copy of the land's
+  height. Not mirrored.
 - **The pack is a rule** (`shared/floes.ts`): by depth at high water and a noise,
   drifting; the gannets' pool stays. In the sea's shader. It never thaws.
 - **The pack smothers the spray** (`Site.packed`, `PACK_*` in `shared/spray.ts`).
@@ -90,7 +84,7 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
 - **The wood is typed in to fit `hero`** (`HEART`, `REACH` in `shared/wood.ts`). A birch
   is boughs and sprays (`wood/birch.ts`); a spray is a card (`shared/foliage.ts`): twigs
   and leaves a pixel from `card`, cut by `maskNode`, lit as its crown, some sun kept in
-  shade (`LET_BY`). Leaves four times life size, a pixel at least (`SWELL`). Buffers 743 of 800.
+  shade (`LET_BY`). Leaves four times life size, a pixel at least (`SWELL`).
 - **The infield is typed in to fit `hero`** (`FIELD`, `HEAD`, `FOLD` in `shared/infield.ts`).
   Tests keep its walls off the path, the house, the trees and the cameras.
 - **What is solid is a list** (`world/solids.ts`, `shared/solid.ts`): the house, the mill,
@@ -117,14 +111,10 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
 - **Cloth, feathers and leaves let light through** (`letThrough` in `shared/lit.ts`):
   the sail, the washing, the gulls' mesh, a crown; not the pennant or the nets.
-- **Cloth is one program** (`createClothMaterial`, `shared/canvas.ts`): the sail, the
-  washing, the fish; smooth, so each brings normals, worked out every step. Only the sail
-  has a place in the pattern (`uv`); the rest are told -1 (`plainCloth`).
-- **The nets are cut out** (`pier/nets.ts`): an ordered threshold a pixel
-  (`alphaTestNode`), meshes four times life size.
-- **Clinker is the timber program's** (`boat/clinker.ts`): read from the hull's lines in
-  its own frame, so only a mesh in that frame can show it; `planking(1)` on the boat and
-  the small boat, 0 on the pier's gear. Change `hull.ts`'s lines and it follows.
+- **Cloth is one program** (`shared/canvas.ts`): sail, washing, fish; smooth, normals a
+  step. Only the sail has a `uv` in the pattern (`plainCloth`). The nets are cut out by
+  an ordered threshold (`pier/nets.ts`). Clinker (`boat/clinker.ts`) is the timber
+  program's, from `hull.ts`'s lines in the hull's frame: `planking(1)` on the boats only.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
