@@ -1,5 +1,5 @@
 ---
-title: The fishing gear made real: a barked sail of seamed cloth, nets of mesh, clinker hulls
+title: The fishing gear made real: a barked sail sewn in cloths, nets of mesh, clinker
 summary: The sail was a grey slab, the nets a dark sheet, the hulls three flat planks a side. Now a bark-brown lugsail sewn in cloths that the low sun shows through, knotted netting, and lapped strakes.
 kind: feature
 model: Claude
