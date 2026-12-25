@@ -27,8 +27,8 @@ export const CLOTHS = 8
  * patch runs in from it, in world units, and how wide a reef band is, as a
  * part of the depth.
  */
-const SEAM    = 0.07
-const TABLING = 0.022
+const SEAM    = 0.09
+const TABLING = 0.03
 const PATCH   = 0.85
 const BAND    = 0.032
 
@@ -36,12 +36,12 @@ const BAND    = 0.032
 const BANDS = [ 0.58, 0.79 ] as const
 
 /** How much less light comes through where the cloth is doubled (a seam, a patch, a band) and where the rope is. */
-const DOUBLED = 0.5
+const DOUBLED = 0.6
 const ROPED   = 0.85
 
 /** How much darker the rope sewn round the edge is than the cloth, and the lines of stitching either side of a seam. */
 const ROPE_DARK   = 0.42
-const STITCH_DARK = 0.16
+const STITCH_DARK = 0.3
 
 /** How much its cloths differ, one from the next, and how far up from the foot the salt and grime of the boat reach. */
 const WEB   = 0.06
@@ -67,9 +67,12 @@ interface Weave {
   grime:   Node<'float'>
 }
 
-/** A line `width` wide either side of where `value` is nothing, antialiased: 1 on it. */
-function band (value: Node<'float'>, width: number): Node<'float'> {
-  const blur = fwidth(value).max(1e-5)
+/**
+ * A line `width` wide either side of where `value` is nothing, antialiased
+ * by how fast `value` changes, or `rate` where it is folded and jumps: 1 on it.
+ */
+function band (value: Node<'float'>, width: number, rate: Node<'float'> = fwidth(value)): Node<'float'> {
+  const blur = rate.max(1e-5)
 
   return smoothstep(blur.add(width), blur.negate().add(width)
     .max(0), abs(value))
@@ -85,8 +88,9 @@ function weaveOf (): Weave {
   // The seams: where one cloth laps over the next, a stitched line either side.
   const across = u.mul(CLOTHS)
   const seam   = fract(across.add(0.5)).sub(0.5)
-  const lapped = band(seam, SEAM / 2)
-  const sewn   = max(band(seam.sub(SEAM / 2), 0.008), band(seam.add(SEAM / 2), 0.008))
+  const rate   = fwidth(across)
+  const lapped = band(seam, SEAM / 2, rate)
+  const sewn   = max(band(seam.sub(SEAM / 2), 0.012, rate), band(seam.add(SEAM / 2), 0.012, rate))
 
   // The tabling round the edge, with the bolt rope sewn into it: down the
   // luff, along the foot and up the leech; the head is laced to the yard.
@@ -142,7 +146,7 @@ export function canvas (tier: QualityTier): Surface {
         .clamp(0, 1)))
 
       return dirty.mul(weave.stitch.mul(-STITCH_DARK).add(1)).mul(weave.roped.mul(-ROPE_DARK).add(1))
-        .mul(weave.doubled.mul(0.04).add(1))
+        .mul(weave.doubled.mul(-0.08).add(1))
     },
     height: weave.doubled.mul(0.006).add(weave.roped.mul(0.014))
       .add(yarn.mul(0.0012))

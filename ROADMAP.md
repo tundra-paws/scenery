@@ -17,7 +17,8 @@ photorealism, and detail on what is there before new things: materials first.
    light on the sea; the haar and the smoke lit where one crosses.
 5. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
-Leftovers: depth in the burn's ice; the ice foot's face catching the sun; the showers
+Leftovers: the old boat in the noost and the wreck's strakes still plain timber (the
+gear's material, `planking(0)`); floats and sinkers on the nets; depth in the burn's ice; the ice foot's face catching the sun; the showers
 snowing; surf on the land beyond; lamplight on walls; birds on the wreck; waders
 that rise; eiders that dive; tails of snow behind stones; a bough's scar on the trunk.
 
@@ -116,6 +117,14 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
 - **Cloth, feathers and leaves let light through** (`letThrough` in `shared/lit.ts`):
   the sail, the washing, the gulls' mesh, a crown; not the pennant or the nets.
+- **Cloth is one program** (`createClothMaterial`, `shared/canvas.ts`): the sail, the
+  washing, the fish; smooth, so each brings normals, worked out every step. Only the sail
+  has a place in the pattern (`uv`); the rest are told -1 (`plainCloth`).
+- **The nets are cut out** (`pier/nets.ts`): an ordered threshold a pixel
+  (`alphaTestNode`), meshes four times life size.
+- **Clinker is the timber program's** (`boat/clinker.ts`): read from the hull's lines in
+  its own frame, so only a mesh in that frame can show it; `planking(1)` on the boat and
+  the small boat, 0 on the pier's gear. Change `hull.ts`'s lines and it follows.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
@@ -217,6 +226,6 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles: desktop 81%, mobile 81%; draws 140 of 160 and 98 of 100; programs 39 of
-  40: make room before adding one. The land is drawn three times. On a phone no
+- Triangles: desktop 81%, mobile 82%; draws 140 of 160 and 98 of 100; programs 40 of
+  40 and buffers 753 of 800: free a program before adding a kind of material. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.

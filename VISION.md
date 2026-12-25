@@ -74,8 +74,8 @@ they lay on the water.
 One cold green that is nobody's (`aurora`), the merry dancers', a rose over it. One olive brown that is the sea's (`wrack`): weed, where the tide covers or carried up to burn. Clouds have no colour of their own. Rain and the haar are the same; smoke is a little sky, the peat's reek blue, the kelp's white.
 One dark brown that is the moss's own (`peat`), wet in the cut; dried, it goes toward bare earth. Weathered wood (`timber`) for what
 came by sea and did not grow here; tarred near black where it
-keeps the water out, and a net's brown where bark has steeped it. Cloth is the flock's own
-wool, undyed, greyed by salt in the sail; linen is that cream gone toward stone, split fish toward sand. One pale thing that grows: birch `bark`, near white, scarred with the
+keeps the water out, and a net's brown where bark has steeped it: the nets, and the sail,
+wool barked redder for the oak. Cloth is otherwise the flock's own wool, undyed; linen is that cream gone toward stone, split fish toward sand. One pale thing that grows: birch `bark`, near white, scarred with the
 rock's grey taken almost to black; its leaves the meadow's greens going over to a riper gold (`leaf`), its cut
 wood the bark warmed. One thing sown, `barley`, a pale green-gold, only on the rigs, and
 bleached where it is cut (stubble, stooks, stacks), dulled toward earth where it thatches; the potatoes the meadow's green
@@ -96,7 +96,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Wind.* One shared signal everything that bends reads. Steady and gentle.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
   on its line, the nets, the pennant. It hangs in folds that travel and never
-  thrash, and it is thin: a low sun comes through it.
+  thrash, and it is thin: a low sun comes through it. A sail is sewn of cloths
+  (`shared/canvas.ts`): seams, patches and its bolt rope dark against the light.
 - *What grows.* Grass, and birch: one wood on low ground. A tree is a pale round trunk,
   boughs, and sprays of leaves cut per pixel (`shared/foliage.ts`), lit through.
 - *The high air.* A thin mackerel sky over the low clouds, combed by another wind.
@@ -141,7 +142,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The diamond dust* (`frost.dust`): crystals glint round the eye; a pillar over
   the low sun, at night over every lamp.
 - *The fishing.* Gear left, never anyone at it: a pier and its light, nets that
-  stir, the yair, an old boat roped down, fish split on flakes.
+  stir, the yair, an old boat roped down, fish split on flakes. Made as it was
+  made: clinker strakes, knotted meshes the snow shows through.
 - *Fresh water.* One burn, found by the land's fall: white where it is steep, a pool by
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns: somebody
