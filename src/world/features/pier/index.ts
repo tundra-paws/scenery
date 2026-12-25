@@ -7,7 +7,7 @@ import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { createBlockGeometry } from '../../shared/stone.ts'
 import { stone as stonework } from '../../shared/stonework.ts'
-import { inItself, inWorld, timber } from '../../shared/surface.ts'
+import { inItself, inWorld } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createStackGulls } from '../../shared/stack-gulls.ts'
@@ -28,6 +28,7 @@ import { createSeabirdGuests } from '../skerry/birds.ts'
 import { createGannetGuests } from '../skerry/gannets.ts'
 import { createStringGuests } from '../skerry/string.ts'
 import { createBirds } from '../yair/birds.ts'
+import { clinker, planking } from '../boat/clinker.ts'
 import { yairGear } from '../yair/gear.ts'
 import { kelpGear } from '../kelp/gear.ts'
 import { createGullGuests } from '../catch/birds.ts'
@@ -68,6 +69,7 @@ export function createPierFeature (world: World): Feature {
   let stones: THREE.InstancedMesh | null = null
   let gear: THREE.Mesh | null            = null
   let wood: LitMaterial | null           = null
+  let hulls: LitMaterial | null          = null
   let nets: Nets | null                  = null
   let tender: Tender | null              = null
   let gulls: Flight | null               = null
@@ -89,9 +91,17 @@ export function createPierFeature (world: World): Feature {
       // frozen spray as she is (`features/boat`), the small boat with her.
       sawn.rimes(world.frost.nodes, undefined, false)
       stone.finish(stonework(inWorld(quality.tier), { dressed: true }))
-      sawn.finish(timber(inItself(quality.tier)))
+      sawn.finish(clinker(inItself(quality.tier), planking(0)))
 
-      wood = sawn
+      // The small boat is built as the big one is, of strakes lapped one on
+      // the next: the gear's material, told to show them, so still its program.
+      const planked = createLitMaterial(world, { name: 'pier-tender', vertexColors: true })
+
+      planked.rimes(world.frost.nodes, undefined, false)
+      planked.finish(clinker(inItself(quality.tier), planking(1)))
+
+      wood  = sawn
+      hulls = planked
 
       const tower = placeTower(pier)
 
@@ -107,7 +117,7 @@ export function createPierFeature (world: World): Feature {
         world.wash.stand(x, z, radius, 0)
 
       nets   = createNets(world, ground, rng.fork('pier:nets'), BARKED)
-      tender = createTender(pier, world.ground, world.wind, world.tide, sawn, heapOf(new THREE.Vector3(CARGO.along, CARGO.up, 0), CARGO.radius, CARGO.tall, rng.fork('catch:cargo')).scale(1, 1, CARGO.beam))
+      tender = createTender(pier, world.ground, world.wind, world.tide, planked, heapOf(new THREE.Vector3(CARGO.along, CARGO.up, 0), CARGO.radius, CARGO.tall, rng.fork('catch:cargo')).scale(1, 1, CARGO.beam))
 
       keepOutOfMirror(tender.ropes)
 
@@ -164,12 +174,14 @@ export function createPierFeature (world: World): Feature {
       nets?.dispose()
       tender?.dispose()
       wood?.dispose()
+      hulls?.dispose()
       beacon?.dispose()
 
       beacon = null
       stones = null
       gear   = null
       wood   = null
+      hulls  = null
       nets   = null
       tender = null
       gulls  = null

@@ -1,15 +1,17 @@
 // src/world/features/boat/sail.ts
 import * as THREE from 'three'
 
-import { createLitMaterial } from '../../shared/lit.ts'
 import type { World } from '../../world.ts'
+import { CLOTHS, createClothMaterial } from '../../shared/canvas.ts'
 import { LENGTH, LUG, MAST, ROPE, SAIL, STEMHEAD, TIMBER, YARD } from './hull.ts'
 
-/** How much of the light on the far side of the cloth comes through it: wool, woven close. */
-export const THROUGH = 0.85
-
-/** Panels the sail is drawn in from luff to leech and from head to foot, on a phone and elsewhere. */
-const PANELS = { mobile: [ 7, 5 ], desktop: [ 10, 7 ], highEnd: [ 12, 8 ]} as const
+/**
+ * Cells the cloth is drawn in from luff to leech and from head to foot, on a
+ * phone and elsewhere: fine enough that its belly and its creases are
+ * curves. The cloths it is sewn from are drawn on it (`canvas.ts`), not cut
+ * into it, so the cells need not meet the seams.
+ */
+const PANELS = { mobile: [ 9, 7 ], desktop: [ 16, 12 ], highEnd: [ 20, 15 ]} as const
 
 /**
  * How far off the bow the wind has to come to lay the sail right over to one
@@ -27,7 +29,7 @@ const BELLY = 0.3
  * of its shaking is left it, and how much of the foot's angle off the boat's
  * middle line the yard at its head swings to. The rest is twist.
  */
-const FULL   = 0.34
+const FULL   = 0.5
 const STEADY = 0.14
 const TWIST  = 0.62
 
@@ -37,18 +39,20 @@ const SHAKE = [ 0.15, 0.13 ] as const
 /** How far the same wave lifts the foot and the leech: in a lull, and what a gust adds. */
 const LIFT = [ 0.03, 0.09 ] as const
 
+/**
+ * The creases a lugsail sets in: the strain runs from the peak down to the
+ * tack, and the cloth either side of that line falls into soft folds along
+ * it, how deep and how many across the sail; and the leech, which no spar
+ * holds, curls a little off the wind's side, how far.
+ */
+const CREASE = { deep: 0.045, folds: 5.5 } as const
+const CURL   = 0.06
+
 /** The nearest the cloth comes to the middle line of the boat where the mast stands: it lies against the mast, not through it. */
 const AGAINST = MAST.half * 0.8 + 0.025
 
 /** The sheet: where it is made fast, on the stern post, how far it sags between there and the clew, and how thick it is. */
 const SHEET = { along: -STEMHEAD.along, up: STEMHEAD.up + 0.1, sag: 0.16, thick: 0.045 } as const
-
-/**
- * The cloths the sail is sewn from, luff to leech: how much of its colour
- * each has kept. Wool weathers as it was woven, a web at a time, and one
- * cloth near the leech is newer than the rest.
- */
-const WEATHERED = [ 0.99, 0.955, 1, 0.97, 0.945, 0.985, 0.96, 1.03, 0.97, 0.99, 0.95, 0.975 ] as const
 
 /** The reef points: how far down the sail each row of them is tied, and how long and thick a point hangs. */
 const REEFS = [ 0.58, 0.79 ] as const
@@ -82,7 +86,10 @@ const SPAR = (() => {
 const CORNERS = [[ 0, 1 ], [ 1, 1 ], [ 1, 0 ], [ 0, 0 ]] as const
 
 /** Module-scope scratch, so a step allocates nothing. */
-const where = new THREE.Vector3()
+const where   = new THREE.Vector3()
+const along   = new THREE.Vector3()
+const athwart = new THREE.Vector3()
+const facing  = new THREE.Vector3()
 
 /** The sail, and the one thing it does. */
 export interface Sail {
@@ -101,6 +108,18 @@ export interface Sail {
   /** Where its four corners are now, in the boat's own frame, written into `out`: tack, clew, peak, throat. */
   corners (out: readonly THREE.Vector3[]): void
   dispose (): void
+}
+
+/** Where the parts of the sail start in its geometry: the cloth's grid, the reef points, the sheet, the yard, and how many vertices in all. */
+interface Layout {
+  strips:  number
+  down:    number
+  rows:    number
+  columns: number
+  cloth:   number
+  points:  number
+  sheet:   number
+  count:   number
 }
 
 /** A height in the sail, when it is `stowed` (0 to 1) of the way down. */
@@ -153,7 +172,13 @@ export function clothAt (u: number, v: number, time: number, gust: number, acros
   const carried = CARRY * (1 - set) * u * v ** 0.7
   const belly   = BELLY * (1 - set) * Math.sin(Math.PI * u) * v ** 0.6 + FULL * set * Math.sin(Math.PI * u ** 0.8) * Math.sin(Math.PI * (0.12 + 0.6 * v))
 
-  let aside = LUG.aside + laid * (carried + belly) + shake * free * wave
+  // Its creases lie along the line from the peak to the tack (u from 1 to
+  // 0 as v goes from 0 to 1), deepest half way along it and gone at the
+  // edges that are held; and the free leech curls to leeward of its belly.
+  const fold = CREASE.deep * Math.sin(Math.PI * u) * Math.sin(Math.PI * v) * Math.sin((u + v) * CREASE.folds * Math.PI)
+  const curl = CURL * u ** 3 * Math.sin(Math.PI * Math.min(1, v * 1.15)) * (laid === 0 ? 1 : Math.sign(laid))
+
+  let aside = LUG.aside + laid * (carried + belly) + shake * free * wave + fold * (0.5 + 0.5 * set) + curl * set
 
   const x = headX + (footX - headX) * v + 0.25 * free * shake * wave
   const y = headY + (footY - headY) * v - round + free * v * lift
@@ -172,52 +197,47 @@ function swung (x: number, y: number, aside: number, angle: number, out: THREE.V
   return out.set(MAST.along + (x - MAST.along) * cos + aside * sin, y, aside * cos - (x - MAST.along) * sin)
 }
 
+
+/** How a sail of so many cells is laid out in its geometry. */
+function layoutOf ([ strips, down ]: readonly [number, number]): Layout {
+  const rows    = down + 1
+  const columns = strips + 1
+  const cloth   = columns * rows
+  const points  = cloth + CLOTHS * REEFS.length * 8
+  const sheet   = points + 6
+
+  return { strips, down, rows, columns, cloth, points, sheet, count: sheet + 8 }
+}
+
 /**
- * The boat's sail, hoisted to dry: a lugsail of undyed wool on its yard,
- * the sheet slack, shaking in the wind the boat lies head to.
- *
- * The largest thing the wind moves here, and it moves as the pennant over
- * it and the nets ashore do, from the same gust. It is the boat's child, so
- * it rides and swings with her, and is worked out in her frame. The low sun
- * shines through it (`letThrough`). One mesh: the cloths it is sewn from,
- * each a strip from head to foot in its own weathered shade, the reef
- * points tied across it, the sheet from its clew to the stern post, and the
- * yard its head is laced to, which swings with it when she sails.
+ * The sail's geometry, its places all still to be filled: the cloth as one
+ * sheet of vertices, shared, so it is shaded smooth, where each lies in the
+ * sail as it was cut its pattern's place (`uv`); a quad for each side of
+ * each reef point, the sheet in two, and the yard as a square spar.
  */
-export function createSail (world: World): Sail {
-  const [ strips, down ] = PANELS[world.quality.tier]
-  const rows             = down + 1
-  const cloth            = strips * 2 * rows
-  const points           = cloth + strips * REEFS.length * 8
-  const sheet            = points + 6
-  const count            = sheet + 8
-  const position         = new THREE.BufferAttribute(new Float32Array(count * 3), 3)
-  const colour           = new Float32Array(count * 3)
-  const index            = [] as number[]
-  const shade            = new THREE.Color()
+function createSailGeometry ({ strips, down, rows, columns, cloth, points, sheet, count }: Layout): THREE.BufferGeometry {
+  const colour = new Float32Array(count * 3)
+  const cut    = new Float32Array(count * 2).fill(-1)
+  const index  = [] as number[]
 
   /** Two triangles between four vertices, given as the first of each pair. */
   const quad = (a: number, b: number): void => {
     index.push(a, a + 1, b + 1, a, b + 1, b)
   }
 
-  // The cloths: every strip has both its edges to itself, so a seam is a
-  // hard line between two shades.
-  for (let strip = 0; strip < strips; strip += 1)
-    for (let edge = 0; edge < 2; edge += 1)
-      for (let row = 0; row < rows; row += 1) {
-        const at = (strip * 2 + edge) * rows + row
+  for (let column = 0; column < columns; column += 1)
+    for (let row = 0; row < rows; row += 1) {
+      const at = column * rows + row
 
-        shade.copy(SAIL).multiplyScalar(WEATHERED[strip % WEATHERED.length]!)
-          .toArray(colour, at * 3)
+      SAIL.toArray(colour, at * 3)
+      cut[at * 2]     = column / strips
+      cut[at * 2 + 1] = row / down
 
-        if (edge === 0 && row < down)
-          quad(at, at + rows)
-      }
+      if (column < strips && row < down)
+        quad(at, at + rows)
+    }
 
-  // The reef points: a short length of line through the cloth in the middle
-  // of every strip, hanging down both sides of it.
-  for (let point = 0; point < strips * REEFS.length * 2; point += 1) {
+  for (let point = 0; point < CLOTHS * REEFS.length * 2; point += 1) {
     for (let corner = 0; corner < 4; corner += 1)
       TIE.toArray(colour, (cloth + point * 4 + corner) * 3)
 
@@ -232,7 +252,6 @@ export function createSail (world: World): Sail {
       quad(points + place * 2, points + place * 2 + 2)
   }
 
-  // The yard: a square spar, four corners at either end.
   for (let corner = 0; corner < 8; corner += 1)
     TIMBER.toArray(colour, (sheet + corner) * 3)
 
@@ -242,23 +261,44 @@ export function createSail (world: World): Sail {
     index.push(sheet + side, sheet + next, sheet + 4 + next, sheet + side, sheet + 4 + next, sheet + 4 + side)
   }
 
-  position.setUsage(THREE.DynamicDrawUsage)
-
   const geometry = new THREE.BufferGeometry()
 
-  geometry.setAttribute('position', position)
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage))
   geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3))
+  geometry.setAttribute('uv', new THREE.BufferAttribute(cut, 2))
   geometry.setIndex(index)
 
   // It moves every step, so the sphere three culls by is set once, round
   // everywhere it can reach.
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(-0.8, 3.4, 0), LENGTH / 2 + 1)
 
-  const material = createLitMaterial(world, { name: 'sail', vertexColors: true, side: THREE.DoubleSide })
+  return geometry
+}
 
-  material.sheds()
+/**
+ * The boat's sail, hoisted to dry: a lugsail of undyed wool on its yard,
+ * the sheet slack, shaking in the wind the boat lies head to.
+ *
+ * The largest thing the wind moves here, and it moves as the pennant over
+ * it and the nets ashore do, from the same gust. It is the boat's child, so
+ * it rides and swings with her, and is worked out in her frame. The low sun
+ * shines through it (`letThrough`), and shows its seams against it. One
+ * mesh: the cloth, smooth, its cloths, seams, patches and bolt rope drawn
+ * on it (`canvas.ts`); the reef points tied across it, the sheet from its
+ * clew to the stern post, and the yard its head is laced to, which swings
+ * with it when she sails.
+ */
+export function createSail (world: World): Sail {
+  const layout                                                       = layoutOf(PANELS[world.quality.tier])
+  const { strips, down, rows, columns, cloth, points, sheet, count } = layout
+  const geometry                                                     = createSailGeometry(layout)
+  const position                                                     = geometry.getAttribute('position') as THREE.BufferAttribute
+  const normal                                                       = geometry.getAttribute('normal') as THREE.BufferAttribute
 
-  material.letThrough(THROUGH)
+  // Cloth is soft: shaded smooth, not in facets, with its weave on it, and
+  // the light through it less where it is doubled.
+  const material = createClothMaterial(world, 'sail')
 
   const mesh = new THREE.Mesh(geometry, material)
 
@@ -289,6 +329,33 @@ export function createSail (world: World): Sail {
       }
   }
 
+  /**
+   * The cloth's normals, across the sheet from its neighbours either way:
+   * the sheet is a grid, so this is two differences a vertex and nothing
+   * allocated. What is not cloth is lit as if it faced the way the cloth
+   * does nearest it (a reef point, the sheet) or up (the yard): too thin to
+   * be shaded any other way.
+   */
+  function shadeCloth (): void {
+    for (let column = 0; column < columns; column += 1)
+      for (let row = 0; row < rows; row += 1) {
+        const left  = Math.max(column - 1, 0) * rows + row
+        const right = Math.min(column + 1, strips) * rows + row
+        const up    = column * rows + Math.max(row - 1, 0)
+        const below = column * rows + Math.min(row + 1, down)
+
+        along.fromBufferAttribute(position, right).sub(where.fromBufferAttribute(position, left))
+        athwart.fromBufferAttribute(position, below).sub(where.fromBufferAttribute(position, up))
+        facing.crossVectors(along, athwart).normalize()
+        normal.setXYZ(column * rows + row, facing.x, facing.y, facing.z)
+      }
+
+    for (let at = cloth; at < count; at += 1)
+      normal.setXYZ(at, 0, 1, 0)
+
+    normal.needsUpdate = true
+  }
+
   return {
     mesh,
 
@@ -300,12 +367,11 @@ export function createSail (world: World): Sail {
       held.swing  = swing
       held.stowed = stowed
 
-      for (let strip = 0; strip < strips; strip += 1)
-        for (let edge = 0; edge < 2; edge += 1)
-          for (let row = 0; row < rows; row += 1) {
-            clothAt((strip + edge) / strips, row / down, time, gust, over, where, set, swing)
-            position.setXYZ((strip * 2 + edge) * rows + row, where.x, where.y, where.z)
-          }
+      for (let column = 0; column < columns; column += 1)
+        for (let row = 0; row < rows; row += 1) {
+          clothAt(column / strips, row / down, time, gust, over, where, set, swing)
+          position.setXYZ(column * rows + row, where.x, where.y, where.z)
+        }
 
       // The clew is the last of the cloth.
       const clewX = where.x
@@ -314,11 +380,11 @@ export function createSail (world: World): Sail {
 
       // A reef point hangs from where it goes through the cloth, a hair off it on either side.
       for (let line = 0; line < REEFS.length; line += 1)
-        for (let strip = 0; strip < strips; strip += 1) {
-          clothAt((strip + 0.5) / strips, REEFS[line]!, time, gust, over, where, set, swing)
+        for (let web = 0; web < CLOTHS; web += 1) {
+          clothAt((web + 0.5) / CLOTHS, REEFS[line]!, time, gust, over, where, set, swing)
 
           for (let side = 0; side < 2; side += 1) {
-            const at  = cloth + ((line * strips + strip) * 2 + side) * 4
+            const at  = cloth + ((line * CLOTHS + web) * 2 + side) * 4
             const off = where.z + (side ? OFF : -OFF)
 
             position.setXYZ(at, where.x - POINT.thick / 2, where.y, off)
@@ -335,6 +401,7 @@ export function createSail (world: World): Sail {
         for (let at = 0; at < count; at += 1)
           position.setXYZ(at, position.getX(at), lowered(position.getY(at), stowed), position.getZ(at) * (1 - STOW.gathered * stowed))
 
+      shadeCloth()
       position.needsUpdate = true
     },
 
@@ -354,6 +421,7 @@ export function createSail (world: World): Sail {
   }
 }
 
-// perf: cheap — one draw call of some 240 triangles (a phone: 140), one more
+// perf: cheap — one draw call of some 470 triangles (a phone: 210), one more
 // in the sun's shadow pass off a phone, and one in the sea's mirror. A step
-// is a few sines for each of its 270 vertices (a phone: 160), one buffer.
+// is a few sines for each of its 280 vertices (a phone: 150) and two
+// differences for each of the cloth's normals; two buffers.

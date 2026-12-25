@@ -5,12 +5,13 @@ import { smoothstep } from 'threejs-scenes/primitives'
 import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { inItself, timber } from '../../shared/surface.ts'
+import { inItself } from '../../shared/surface.ts'
 import { WAKE_AGO } from '../../shared/wash.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { createFlight } from '../pier/gulls.ts'
 import type { Flight } from '../pier/gulls.ts'
+import { clinker, planking } from './clinker.ts'
 import { createFollowers } from './followers.ts'
 import { MAST, RODE_VERTICES, WATERLINE, createHullGeometry } from './hull.ts'
 import { findMooring } from './mooring.ts'
@@ -185,8 +186,9 @@ export function createBoat (world: World): Feature {
       // when she comes in: the frost is on her, not the frozen spray.
       material.rimes(world.frost.nodes, undefined, false)
 
-      // Planks, their grain run from stem to stern, in the boat's own space: it goes where she swings.
-      material.finish(timber(inItself(world.quality.tier)))
+      // Planks, their grain run from stem to stern, in the boat's own space: it
+      // goes where she swings; clinker-built, each strake lapped on the last.
+      material.finish(clinker(inItself(world.quality.tier), planking(1)))
 
       mooring = findMooring(world.ground, world.path, world.wind)
       voyage  = createVoyage(mooring, world.wind)

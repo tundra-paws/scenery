@@ -4,8 +4,8 @@ import type { SeededRng } from 'threejs-scenes'
 
 import { hungAt } from '../../shared/catch.ts'
 import type { Catch } from '../../shared/catch.ts'
-import { createLitMaterial } from '../../shared/lit.ts'
 import type { World } from '../../world.ts'
+import { createClothMaterial, plainCloth } from '../../shared/canvas.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { FISH, RAILS, railsOf } from './plan.ts'
 import type { Hung } from './plan.ts'
@@ -14,9 +14,6 @@ import type { Hung } from './plan.ts'
 const CREAM = new THREE.Color(PALETTE.fleece).lerp(new THREE.Color(PALETTE.sand), 0.3)
   .lerp(new THREE.Color(PALETTE.leaf), 0.1)
   .multiplyScalar(1.1)
-
-/** How much of the light on the far side of a split fish comes through it: the sail's share, so it is the sail's program. */
-const THROUGH = 0.85
 
 /** How far a fish swings on its tail, in radians: in a lull, and what a full gust adds; and how far the wind holds it over, the same way. */
 const SWING = [ 0.05, 0.16 ] as const
@@ -125,16 +122,14 @@ export function createFish (world: World, lay: SeededRng): Fish {
   geometry.setAttribute('position', position)
   geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3))
   geometry.setIndex(hung.flatMap((_, fish) => FACETS.map(at => fish * CORNERS + at)))
+  plainCloth(geometry)
 
   // They swing a hand's breadth: the sphere three culls by is set once, round all of them at rest.
   geometry.computeBoundingSphere()
   geometry.boundingSphere!.radius += 0.5
 
   // The sail's material, made as the sail's is, and so its program.
-  const material = createLitMaterial(world, { name: 'catch-fish', vertexColors: true, side: THREE.DoubleSide })
-
-  material.sheds()
-  material.letThrough(THROUGH)
+  const material = createClothMaterial(world, 'catch-fish')
 
   const mesh = new THREE.Mesh(geometry, material)
 
@@ -176,6 +171,7 @@ export function createFish (world: World, lay: SeededRng): Fish {
 
       geometry.setDrawRange(0, up * FACETS.length)
       position.needsUpdate = true
+      geometry.computeVertexNormals()
     },
 
     dispose () {

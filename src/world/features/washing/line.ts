@@ -1,13 +1,10 @@
 // src/world/features/washing/line.ts
 import * as THREE from 'three'
 
-import { createLitMaterial } from '../../shared/lit.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import { HEIGHT, SPAN } from '../../shared/washing.ts'
 import type { World } from '../../world.ts'
-
-/** How much of the light on the far side of the cloth comes through it: the sail's share, so both are one program. */
-const THROUGH = 0.85
+import { createClothMaterial, plainCloth } from '../../shared/canvas.ts'
 
 /** The flock's own wool, as it is woven: white, brown, and the dark of a black fleece. */
 const FLEECE = new THREE.Color(PALETTE.fleece)
@@ -173,17 +170,14 @@ export function createLine (world: World): Line {
   geometry.setAttribute('position', position)
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(sheet.colour, 3))
   geometry.setIndex(sheet.index)
+  plainCloth(geometry)
 
   // It moves every step, so the sphere three culls by is set once, round
   // everywhere it can reach.
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3((a.x + b.x) / 2, (a.foot + b.foot) / 2 + HEIGHT / 2, (a.z + b.z) / 2), SPAN / 2 + 1.2)
 
   // The sail's material, made as the sail's is, and so its program.
-  const material = createLitMaterial(world, { name: 'washing', vertexColors: true, side: THREE.DoubleSide })
-
-  material.sheds()
-
-  material.letThrough(THROUGH)
+  const material = createClothMaterial(world, 'washing')
 
   const mesh = new THREE.Mesh(geometry, material)
 
@@ -222,6 +216,7 @@ export function createLine (world: World): Line {
       }
 
       position.needsUpdate = true
+      geometry.computeVertexNormals()
     },
 
     dispose () {

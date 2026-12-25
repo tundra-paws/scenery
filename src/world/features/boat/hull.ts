@@ -15,13 +15,13 @@ import { PALETTE } from '../../shared/palette.ts'
  */
 export const LENGTH = 7.6
 
-const BEAM          = 2.5
+export const BEAM = 2.5
 
 /** How much of it is under the water, how high its side stands over it amidships, and how high its two ends rise. */
 export const DRAFT = 0.34
 
-const FREEBOARD = 0.66
-const STEM      = 1.45
+export const FREEBOARD = 0.66
+export const STEM      = 1.45
 
 /** Sections the hull is drawn through, bow to stern. Few: the facets are its planks. */
 const STATIONS = 10
@@ -31,7 +31,7 @@ const STATIONS = 10
  * depth: three wide planks a side, each a flat run of facets, which is how a
  * boat built of overlapping planks catches the light.
  */
-const SECTION = [[ 0, 0 ], [ 0.52, 0.15 ], [ 0.88, 0.52 ], [ 1, 1 ]] as const
+export const SECTION = [[ 0, 0 ], [ 0.52, 0.15 ], [ 0.88, 0.52 ], [ 1, 1 ]] as const
 
 /**
  * The hull where the water cuts it, for the sea to break round: half its
@@ -98,8 +98,13 @@ const TARRED = new THREE.Color(PALETTE.timber).multiplyScalar(0.3)
 /** The inside of the planking, in its own shade, and rope. */
 const INSIDE = new THREE.Color(PALETTE.timber).multiplyScalar(0.72)
 
-/** Sailcloth: wool woven close and left its own colour, greyed by salt. */
-export const SAIL = new THREE.Color(PALETTE.fleece).lerp(new THREE.Color(PALETTE.timber), 0.3)
+/**
+ * Sailcloth: wool woven close and steeped in bark, as the nets are, to keep
+ * the rot out of it: the net's brown, paler for the wool under it and
+ * redder for the oak, which a low sun comes through as a coal does.
+ */
+export const SAIL = new THREE.Color(PALETTE.timber).lerp(new THREE.Color(PALETTE.pennant), 0.32)
+  .lerp(new THREE.Color(PALETTE.fleece), 0.12)
 export const ROPE = new THREE.Color(PALETTE.timber).lerp(new THREE.Color(PALETTE.sand), 0.5)
 
 const corner = new THREE.Vector3()
