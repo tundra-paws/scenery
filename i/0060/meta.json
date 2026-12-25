@@ -1,0 +1,48 @@
+{
+  "id": 60,
+  "dir": "i/0060/",
+  "date": "2026-12-25",
+  "sha": "f19485f46359e60eff07a6cda4cdb6c492ce33ac",
+  "title": "The fishing gear made real: a barked sail sewn in cloths, nets of mesh, clinker",
+  "summary": "The sail was a grey slab, the nets a dark sheet, the hulls three flat planks a side. Now a bark-brown lugsail sewn in cloths that the low sun shows through, knotted netting, and lapped strakes.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-25-the-fishing-gear-made-real.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 140,
+      "triangles": 646603,
+      "live": {
+        "buffers": 753,
+        "textures": 13,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 160
+      }
+    },
+    "mobile": {
+      "draws": 98,
+      "triangles": 244579,
+      "live": {
+        "buffers": 523,
+        "textures": 13,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 101
+      }
+    }
+  },
+  "bytes": {
+    "new": 606778,
+    "site": 23618499
+  },
+  "three": "0.184.0",
+  "distHash": "b74ae477d43eb2c75cc101a78b0edc25c031881f5d03c1067010e1785ad2b2dc",
+  "withdrawn": false
+}
