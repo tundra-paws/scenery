@@ -68,6 +68,15 @@ const SNOW_OFF    = 0.9
 const SNOW_SALT = [ 0.45, 1 ] as const
 
 /**
+ * What stands through a fall where the hill's growth is thick (a bed of
+ * heather or of bracken): how proud of the bed's own grain a bush must
+ * stand to break it, from and to, and how much of the fall it then keeps
+ * off. Snow lies between the bushes and falls through them.
+ */
+const PROUD   = [ -0.05, 0.4 ] as const
+const UNLADEN = 0.7
+
+/**
  * The frost on the land (`shared/frost.ts`): the height over high water
  * between which the salt keeps it off; the land's own grain between which
  * it goes from none to all, and how far the frost's hardness lifts the
@@ -190,6 +199,9 @@ export function textureLand (world: World): Land {
     .add(fine.mul(SNOW_GRAIN[1]))).mul(smoothstep(SNOW_CLINGS[0], SNOW_CLINGS[1], steep).mul(SNOW_OFF)
     .oneMinus())
     .mul(smoothstep(SNOW_SALT[0], SNOW_SALT[1], high.add(fine.mul(0.2))))
+    .mul(smoothstep(LING[0], LING[1], heath.abs()).mul(smoothstep(PROUD[0], PROUD[1], fine.mul(0.7).add(mid.mul(0.5))))
+      .mul(UNLADEN)
+      .oneMinus())
 
   // The frost: on every face the sun has gone from, furred over what
   // stands up of the turf, the heather and the rock, kept off by the salt.

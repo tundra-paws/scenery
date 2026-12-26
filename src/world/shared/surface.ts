@@ -7,6 +7,8 @@ import type { QualityTier } from 'threejs-scenes'
 import type { Sprayed } from './foliage.ts'
 import type { FrostNodes } from './frost.ts'
 import { PALETTE } from './palette.ts'
+import { by } from './plume.ts'
+import type { Plumed } from './plume.ts'
 import type { SnowNodes } from './snow.ts'
 
 /** Cycles of a pattern a pixel may span before it starts to fade, and by which it is gone. */
@@ -288,6 +290,41 @@ export function birch (seen: Seen, foot: Node<'float'>, leafy: Node<'float'>, sp
       leafy,
     ),
     height: leafy.oneMinus().mul(dash.mul(-0.012).add(peel.mul(0.008))),
+  }
+}
+
+/**
+ * What grows low, on its cards (`shared/plume.ts`), in the one material:
+ * `habit` says which of them a card is.
+ *
+ * A tussock is blades: each its own tone of its clump's colour, a good
+ * few bleached to straw this late, darker at the foot. A sprig of heather
+ * is wiry dark wood, a dark green leaf low on it and the bloom over that,
+ * some bells spent and brown. A frond is rust: its rib darker, each
+ * pinna its own tone, paler toward its point. All of them darker down in
+ * the clump, where less of the sky gets in.
+ */
+export function growth (habit: Node<'float'>, plumed: Plumed, along: Node<'float'>): Surface {
+  const dark    = ink('face')
+  const straw   = ink('grassDry')
+  const foliage = mix(ink('grass'), dark, 0.35)
+  const woody   = by(habit, [ 0, 0.6, 0.3 ]).mul(plumed.near)
+  const sunk    = by(habit, [ 0.6, 0.62, 0.8 ])
+  const spent   = step(0.42, plumed.each).mul(by(habit, [ 0.8, 0, 0 ]))
+  const gone    = step(0.78, plumed.each).mul(0.5)
+  const tone    = plumed.each.mul(7.3).fract()
+    .sub(0.5)
+
+  return {
+    colour: plain => {
+      const stem   = mix(mix(plain, straw, spent), dark, woody)
+      const bloom  = mix(foliage, mix(plain, straw, gone), smoothstep(0.34, 0.5, plumed.up).max(plumed.near.oneMinus()))
+      const pinna  = plain.mul(plumed.run.mul(0.4).add(0.72))
+      const leaves = mix(bloom, pinna, step(1.5, habit))
+
+      return toned(mix(stem, leaves, plumed.side), tone.mul(plumed.near), 0.36).mul(mix(sunk, 1, smoothstep(0, 0.5, along)))
+    },
+    height: float(0),
   }
 }
 

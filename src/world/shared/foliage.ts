@@ -107,12 +107,12 @@ export function sprayKey (index: number, level: number): number {
 }
 
 /** A number from 0 to 1 for a cell of a lattice, and others from it. */
-function luck (cell: Node<'vec2'>, key: Node<'float'>): Node<'float'> {
+export function luck (cell: Node<'vec2'>, key: Node<'float'>): Node<'float'> {
   return mx_cell_noise_float(vec3(cell, key))
 }
 
 /** Another number from one: as good as drawn afresh, for what the eye can tell. */
-function again (from: Node<'float'>, by: number): Node<'float'> {
+export function again (from: Node<'float'>, by: number): Node<'float'> {
   return fract(from.mul(by))
 }
 

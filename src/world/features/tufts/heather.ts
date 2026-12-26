@@ -2,28 +2,29 @@
 import * as THREE from 'three'
 import type { QualityTier, SeededRng } from 'threejs-scenes'
 
+import { ROUND, createClumpGeometry, fanStrip } from '../../shared/clump.ts'
 import { commitInstances, tellHolds, tellReach } from '../../shared/instances.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { MOOR_FOOT } from '../../shared/moor.ts'
 import { PALETTE } from '../../shared/palette.ts'
+import { FOOT, HABIT, HALF } from '../../shared/plume.ts'
 import { scatterOnGround } from '../../shared/scatter.ts'
 import type { World } from '../../world.ts'
 
 
 /** Bushes tried for, by tier. Fewer stand: each is kept by the heather's share where it falls. */
-const COUNT: Record<QualityTier, number> = { mobile: 1000, desktop: 3000, highEnd: 4400 }
-
-/** Corners round a bush, and how high its shoulder and its crown stand on a unit width. */
-const SIDES    = 5
-const SHOULDER = { up: 0.3, out: 0.86 } as const
-const CROWN    = 0.44
+const COUNT: Record<QualityTier, number> = { mobile: 1700, desktop: 5200, highEnd: 7000 }
 
 /**
- * How much of a facet's own lean its light keeps: the rest is straight up, so
- * a bush is lit nearly like the hill under it and reads as a lump in it, not
- * as a dark stone.
+ * A bush, on a unit width: the cards of sprigs it is (`shared/plume.ts`),
+ * how long each is, how far from the bush's middle the ones round it are
+ * rooted, and how far from upright they lean out, from and to. The first
+ * stands in the middle, all but upright.
  */
-const FACETED = 0.3
+const CARDS: Record<QualityTier, number> = { mobile: 4, desktop: 5, highEnd: 6 }
+const SPRIG                              = 0.62
+const ROOT                               = 0.1
+const LEAN                               = [ 0.28, 0.56 ] as const
 
 /** How far a bush keeps from the path, the house and the way to its door, the walls, and the cairn. */
 const OFF_PATH  = 2.2
@@ -32,73 +33,30 @@ const OFF_DYKE  = 0.8
 const OFF_CAIRN = 5
 const OFF_BURN  = 0.7
 
-/** A bush's width, from the smallest to the largest. */
-const WIDTH = [ 0.6, 1.25 ] as const
+/** A bush's width, from the smallest to the largest, and how high it stands on that. */
+const WIDTH = [ 0.8, 1.6 ] as const
+const RISE  = [ 0.8, 1.2 ] as const
 
 /** Module-scope scratch, so placing a bush allocates nothing. */
-const dummy  = new THREE.Object3D()
-const tint   = new THREE.Color()
-const dark   = new THREE.Color(PALETTE.face)
-const straw  = new THREE.Color(PALETTE.grassDry)
-const corner = [ new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3() ]
-const edge   = [ new THREE.Vector3(), new THREE.Vector3() ]
-
-/** Lay one triangle into `out`, turned so it faces away from the bush's middle. */
-function facet (out: number[], a: readonly number[], b: readonly number[], c: readonly number[]): void {
-  corner[0]!.fromArray(a)
-  corner[1]!.fromArray(b)
-  corner[2]!.fromArray(c)
-  edge[0]!.subVectors(corner[1]!, corner[0]!)
-  edge[1]!.subVectors(corner[2]!, corner[0]!)
-
-  const facing = edge[0]!.cross(edge[1]!).dot(corner[0]!.add(corner[1]!).add(corner[2]!)
-    .setY(0.01))
-
-  out.push(...a, ...facing < 0 ? c : b, ...facing < 0 ? b : c)
-}
+const dummy = new THREE.Object3D()
+const tint  = new THREE.Color()
+const dark  = new THREE.Color(PALETTE.face)
+const straw = new THREE.Color(PALETTE.grassDry)
 
 /**
- * One bush of heather: a low faceted dome, five corners round its foot, five
- * round its shoulder turned half a side, and a crown. Fifteen triangles.
+ * One bush of heather: cards of sprigs rooted round its middle and leaning
+ * out of it, so from any side some face the eye and from above none is on
+ * edge. One triangle a card: a fan, its point under the ground.
  */
-export function createBushGeometry (): THREE.BufferGeometry {
-  const foot: number[][]     = []
-  const shoulder: number[][] = []
-  const crown                = [ 0, CROWN, 0 ]
-  const corners: number[]    = []
+export function createBushGeometry (tier: QualityTier): THREE.BufferGeometry {
+  const strips = Array.from({ length: CARDS[tier] }, (_, card) => fanStrip(card * ROUND, SPRIG * HALF[HABIT.heather], {
+    long: SPRIG,
+    lean: card === 0 ? 0.08 : LEAN[0] + (LEAN[1] - LEAN[0]) * (0.5 + 0.5 * Math.sin(card * 1.7)),
+    foot: FOOT[HABIT.heather],
+    root: card === 0 ? 0 : ROOT,
+  }))
 
-  for (let side = 0; side < SIDES; side += 1) {
-    const angle = side / SIDES * Math.PI * 2
-    const half  = angle + Math.PI / SIDES
-
-    foot.push([ Math.cos(angle) * 0.5, -0.05, Math.sin(angle) * 0.5 ])
-    shoulder.push([ Math.cos(half) * 0.5 * SHOULDER.out, SHOULDER.up, Math.sin(half) * 0.5 * SHOULDER.out ])
-  }
-
-  for (let side = 0; side < SIDES; side += 1) {
-    const next = (side + 1) % SIDES
-
-    facet(corners, foot[side]!, foot[next]!, shoulder[side]!)
-    facet(corners, shoulder[side]!, foot[next]!, shoulder[next]!)
-    facet(corners, shoulder[side]!, shoulder[next]!, crown)
-  }
-
-  const geometry = new THREE.BufferGeometry()
-
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3))
-  geometry.computeVertexNormals()
-
-  const normal = geometry.getAttribute('normal')
-
-  for (let index = 0; index < normal.count; index += 1) {
-    corner[0]!.set(normal.getX(index) * FACETED, normal.getY(index) * FACETED + 1 - FACETED, normal.getZ(index) * FACETED).normalize()
-    normal.setXYZ(index, corner[0]!.x, corner[0]!.y, corner[0]!.z)
-  }
-
-  geometry.computeBoundingBox()
-  geometry.computeBoundingSphere()
-
-  return geometry
+  return createClumpGeometry(strips, HABIT.heather)
 }
 
 /** Whether a bush may stand here: off every way and wall and the peat banks, and clear of the cairn. */
@@ -120,7 +78,7 @@ function clear (world: World, x: number, z: number): boolean {
     Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN
 }
 
-/** Pick the colour of one bush: the bloom, browned or darkened by its age. */
+/** Pick the colour of one bush's bloom: browned or darkened by its age. */
 function bloom (rng: SeededRng, out: THREE.Color): THREE.Color {
   return out.set(PALETTE.heather)
     .lerp(dark, rng.range(0, 0.15))
@@ -152,7 +110,7 @@ export function plantHeather (world: World, rng: SeededRng, material: THREE.Mate
     },
   })
 
-  const mesh = new THREE.InstancedMesh(createBushGeometry(), material, spots.length)
+  const mesh = new THREE.InstancedMesh(createBushGeometry(world.quality.tier), material, spots.length)
   let kept   = 0
 
   for (const spot of spots) {
@@ -160,7 +118,7 @@ export function plantHeather (world: World, rng: SeededRng, material: THREE.Mate
 
     dummy.position.set(spot.x, spot.height - 0.04, spot.z)
     dummy.rotation.set(place.range(-0.12, 0.12), place.range(0, Math.PI * 2), place.range(-0.12, 0.12))
-    dummy.scale.set(width, width * place.range(0.5, 0.8), width * place.range(0.8, 1.1))
+    dummy.scale.set(width, width * place.range(RISE[0], RISE[1]), width * place.range(0.8, 1.1))
     dummy.updateMatrix()
     bloom(place, tint)
 
@@ -186,6 +144,7 @@ export function plantHeather (world: World, rng: SeededRng, material: THREE.Mate
   return mesh
 }
 
-// perf: cheap — one draw call, no shadow pass, in the grass's program.
-// Fifteen triangles a bush: some 1.8k bushes and 27k triangles on desktop,
-// 600 and 9k on the phone. Placed once; the lean is the grass's own shader.
+// perf: cheap — one draw call, no shadow pass, in the grass's program. Five
+// triangles a bush on desktop, four on a phone: some 3.1k bushes and 16k
+// triangles on desktop, 1k and 4k on the phone. Placed once; the lean is
+// the grass's own shader, the sprigs its fragments' (`shared/plume.ts`).

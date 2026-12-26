@@ -1,18 +1,21 @@
 // src/world/features/tufts/index.ts
 import * as THREE from 'three'
-import { clamp, dot, normalWorldGeometry, positionGeometry, sin, smoothstep, vec2, vec3 } from 'three/tsl'
+import { clamp, dot, hash, instanceIndex, normalWorldGeometry, positionGeometry, sin, smoothstep, varying, vec2, vec3, vec4 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { QualityTier } from 'threejs-scenes'
 import { createNoise3D } from 'threejs-scenes/primitives'
 
+import { ROUND, createClumpGeometry, fanStrip } from '../../shared/clump.ts'
 import { commitInstances, disposeInstances, tellHolds, tellReach } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { displaceInstances, floatAttribute } from '../../shared/nodes.ts'
+import { displaceInstances, floatAttribute, vec4Attribute } from '../../shared/nodes.ts'
 import { PALETTE } from '../../shared/palette.ts'
+import { FOOT, HABIT, HALF, by, plume } from '../../shared/plume.ts'
+import type { Plumed } from '../../shared/plume.ts'
 import { scatterOnGround } from '../../shared/scatter.ts'
+import { growth } from '../../shared/surface.ts'
 import type { Wind } from '../../shared/wind.ts'
 import type { Feature, World } from '../../world.ts'
 import { plantBracken } from './bracken.ts'
@@ -35,8 +38,10 @@ const OFF_DYKE = 0.6
 /** How far past the burn's own water its stones and its wet reach: no grass in either. */
 const OFF_BURN = 0.55
 
-/** Length of a blade before it is leant and scaled. */
-const BLADE = 0.8
+/** Length of a blade before it is leant and scaled; the cards of blades a tussock is, and how far from upright they lean out. */
+const BLADE                              = 0.8
+const CARDS: Record<QualityTier, number> = { mobile: 3, desktop: 4, highEnd: 4 }
+const SPLAY                              = 0.3
 
 /**
  * How far a tuft's tip goes downwind, as a fraction of its height: what it
@@ -47,12 +52,22 @@ const SWAY   = 0.5
 const SHIVER = 0.08
 
 /**
- * The snow a clump holds (`shared/snow.ts`): none at its foot, where it
- * stands dark out of the fall, and this much of a cover on its crown, from
- * so high up it in its own measure.
+ * How much of a fall a tussock's blades hold against a bush of heather's
+ * sprigs (`shared/plume.ts`: a blade holds none to speak of), how white
+ * what is held is, and from how high up a clump, in its own measure, the
+ * frost furs it.
  */
-const CAP  = [ 0.14, 0.36 ] as const
-const HELD = 0.9
+const HOLDS = 0.25
+const HELD  = 0.94
+const CAP   = [ 0.14, 0.36 ] as const
+
+/**
+ * How much of the light on a blade's far side comes through it, a sprig's
+ * and a frond's, and how slowly that falls off round a clump
+ * (`LitMaterial.letThrough`): a low sun behind a bed of bracken lights it.
+ */
+const THROUGH = [ 0.6, 0.45, 0.7 ] as const
+const SLANT   = 1.6
 
 /**
  * How many of the grass's tufts a whole fall buries (`snow.low`): the low
@@ -68,35 +83,9 @@ const HOARY = 0.65
 const dummy = new THREE.Object3D()
 const tint  = new THREE.Color()
 
-/** One tuft: three open cones leaning apart. Nine triangles. */
-function createTuftGeometry (): THREE.BufferGeometry {
-  const blades = [ -0.45, 0, 0.45 ].map((lean, index) => {
-    const blade = new THREE.ConeGeometry(0.09, BLADE, 3, 1, true)
-
-    blade.translate(0, BLADE / 2, 0)
-    blade.rotateZ(lean)
-    blade.rotateY(index * 2.1)
-
-    return blade
-  })
-
-  const merged = mergeGeometries(blades)
-
-  for (const blade of blades)
-    blade.dispose()
-
-  // Every normal points straight up, so a tuft is lit like the ground it
-  // stands on. Left with its own normals, half of each blade faces away from
-  // the sun and a meadow reads as a field of black spikes.
-  const normal = merged.getAttribute('normal')
-
-  for (let index = 0; index < normal.count; index += 1)
-    normal.setXYZ(index, 0, 1, 0)
-
-  merged.computeBoundingBox()
-  merged.computeBoundingSphere()
-
-  return merged
+/** One tussock: cards of blades (`shared/plume.ts`) leaning apart from one root. One triangle a card. */
+function createTuftGeometry (tier: QualityTier): THREE.BufferGeometry {
+  return createClumpGeometry(Array.from({ length: CARDS[tier] }, (_, card) => fanStrip(card * ROUND, BLADE * HALF[HABIT.grass], { long: BLADE, lean: SPLAY, foot: FOOT[HABIT.grass] })), HABIT.grass)
 }
 
 /** Whether feet go here, a wall stands here or the ground was dug: off every way, house, wall and bank, and out of the field. */
@@ -137,16 +126,22 @@ function swayInWind (material: LitMaterial, wind: Wind): void {
   })
 }
 
-/** How much snow lies on a fragment of a clump: the hill's, by its height, on the clump's crown, as much of it as its kind holds (`aHolds`). */
-function capped ({ snow }: World): Node<'float'> {
-  return snow.nodes.over.mul(smoothstep(CAP[0], CAP[1], positionGeometry.y)).mul(floatAttribute('aHolds'))
-    .mul(HELD)
-}
-
 /** How much frost a clump's crown takes on its blades turned from the sun (`shared/frost.ts`): a fur on the tips, none at the foot. */
 function rimed ({ frost }: World): Node<'float'> {
   return frost.nodes.on(normalWorldGeometry).mul(smoothstep(CAP[0], CAP[1], positionGeometry.y))
     .mul(HOARY)
+}
+
+/**
+ * What a clump is on one fragment of one of its cards (`shared/plume.ts`):
+ * every clump its own, by the number of its instance, and holding as much
+ * of the hill's fall as its kind does (`aHolds`).
+ */
+function plumed ({ snow }: World): Plumed {
+  const card = vec4Attribute('card')
+  const one  = varying(hash(instanceIndex)) as unknown as Node<'float'>
+
+  return plume(vec4(card.x, card.y, card.z.add(one.mul(911)), card.w), snow.nodes.over.mul(floatAttribute('aHolds')))
 }
 
 /** Grass tufts on the gentle, low ground, in patches, the heather on the hill above it (`heather.ts`) and the bracken between (`bracken.ts`): three instanced meshes in one material, leaning with the wind. */
@@ -184,15 +179,26 @@ export function createTufts (world: World): Feature {
         },
       })
 
-      const geometry = createTuftGeometry()
+      const geometry = createTuftGeometry(world.quality.tier)
 
-      const material = createLitMaterial(world, { name: 'tuft', flatShading: false, side: THREE.DoubleSide })
+      const material = createLitMaterial(world, { name: 'growth', flatShading: false, side: THREE.DoubleSide })
+      const drawn    = plumed(world)
+      const habit    = vec4Attribute('card').w
 
+      // A blade sheds the rain; a sprig's top and a fallen frond's rib hold
+      // the snow, in pads; the frost furs all three.
       material.sheds()
-      material.snows(world.snow.nodes, capped(world), { dusted: true })
+      material.snows(world.snow.nodes, drawn.pad.mul(HELD), { dusted: true })
       material.rimes(world.frost.nodes, rimed(world))
 
       swayInWind(material, world.wind)
+
+      // Read on the card, which sways with its clump. What is no blade,
+      // sprig or pinna is not drawn; what is, is thin, and a low sun shows
+      // through it.
+      material.finish(growth(habit, drawn, vec4Attribute('card').y))
+      material.maskNode = drawn.shown.greaterThan(0.5)
+      material.letThrough(by(habit, THROUGH).mul(drawn.pad.oneMinus()), SLANT)
 
       mesh = new THREE.InstancedMesh(geometry, material, spots.length)
       mesh.name          = 'tufts'
@@ -228,7 +234,7 @@ export function createTufts (world: World): Feature {
       planted    = kept
 
       tellReach(mesh)
-      tellHolds(mesh, 1)
+      tellHolds(mesh, HOLDS)
       commitInstances(mesh)
 
       // The hill's heather and the bracken under it share the grass's
@@ -260,8 +266,10 @@ export function createTufts (world: World): Feature {
   }
 }
 
-// perf: cheap — three draw calls, no shadow pass. Nine triangles a tuft: 7k on
-// the mobile tier, 20k on desktop, half of that while a whole fall of snow
-// lies, and the heather's bushes and the bracken's clumps (`heather.ts`,
-// `bracken.ts`). Placed once; the sway is four sines a vertex in the shader,
-// from the wind's one uniform, and a step is one multiply on the CPU.
+// perf: cheap in triangles — three draw calls, no shadow pass. Four triangles
+// a tussock, three on a phone: 2k on the mobile tier, 10k on desktop, half of
+// that while a whole fall of snow lies, and the heather's bushes and the
+// bracken's clumps (`heather.ts`, `bracken.ts`). The cost is in the fragments:
+// a card is worked out a pixel (`shared/plume.ts`) and most of it thrown
+// away. Placed once; the sway is four sines a vertex in the shader, from the
+// wind's one uniform, and a step is one multiply on the CPU.
