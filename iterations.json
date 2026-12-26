@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-25T06:27:23.772Z",
+  "updated": "2026-12-26T04:21:23.488Z",
   "iterations": [
     {
       "id": 1,
@@ -2881,6 +2881,54 @@
       },
       "three": "0.184.0",
       "distHash": "b74ae477d43eb2c75cc101a78b0edc25c031881f5d03c1067010e1785ad2b2dc",
+      "withdrawn": false
+    },
+    {
+      "id": 61,
+      "dir": "i/0061/",
+      "date": "2026-12-26",
+      "sha": "d791790cc31bdd6f893c81e43760ad99598dd991",
+      "title": "The hill's growth made real: heather in sprigs, bracken in fronds, snow between",
+      "summary": "Heather was a purple lump, bracken a rust fan, a tussock three cones, on blank snow. Now sprigs with white caps, toothed fronds on their stalks, blades; and the beds break the snow.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-26-the-hills-growth-made-real.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 140,
+          "triangles": 622468,
+          "live": {
+            "buffers": 755,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 160
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 234408,
+          "live": {
+            "buffers": 525,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 101
+          }
+        }
+      },
+      "bytes": {
+        "new": 615466,
+        "site": 24233989
+      },
+      "three": "0.184.0",
+      "distHash": "290743ca50b74027f03833601b28e582ecb6f7d5dafbd555be718bf8bc3fb77e",
       "withdrawn": false
     }
   ]
