@@ -22,7 +22,7 @@ import { PALETTE } from './palette.ts'
  */
 export const REACHES: readonly Reach[] = [
   { name: 'mainland', from: -124, to: -38, near: 540, far: 1000, height: 182, peak: -96, breadth: 0.42, grain: 0.0045, seed: 1 },
-  { name: 'headland', from: -120, to: -73, near: 360, far: 620, height: 340, peak: -90, breadth: 1, grain: 0.0042, seed: 4 },
+  { name: 'headland', from: -120, to: -73, near: 360, far: 620, height: 310, peak: -90, breadth: 1, grain: 0.0042, seed: 4 },
   { name: 'holm', from: -16, to: 22, near: 900, far: 1180, height: 52, peak: 2, breadth: 0.42, grain: 0.009, seed: 2 },
   { name: 'stacks', from: -106, to: -92, near: 300, far: 360, height: 40, peak: -99, breadth: 0.42, grain: 0.05, seed: 3 },
 ]
