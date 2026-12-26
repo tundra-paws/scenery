@@ -215,6 +215,6 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles: desktop 78%, mobile 78%; draws 140 of 160 and 98 of 100; programs 40 of
-  40 and buffers 755 of 800: free a program before adding a kind of material. The land is drawn three times. On a phone no
+- Triangles: desktop 80%, mobile 80% (make room first); draws 140 of 160 and 98 of 100; programs 40 of
+  40 and buffers 756 of 800: free a program before adding a kind of material. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.

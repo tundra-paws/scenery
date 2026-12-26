@@ -41,9 +41,11 @@ is crags and couloirs, not a white dune.
 **Why.** The roadmap's next world chapter, and the owner's ask: photorealism, detail on
 what is there before new things.
 
-**Cost.** One draw call, as before, no new program (the frost's nodes came off it). Hero
-triangles: desktop NUMBERS_DESKTOP, mobile NUMBERS_MOBILE (gate). Three noises a fragment on
-the band of screen the far land covers; nothing per frame.
+**Cost** (gate, `hero`). Draws 140 of 160 and 98 of 100, as before; programs 40 of 40,
+as before; buffers 755 → 756. Triangles 622k → 637k of 800k on desktop (78% → 79.6%),
+234k → 239k of 300k on a phone (78% → 79.5%): just under the line where a day must make
+room, so tomorrow's must. Three noises a fragment on the band of screen the far land
+covers; nothing per frame.
 
 **Next.** The light comes down (roadmap 2). Surf at the far land's foot. The haar bank's
 top is a hard line across the headland in `hero`; its banks want soft heads.
