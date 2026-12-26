@@ -61,8 +61,8 @@ to the landing; the walk up is dusk, the lamp and the window lit; the cairn
 stands under the first stars; a full moon, never high, lays its path on the sea, and the
 merry dancers come and go low in the north; then first
 light, a rose sunrise, and round by a short bright noon to the gold again. The
-air is moving but gentle: things sway, nothing thrashes. Calm, a little lonely, never bleak:
-the night is blue, not black, and there is always a light to see by.
+air moves gently: things sway, nothing thrashes. Calm, a little lonely, never bleak:
+the night is blue, not black, always a light to see by.
 
 **Palette.** A handful, all in `src/world/shared/palette.ts`. Cool sky blues and a pale horizon
 for distance. Moss and dry-straw greens for the living ground. Warm sand at the edge. Grey stone:
@@ -123,7 +123,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The sea gives back.* A mirror, shaken by its ripples, where the ice leaves it open.
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size, where the ice lets them.
-- *Distance.* What is far is seen through air: fainter, bluer.
+- *Distance.* Far is seen through air: fainter, bluer. Far peaks: gullies, snow in them, ribs.
 - *The flock.* Sheep, never people: grazing, lying down as the sun goes.
 - *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
   where they bunch. Into the walls at sunset, away at first light.

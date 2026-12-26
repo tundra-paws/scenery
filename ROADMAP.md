@@ -9,13 +9,11 @@ Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks
 photorealism, and detail on what is there before new things: materials first.
 
 1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
-2. **The far land made real**: the mountains beyond are still faceted planes (left
-   and right of `hero`): ridges, gullies holding snow, rock between.
-3. **The light comes down**: the shafts' rays from the dome's ripples; pools of
+2. **The light comes down**: the shafts' rays from the dome's ripples; pools of
    light on the sea; the haar and the smoke lit where one crosses.
-4. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
+3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
-Leftovers: clinker on the noost's boat and the wreck; depth in the burn's ice; the ice foot's face catching the sun; the showers
+Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; depth in the burn's ice; the ice foot's face catching the sun; the showers
 snowing; surf on the land beyond; rushes by the burn (a fourth `HABIT`); lamplight on walls; birds on the wreck; waders
 that rise; eiders that dive; tails of snow behind stones; a bough's scar on the trunk.
 
@@ -90,8 +88,8 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   the two floors and the pier's deck are stood on. Not solid: boulders, the pier's
   sides, the yair, the skerry, stumps, the flakes, the kelp.
 - **The afternoon's legs are as short as they go** (33 degrees a second of 35). A stop
-  after `ridge` adds its time to `DAY` (`haar` did); one before it moves the morning. A
-  far look-point bends the leg before it into a whip: keep it near, on the same line.
+  after `ridge` adds to `DAY`; one before it moves the morning. A far look-point
+  whips the leg before it: keep it near, on the same line.
 
 - `landing` and `climb` are typed in at the path's foot and 68 units up it: move them with
   `LANDING_BEARING` (`shared/path.ts`).
@@ -102,8 +100,8 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
 - **The ring is typed in to fit `hero`** (`RING`, `WAYS_IN` in `shared/ring.ts`): east of
   the cairn, three ways in; the avenue five pairs along the path. Solid; the cairn's
   program. Tests keep it off the path, the banks, the burn, every postcard and the tour.
-- **The tour's sway is the clock's** (`rig/tour.ts`): a stop added before `grist` moves
-  it into the brae unless it adds about 6.5 s or 18-27 s.
+- **The tour's sway is the clock's** (`rig/tour.ts`): a stop before `grist` moves it
+  into the brae unless it adds about 6.5 s or 18-27 s.
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
   `boat/voyage.ts`): away 105 seconds, home at second 17.5; tests hold her off what is
   in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
@@ -140,9 +138,11 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
 - The haze on the island is the horizon's one colour; only the sea and the land beyond fade
   into the glow on the sun's side (`features/beyond`; for all: `shown` in `shared/lit.ts`).
 
-- **The land beyond is typed in to fit `hero`** (`REACHES` in `shared/beyond.ts`). The
-  headland's shoulder stops just short of the sun at second ten (a test): move the sun's
-  place then, or `hero`, and retune it by printing the skyline as the test does.
+- **The land beyond is typed in to fit `hero`** (`REACHES` in `shared/beyond.ts`): the
+  sun over the headland's notch at second ten (a test), clearing its peak by under a
+  degree at second six (no test); retune by printing the skyline as the test does.
+  Gullies are in the height (`GULLY`) and per pixel (`beyond/range.ts`), toward the
+  island's middle: a range facing elsewhere wants its own fall line. No frost there.
 
 - **The mirror draws the world twice** (`water/mirror.ts`), at half size (a third on a
   phone); what is many and small is kept out (`keepOutOfMirror`).
