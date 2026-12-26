@@ -308,7 +308,7 @@ export function growth (habit: Node<'float'>, plumed: Plumed, along: Node<'float
   const dark    = ink('face')
   const straw   = ink('grassDry')
   const foliage = mix(ink('grass'), dark, 0.35)
-  const woody   = by(habit, [ 0, 0.6, 0.3 ]).mul(plumed.near)
+  const woody   = by(habit, [ 0, 0.6, 0.2 ]).mul(plumed.near)
   const sunk    = by(habit, [ 0.6, 0.62, 0.8 ])
   const spent   = step(0.42, plumed.each).mul(by(habit, [ 0.8, 0, 0 ]))
   const gone    = step(0.78, plumed.each).mul(0.5)
@@ -318,7 +318,7 @@ export function growth (habit: Node<'float'>, plumed: Plumed, along: Node<'float
   return {
     colour: plain => {
       const stem   = mix(mix(plain, straw, spent), dark, woody)
-      const bloom  = mix(foliage, mix(plain, straw, gone), smoothstep(0.34, 0.5, plumed.up).max(plumed.near.oneMinus()))
+      const bloom  = mix(foliage, mix(plain, straw, gone), smoothstep(0.34, 0.5, plumed.up).max(plumed.near.oneMinus().mul(0.78)))
       const pinna  = plain.mul(plumed.run.mul(0.4).add(0.72))
       const leaves = mix(bloom, pinna, step(1.5, habit))
 

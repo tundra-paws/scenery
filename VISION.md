@@ -114,7 +114,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   lighting walls from below; drifts by every dyke. The morning's sun takes it.
 - *The frost* (`world.frost`): a hoar on what a low sun has left, green through it;
   all over from dusk to first light, puddles iced.
-- *The moor.* Above the worked ground, heather in patches.
+- *The moor.* Heather in sprigs, bracken in fronds, through the snow.
 - *The hour.* The other shared signal (`world.day`): the sun, and from it the sky, the
   light, the haze, the sea. The lamps are somebody's, lit at dusk.
 - *The tide.* The sea's clock (`world.tide`): out as the visit opens, twice a day. It

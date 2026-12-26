@@ -145,6 +145,6 @@ export function plantHeather (world: World, rng: SeededRng, material: THREE.Mate
 }
 
 // perf: cheap — one draw call, no shadow pass, in the grass's program. Five
-// triangles a bush on desktop, four on a phone: some 3.1k bushes and 16k
-// triangles on desktop, 1k and 4k on the phone. Placed once; the lean is
+// triangles a bush on desktop, four on a phone, and some three bushes in
+// five of those tried for stand: about 16k triangles on desktop, 4k on a phone. Placed once; the lean is
 // the grass's own shader, the sprigs its fragments' (`shared/plume.ts`).

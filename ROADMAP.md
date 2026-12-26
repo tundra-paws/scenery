@@ -9,16 +9,14 @@ Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks
 photorealism, and detail on what is there before new things: materials first.
 
 1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
-2. **The hill's growth made real**: heather and bracken, still lumps and fans,
-   laid as sprays (`shared/foliage.ts`).
-3. **The far land made real**: the mountains beyond are still faceted planes (left
+2. **The far land made real**: the mountains beyond are still faceted planes (left
    and right of `hero`): ridges, gullies holding snow, rock between.
-4. **The light comes down**: the shafts' rays from the dome's ripples; pools of
+3. **The light comes down**: the shafts' rays from the dome's ripples; pools of
    light on the sea; the haar and the smoke lit where one crosses.
-5. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
+4. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
 Leftovers: clinker on the noost's boat and the wreck; depth in the burn's ice; the ice foot's face catching the sun; the showers
-snowing; surf on the land beyond; lamplight on walls; birds on the wreck; waders
+snowing; surf on the land beyond; rushes by the burn (a fourth `HABIT`); lamplight on walls; birds on the wreck; waders
 that rise; eiders that dive; tails of snow behind stones; a bough's scar on the trunk.
 
 ## Known problems
@@ -174,7 +172,8 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   while she goes out (`QUIET`). The scarfs' string (`shared/scarf-string.ts`) keeps
   south of every camera.
 
-- **The heather is a rule** (`shared/moor.ts`): above a fifth of the relief, off slopes over 0.3.
+- **Low growth is cards** (`shared/clump.ts`, `plume.ts`): a triangle a fan, drawn a
+  pixel by `HABIT`; one program, no shadow. Beds break the land's snow (`UNLADEN`).
 - **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
 
 - **Typed in**: the geese (`SKEINS`, never landing), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
@@ -216,6 +215,6 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles: desktop 81%, mobile 82%; draws 140 of 160 and 98 of 100; programs 40 of
-  40 and buffers 753 of 800: free a program before adding a kind of material. The land is drawn three times. On a phone no
+- Triangles: desktop 78%, mobile 78%; draws 140 of 160 and 98 of 100; programs 40 of
+  40 and buffers 755 of 800: free a program before adding a kind of material. The land is drawn three times. On a phone no
   building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.
