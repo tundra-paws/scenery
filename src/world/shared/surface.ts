@@ -204,21 +204,6 @@ export function tilth (seen: Seen): Surface {
 }
 
 /**
- * A far coast: beds of rock a house thick, tilted nowhere, and screes and
- * gullies down them. Everything here is tens of units across, because it is
- * never seen from nearer than a few hundred.
- */
-export function fell (seen: Seen): Surface {
-  const beds  = grain(seen, [ 0.012, 0.085, 0.012 ])
-  const gully = grain(seen, [ 0.05, 0.008, 0.05 ])
-
-  return {
-    colour: plain => toned(plain, beds.mul(0.6).add(gully.mul(0.4)), 0.42),
-    height: beds.mul(2.4).add(gully.mul(1.6)),
-  }
-}
-
-/**
  * Worked wood: the boat, its mast and oars, the gate. A grain that runs
  * along `run` (a unit direction in the space the texture is read in), dark
  * lines between its years, a knot here and there.

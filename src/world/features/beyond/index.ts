@@ -9,8 +9,9 @@ import { HIGH_WATER } from '../../shared/ground.ts'
 import { LitMaterial } from '../../shared/lit.ts'
 import { developed, printed } from '../../shared/output.ts'
 import type { SnowNodes } from '../../shared/snow.ts'
-import { fell, inWorld } from '../../shared/surface.ts'
+import { inWorld } from '../../shared/surface.ts'
 import type { Feature, World } from '../../world.ts'
+import { range } from './range.ts'
 
 
 /**
@@ -18,11 +19,11 @@ import type { Feature, World } from '../../world.ts'
  * of what reaches the eye is the air's own colour, in world units, and how
  * high over the water the sea mist lies.
  */
-const HALF_HAZE = 900
+const HALF_HAZE = 1500
 const MIST      = 16
 
 /** The most of the far land the haze ever leaves: it is always seen through air. */
-const CLEAREST = 0.2
+const CLEAREST = 0.3
 
 /** How much of the zenith's blue is in the air in front of the land, away from the water. */
 const COOL = 0.3
@@ -41,6 +42,17 @@ const FAR_HEM    = 16
 const FAR_WANDER = [ 0.22, 5 ] as const
 const FAR_LIES   = [ 0.16, 0.5 ] as const
 const FAR_SALT   = [ 0.6, 3 ] as const
+
+/**
+ * The year's own snow, on the tops it never leaves: the heights over high
+ * water its line comes in between, and how far that line wanders, at what
+ * pitch. It reaches down the gullies below it, as it does.
+ */
+const TOPS        = [ 70, 104 ] as const
+const TOPS_WANDER = [ 0.018, 22 ] as const
+
+/** What a crag keeps of a fall outside its hollows, as much more as it is level: a dusting on its ribs. */
+const DUST = 0.06
 
 /**
  * The haze, by hand, in place of the fog: the far land's way to the screen.
@@ -67,13 +79,19 @@ function hazeOver (light: Node<'vec3'>, { horizon, zenith, skyGlow }: DaylightNo
   return mix(developed(light), air, mix(hazed, 1, mist))
 }
 
-/** How much of the island's snow lies on a fragment of the far land. */
-function fallen (snow: SnowNodes): Node<'float'> {
-  const high = positionWorld.y.sub(HIGH_WATER)
-  const line = snow.line.max(0).mul(FAR_RISE)
+/**
+ * How much snow lies on a fragment of the far land: the island's fall, its
+ * line climbing faster, and the tops' own above that; on what is level
+ * enough to hold it, or in a hollow of the rock that does (`holds`).
+ */
+function fallen (snow: SnowNodes, holds: Node<'float'>): Node<'float'> {
+  const high  = positionWorld.y.sub(HIGH_WATER)
+  const line  = snow.line.max(0).mul(FAR_RISE)
+  const fall  = smoothstep(line, line.add(FAR_HEM), high.add(snow.wander(positionWorld.xz.mul(FAR_WANDER[0])).mul(FAR_WANDER[1])))
+  const tops  = smoothstep(TOPS[0], TOPS[1], high.add(snow.wander(positionWorld.xz.mul(TOPS_WANDER[0])).mul(TOPS_WANDER[1])))
+  const level = smoothstep(FAR_LIES[0], FAR_LIES[1], normalWorldGeometry.y)
 
-  return smoothstep(line, line.add(FAR_HEM), high.add(snow.wander(positionWorld.xz.mul(FAR_WANDER[0])).mul(FAR_WANDER[1])))
-    .mul(smoothstep(FAR_LIES[0], FAR_LIES[1], normalWorldGeometry.y))
+  return max(fall, tops).mul(holds.add(level.mul(DUST)).min(1))
     .mul(smoothstep(FAR_SALT[0], FAR_SALT[1], high))
 }
 
@@ -96,23 +114,26 @@ export function createBeyond (world: World): Feature {
 
     build ({ scene }) {
       // Far outside the clouds the island has: nothing shades it but the hour.
+      // Smooth-shaded: the facets were the style, and at this distance the
+      // shape is in the light a pixel at a time (`range`).
       const material = new LitMaterial(float(1), light => hazeOver(light, world.day.nodes), {
         name:         'beyond',
         vertexColors: true,
-        flatShading:  true,
         roughness:    1,
         metalness:    0,
       })
+      const rock = range(inWorld(world.quality.tier))
 
-      material.finish(fell(inWorld(world.quality.tier)))
+      material.finish(rock.surface)
 
-      // The same frost as the island's, on the far faces the sun has gone from.
-      material.rimes(world.frost.nodes)
+      // No frost: a hoar is too fine to be seen this far off, and it
+      // whitened every face the sun had left, which is all of them that
+      // face the island at sundown. The snow is what lies out there.
 
       // And the same snow: to its shore on a fresh fall, thawing up to its
       // tops; too far off for its pack to be seen, blue in the same shade.
       material.sky = world.day.nodes
-      material.snows(world.snow.nodes, fallen(world.snow.nodes), { dusted: true })
+      material.snows(world.snow.nodes, fallen(world.snow.nodes, rock.holds), { dusted: true })
 
       mesh      = new THREE.Mesh(createBeyondGeometry(world.beyond, world.quality.tier), material)
       mesh.name = 'beyond'

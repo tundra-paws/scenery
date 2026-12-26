@@ -14,23 +14,46 @@ import { PALETTE } from './palette.ts'
  *
  * `mainland` is a long mountain coast across the north-west, where the
  * summer sun goes down behind its peaks rather than into the sea. `headland`
- * is a high fell nearer in at its southern end: from `hero` it stands on the
- * left of the frame with the low sun just clear of its shoulder (a test holds
- * that). `holm` is a lower island to the north, for the summit's view, and
+ * is a wall of peaks nearer in at its southern end: from `hero` it stands on
+ * the left of the frame, its last peak just left of the low sun and the sun
+ * over the notch of its shoulder (a test holds that). `holm` is a lower island to the north, for the summit's view, and
  * `stacks` a few rocks off the headland, nearer and so clearer, that say how
  * far away the rest is.
  */
 export const REACHES: readonly Reach[] = [
   { name: 'mainland', from: -124, to: -38, near: 540, far: 1000, height: 182, peak: -96, breadth: 0.42, grain: 0.0045, seed: 1 },
-  { name: 'headland', from: -120, to: -78, near: 360, far: 620, height: 240, peak: -96, breadth: 1, grain: 0.0042, seed: 4 },
+  { name: 'headland', from: -120, to: -73, near: 360, far: 620, height: 340, peak: -90, breadth: 1, grain: 0.0042, seed: 4 },
   { name: 'holm', from: -16, to: 22, near: 900, far: 1180, height: 52, peak: 2, breadth: 0.42, grain: 0.009, seed: 2 },
   { name: 'stacks', from: -106, to: -92, near: 300, far: 360, height: 40, peak: -99, breadth: 0.42, grain: 0.05, seed: 3 },
 ]
 
-/** Grid cells along and across each reach, by tier: about six units a cell along on desktop. */
-const ALONG: Record<QualityTier, number>  = { mobile: 0.55, desktop: 1, highEnd: 1.4 }
-const CELL                                = 7
-const ACROSS: Record<QualityTier, number> = { mobile: 12, desktop: 20, highEnd: 26 }
+/** Grid cells along and across each reach, by tier: about four and a half units a cell along on desktop. */
+const ALONG: Record<QualityTier, number>  = { mobile: 0.55, desktop: 1, highEnd: 1.3 }
+const CELL                                = 4.4
+const ACROSS: Record<QualityTier, number> = { mobile: 18, desktop: 32, highEnd: 40 }
+
+/**
+ * How the rows crowd toward the near side: the seaward flank is what the
+ * island looks at, and the back of a range is mostly behind its crest.
+ */
+const CROWD = 1.45
+
+/**
+ * The water's work on a mountain: gullies down every flank, furrows of
+ * noise stretched down the fall line (across the reach), so many to a
+ * cycle of the reach's own hills (`pitch`), this much longer than they are
+ * wide (`stretch`), V-cut (`narrow`), and wandering (`wander`, in world
+ * units). They take this share of the height (`depth`) half way up a
+ * slope, where most has run off the ground above, and none on the crest
+ * or at the shore, so a skyline is cut by them only where a spur ends.
+ */
+const GULLY = { pitch: 3.4, stretch: 0.3, narrow: 3, wander: 28, depth: 0.28 } as const
+
+/** How much sharper than the noise's own a range's crests stand: ridges to arêtes. */
+const ARETE = 1.5
+
+/** How a range's flanks fall from its crest: over 1 they steepen toward the top, as ice and frost have cut them. */
+const FLANK = 1.15
 
 /** How much of a reach's height lies under the water at its edges, so every coast shelves into the sea. */
 const SHELF = 0.22
@@ -50,15 +73,6 @@ const SAND  = new THREE.Color(PALETTE.sand)
 const GRASS = new THREE.Color(PALETTE.grass).lerp(new THREE.Color(PALETTE.rock), 0.5)
 const DRY   = new THREE.Color(PALETTE.grassDry).lerp(new THREE.Color(PALETTE.rock), 0.5)
 const ROCK  = new THREE.Color(PALETTE.rock)
-
-/**
- * The year's first snow: the sea's own white, lying on the far tops and
- * nowhere on the island. The heights between which it comes in, and the
- * slopes between which a face is too steep to hold it.
- */
-const SNOW      = new THREE.Color(PALETTE.foam)
-const SNOWLINE  = [ 68, 96 ] as const
-const TOO_STEEP = [ 0.5, 0.78 ] as const
 
 const scratch = new THREE.Color()
 
@@ -109,8 +123,9 @@ export function createLands (seed: number): Land[] {
  * Height of a reach above the water at a bearing and a distance.
  *
  * A ridge along the middle of the reach, highest near `peak`, roughened by
- * ridged noise into peaks and saddles, and shelving under the water at every
- * edge so that each end is a headland and the near side a coast.
+ * ridged noise into peaks and saddles, sharpened into arêtes, its flanks cut
+ * by gullies (`GULLY`), and shelving under the water at every edge so that
+ * each end is a headland and the near side a coast.
  */
 export function landHeight ({ reach, noise }: Land, bearing: number, distance: number): number {
   const along  = (bearing - reach.from) / (reach.to - reach.from)
@@ -126,14 +141,24 @@ export function landHeight ({ reach, noise }: Land, bearing: number, distance: n
   const arc    = THREE.MathUtils.degToRad(bearing) * middle
   const taper  = Math.min(0.45, reach.height * TAPER / (THREE.MathUtils.degToRad(reach.to - reach.from) * middle))
   const ends   = smoothstep(0, taper, along) * (1 - smoothstep(1 - taper, 1, along))
-  const side   = Math.pow(Math.sin(Math.PI * across), 0.7) * (1 - 0.35 * across)
+  const side   = Math.pow(Math.sin(Math.PI * across), FLANK) * (1 - 0.35 * across)
   const peak   = Math.exp(-(((bearing - reach.peak) / ((reach.to - reach.from) * reach.breadth)) ** 2))
 
-  const crest = noise.ridged(arc * reach.grain, distance * reach.grain, 3, 2, 0.4)
+  const crest = noise.ridged(arc * reach.grain, distance * reach.grain, 3, 2, 0.4) ** ARETE
   const hills = noise.fbm(arc * reach.grain * 2.3 + 11, distance * reach.grain * 2.3, 3)
   const rise  = (0.3 + 0.7 * peak) * (0.4 + 0.6 * crest) + 0.1 * hills
+  const shape = ends * side
 
-  return reach.height * ((1 + SHELF) * ends * side * rise - SHELF)
+  return reach.height * ((1 + SHELF) * shape * rise * (1 - GULLY.depth * gulliesAt(noise, arc, distance, reach.grain) * 4 * shape * (1 - shape)) - SHELF)
+}
+
+/** How deep in a gully a place on a reach lies, 0 on a spur, 1 at a gully's floor (`GULLY`). */
+function gulliesAt (noise: Noise2D, arc: number, distance: number, grain: number): number {
+  const pitch  = grain * GULLY.pitch
+  const wander = noise.sample(distance * pitch * 0.35 + 53, arc * pitch * 0.35) * GULLY.wander
+  const furrow = noise.sample((arc + wander) * pitch + 37, distance * pitch * GULLY.stretch)
+
+  return (1 - Math.abs(furrow)) ** GULLY.narrow
 }
 
 /**
@@ -166,16 +191,14 @@ export function createSkyline (lands: readonly Land[]): (bearing: number) => num
   }
 }
 
-/** What the far ground is made of, as a colour: the island's own bands, coarser, and snow on the highest of it. */
+/** What the far ground is made of, as a colour: the island's own bands, coarser, and bare rock up high. */
 function colourAt (height: number, slope: number, reach: Reach, out: THREE.Color): THREE.Color {
   out.copy(SAND)
   out.lerp(GRASS, smoothstep(0.5, 3, height))
   out.lerp(DRY, smoothstep(0.3, 0.6, height / reach.height))
 
-  out.lerp(ROCK, smoothstep(0.35, 0.7, slope))
-
-  // A dusting on the tops, off the steepest faces: only the mountain coast is high enough.
-  return out.lerp(SNOW, smoothstep(SNOWLINE[0], SNOWLINE[1], height) * (1 - smoothstep(TOO_STEEP[0], TOO_STEEP[1], slope)))
+  // Rock wherever it is steep, and all of the high ground: the snow on it is the material's.
+  return out.lerp(ROCK, Math.max(smoothstep(0.08, 0.25, slope), smoothstep(0.12, 0.3, height / reach.height)))
 }
 
 /** One reach as a grid of positions and colours, appended to the arrays, and the indices of its cells that show. */
@@ -186,11 +209,12 @@ function appendReach (land: Land, tier: QualityTier, positions: number[], colour
   const rows              = ACROSS[tier]
   const first             = positions.length / 3
   const heights: number[] = []
+  const distances         = Array.from({ length: rows + 1 }, (_, row) => THREE.MathUtils.lerp(reach.near, reach.far, (row / rows) ** CROWD))
 
   for (let row = 0; row <= rows; row += 1)
     for (let column = 0; column <= columns; column += 1) {
       const bearing  = THREE.MathUtils.lerp(reach.from, reach.to, column / columns)
-      const distance = THREE.MathUtils.lerp(reach.near, reach.far, row / rows)
+      const distance = distances[row]!
       const [ x, z ] = heading(bearing)
       const height   = landHeight(land, bearing, distance)
 
@@ -203,7 +227,8 @@ function appendReach (land: Land, tier: QualityTier, positions: number[], colour
   for (let row = 0; row <= rows; row += 1)
     for (let column = 0; column <= columns; column += 1) {
       const here   = row * side + column
-      const across = (heights[Math.min(row + 1, rows) * side + column]! - heights[Math.max(row - 1, 0) * side + column]!) / ((reach.far - reach.near) / rows * 2)
+      const over   = distances[Math.min(row + 1, rows)]! - distances[Math.max(row - 1, 0)]!
+      const across = (heights[Math.min(row + 1, rows) * side + column]! - heights[Math.max(row - 1, 0) * side + column]!) / over
       const along  = (heights[row * side + Math.min(column + 1, columns)]! - heights[row * side + Math.max(column - 1, 0)]!) / (span / columns * 2)
       const slope  = 1 - 1 / Math.hypot(along, across, 1)
 
@@ -244,7 +269,8 @@ export function createBeyondGeometry (lands: readonly Land[], tier: QualityTier)
   return geometry
 }
 
-// perf: built once, at boot. 3k triangles on mobile, 9k on desktop, 16k on
-// highEnd for all four reaches; the cells under the sea are left out. The
+// perf: built once, at boot. 5k triangles on mobile, 16k on desktop, 26k on
+// highEnd for all four reaches; the cells under the sea are left out. Each
+// height is two noises more for the gullies. The
 // skyline is a table of a few hundred bearings, marched once; asking it is a
 // lookup and a lerp, once a step.
