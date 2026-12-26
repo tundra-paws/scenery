@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-26T04:21:23.488Z",
+  "updated": "2026-12-26T06:21:48.610Z",
   "iterations": [
     {
       "id": 1,
@@ -2929,6 +2929,54 @@
       },
       "three": "0.184.0",
       "distHash": "290743ca50b74027f03833601b28e582ecb6f7d5dafbd555be718bf8bc3fb77e",
+      "withdrawn": false
+    },
+    {
+      "id": 62,
+      "dir": "i/0062/",
+      "date": "2026-12-26",
+      "sha": "3044d4d87c8217c7b2bf6bc563cec9d049c8b138",
+      "title": "The far land made real: peaks cut by gullies, snow down them, rock between",
+      "summary": "The mountains over the sound were smooth faceted heaps, white all over and lost in the haze. Now arêtes and gullies, rock ribs and snow in the couloirs, and a peak beside the low sun in hero.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-26-the-far-land-made-real.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 140,
+          "triangles": 636632,
+          "live": {
+            "buffers": 756,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 160
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 238520,
+          "live": {
+            "buffers": 526,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 101
+          }
+        }
+      },
+      "bytes": {
+        "new": 613306,
+        "site": 24847319
+      },
+      "three": "0.184.0",
+      "distHash": "1c021bcafceab8e7b2bc5eb50f1b7c1d4df1d97e47d4d26d5a94dd6b9068a579",
       "withdrawn": false
     }
   ]
