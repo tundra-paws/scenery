@@ -1,5 +1,4 @@
 // src/world/shared/shafts.ts
-import type { SeededRng } from 'threejs-scenes'
 
 import type { Ground } from './ground.ts'
 
@@ -28,24 +27,6 @@ export const CLOUDED = [ 0.1, 0.46 ] as const
 
 /** How many rings' worth what stands before the light itself counts for in every bearing's mean. */
 const HEART = 3
-
-/**
- * The high cloud's bars as the light finds them: how long one is along the
- * wind aloft and how far apart two are across it, in world units on their
- * layer; how many of each before the picture repeats; and the values of its
- * noise between which a bar comes in.
- */
-const VEIL_STREAK = 1100
-const VEIL_BAR    = 420
-const VEIL_CELLS  = [ 32, 64 ] as const
-const VEIL_BANDS  = [ 0.5, 0.68 ] as const
-
-/** The high cloud's bars, as something to ask. */
-export interface Veil {
-
-  /** How much of a bar is over a place on their layer, 0 to 1, before the wind aloft has moved it. */
-  at (x: number, z: number): number
-}
 
 /** A direction, as a unit vector. */
 export interface Toward {
@@ -248,36 +229,7 @@ export function cloudShade (picture: Uint8Array, side: number, span: number): (x
   return (x, z) => shade[picture[wrap(Math.floor((z + span / 2) * texel), side) * side + wrap(Math.floor((x + span / 2) * texel), side)]!]!
 }
 
-/**
- * The bars of the high cloud as the light finds them: a picture of streaks
- * drawn out along `along` (the wind aloft) and a bar's width apart across
- * it, that repeats. Not the dome's own ripples (`shared/cirrus.ts`), which
- * are worked out a pixel on the GPU and cannot be asked here: their kind,
- * fewer and bolder, laid where the light has to come through them.
- */
-export function createVeil (rng: SeededRng, along: readonly [number, number]): Veil {
-  const [ columns, rows ] = VEIL_CELLS
-  const values            = Float32Array.from({ length: columns * rows }, () => rng.range(0, 1))
-
-  return {
-    at (x, z) {
-      const u      = (x * along[0] + z * along[1]) / VEIL_STREAK
-      const v      = (z * along[0] - x * along[1]) / VEIL_BAR
-      const column = Math.floor(u)
-      const row    = Math.floor(v)
-      const across = ease(u - column)
-      const down   = ease(v - row)
-      const a      = values[wrap(row, rows) * columns + wrap(column, columns)]!
-      const b      = values[wrap(row, rows) * columns + wrap(column + 1, columns)]!
-      const c      = values[wrap(row + 1, rows) * columns + wrap(column, columns)]!
-      const d      = values[wrap(row + 1, rows) * columns + wrap(column + 1, columns)]!
-      const value  = (a * (1 - across) + b * across) * (1 - down) + (c * (1 - across) + d * across) * down
-
-      return ease(Math.min(Math.max((value - VEIL_BANDS[0]) / (VEIL_BANDS[1] - VEIL_BANDS[0]), 0), 1))
-    },
-  }
-}
-
+/** The rays round the light, `rounds` bearings by `reaches` rings out to `CAP`: what stands in its way, laid each frame (`Rays.lay`). */
 export function createRays (rounds: number, reaches: number): Rays {
   const bytes = new Uint8Array(rounds * reaches)
   const ring  = CAP * Math.PI / 180 / reaches

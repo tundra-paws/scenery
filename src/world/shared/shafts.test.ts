@@ -2,14 +2,13 @@
 import { describe, expect, test } from 'bun:test'
 
 import * as THREE from 'three'
-import { createSeededRng } from 'threejs-scenes/primitives'
 
 import { bakeCloudShadow } from './cloud-shadow.ts'
 import { DAY, sunAt } from './daylight.ts'
 import { createGround } from './ground.ts'
 import type { Ground } from './ground.ts'
-import { CAP, LOWEST, cloudShade, createCeiling, createRays, createVeil, risen, riseOf } from './shafts.ts'
-import { ALOFT, WEATHER_SPAN } from './wind.ts'
+import { CAP, LOWEST, cloudShade, createCeiling, createRays, risen, riseOf } from './shafts.ts'
+import { WEATHER_SPAN } from './wind.ts'
 import { WORLD_SEED } from '../world.ts'
 
 
@@ -136,48 +135,6 @@ describe('the low clouds, as the light finds them', () => {
 
   test('come round on the far side of the weather\'s square', () => {
     expect(lost(100 + WEATHER_SPAN, -50 - WEATHER_SPAN)).toBe(1)
-  })
-})
-
-describe('the high cloud\'s bars', () => {
-  const veil = createVeil(createSeededRng(7), ALOFT)
-
-  test('are the same from the same seed, and cover some of the sky and not all of it', () => {
-    const again = createVeil(createSeededRng(7), ALOFT)
-
-    let covered = 0
-    let count   = 0
-
-    for (let x = -3000; x < 3000; x += 37)
-      for (let z = -3000; z < 3000; z += 41) {
-        const bar = veil.at(x, z)
-
-        expect(bar).toBe(again.at(x, z))
-        expect(bar).toBeGreaterThanOrEqual(0)
-        expect(bar).toBeLessThanOrEqual(1)
-
-        covered += bar
-        count   += 1
-      }
-
-    expect(covered / count).toBeGreaterThan(0.12)
-    expect(covered / count).toBeLessThan(0.5)
-  })
-
-  test('are drawn out along the wind aloft', () => {
-    // How far a bar's value changes over a short step, along the wind and across it.
-    let along  = 0
-    let across = 0
-
-    for (let step = 0; step < 400; step += 1) {
-      const x = step * 53 % 2000 - 1000
-      const z = step * 97 % 2000 - 1000
-
-      along  += Math.abs(veil.at(x + ALOFT[0] * 60, z + ALOFT[1] * 60) - veil.at(x, z))
-      across += Math.abs(veil.at(x - ALOFT[1] * 60, z + ALOFT[0] * 60) - veil.at(x, z))
-    }
-
-    expect(across).toBeGreaterThan(along * 1.5)
   })
 })
 

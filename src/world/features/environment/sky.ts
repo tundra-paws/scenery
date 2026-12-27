@@ -46,7 +46,7 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes, dust: No
   // has only the moon to catch, and is fainter.
   const high   = highCloud(direction, wind.aloft)
   const veil   = high.cover.mul(day.night.mul(-NIGHT_THINS).add(1))
-  const veiled = mix(dome, cirrusColour(direction, day.cloudLit, day.cloudShade, day.bodyDirection), veil)
+  const veiled = mix(dome, cirrusColour(direction, high, { lit: day.cloudLit, shade: day.cloudShade, body: day.bodyDirection, sun: day.sunDirection, disc: day.sunDisc }), veil)
   const dimmed = veil.mul(-0.5).add(1)
   const sunlit = day.sunDisc.mul(pow(sun, 420).mul(1.6)
     .mul(risen)
@@ -92,6 +92,6 @@ export function createSkyMaterial (day: DaylightNodes, wind: WindNodes, dust: No
   return material
 }
 
-// perf: one draw call for the dome; a fragment is the high cloud's five
-// value noises and three powers, the ring's arc cosine, and the pillar's
+// perf: one draw call for the dome; a fragment is the high cloud's
+// (`shared/cirrus.ts`: four value noises and thirty hashes), the ring's arc cosine, and the pillar's
 // arc sine and two exponentials.

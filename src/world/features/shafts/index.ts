@@ -2,10 +2,11 @@
 import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
 
+import { fieldToward } from '../../shared/cirrus.ts'
 import { CLOUD_BASE } from '../../shared/cloud-shadow.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
-import { CAP, cloudShade, createCeiling, createRays, createVeil, risen, riseOf } from '../../shared/shafts.ts'
-import { ALOFT, WEATHER_SPAN } from '../../shared/wind.ts'
+import { CAP, cloudShade, createCeiling, createRays, risen, riseOf } from '../../shared/shafts.ts'
+import { WEATHER_SPAN } from '../../shared/wind.ts'
 import type { Feature, World } from '../../world.ts'
 import { DWINDLE } from '../clouds/material.ts'
 import { createShaftMaterial } from './material.ts'
@@ -59,14 +60,9 @@ const REACHES: Record<QualityTier, number> = { mobile: 24, desktop: 40, highEnd:
 /** How far over the top of a low cloud's flat base its heap is looked for again: a cloud low on the sky is seen from the side. */
 const HEAPED = 16
 
-/**
- * The high cloud's bars: how high their layer is taken to lie, how much of
- * the light a bar takes, and the heights of a line of sight (as its
- * direction's y) between which they come in over the horizon.
- */
-const VEIL_HEIGHT  = 700
-const VEIL         = 0.85
-const VEIL_HORIZON = [ 0.02, 0.1 ] as const
+/** How much of the light the high cloud's field takes where it is whole, and the height of a line of sight (as its direction's y) under which nothing stands in the light's way. */
+const VEIL    = 0.85
+const HORIZON = 0.02
 
 /** Module-scope scratch, so a frame allocates nothing. */
 const eye = new THREE.Vector3()
@@ -182,11 +178,10 @@ export function createShaftsFeature (world: World): Feature {
   return {
     name: 'shafts',
 
-    build ({ scene, rng }) {
+    build ({ scene }) {
       const { tier } = world.quality
       const ceiling  = createCeiling(world.ground, world.tide.low)
       const rays     = createRays(ROUNDS[tier], REACHES[tier])
-      const veil     = createVeil(rng.fork('shafts:veil'), ALOFT)
 
       let read: THREE.Texture | null            = null
       let low: (x: number, z: number) => number = () => 0
@@ -231,7 +226,7 @@ export function createShaftsFeature (world: World): Feature {
         const clear = low
 
         rays.lay((x, y, z) => {
-          if (y < VEIL_HORIZON[0])
+          if (y < HORIZON)
             return 0
 
           // A low cloud that way: where the line of sight comes to their
@@ -243,11 +238,8 @@ export function createShaftsFeature (world: World): Feature {
           const there = 1 - eased(DWINDLE[0], DWINDLE[1], Math.hypot(baseX, baseZ))
           const cloud = Math.max(clear(baseX - drift.x, baseZ - drift.y), clear(heapX - drift.x, heapZ - drift.y)) * there
 
-          // And a bar of the high cloud, far over it.
-          const reach = (VEIL_HEIGHT - eye.y) / y
-          const bar   = veil.at(eye.x + x * reach - aloft.x, eye.z + z * reach - aloft.y) * eased(VEIL_HORIZON[0], VEIL_HORIZON[1], y)
-
-          return 1 - (1 - cloud) * (1 - VEIL * bar)
+          // And the high cloud's field, far over it: the dome's own.
+          return 1 - (1 - cloud) * (1 - VEIL * fieldToward(x, y, z, aloft.x, aloft.y))
         }, uniforms.uShaftCentre.value)
 
         fan.needsUpdate = true
