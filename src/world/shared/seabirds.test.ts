@@ -10,11 +10,12 @@ import { WORLD_SEED } from '../world.ts'
 import { DAY, elevationAt } from './daylight.ts'
 import { createGround } from './ground.ts'
 import { createPath } from './path.ts'
-import { RAFT, createSeabirds } from './seabirds.ts'
+import { RAFT, createSeabirds, findPerches } from './seabirds.ts'
 import type { Afloat, Stance } from './seabirds.ts'
 import { createSkerry } from './skerry.ts'
 import { RANGE } from './tide.ts'
 import { createWind } from './wind.ts'
+import { createWreck } from './wreck.ts'
 
 
 describe('the birds the sea sends', () => {
@@ -107,6 +108,32 @@ describe('the birds the sea sends', () => {
     for (const view of VIEWS)
       if (Math.hypot(view.at[0] - RAFT.x, view.at[1] - RAFT.z) < most + 3)
         expect(view.height).toBeGreaterThan(3)
+  })
+
+  test('scarfs stand on the wreck\'s bones, dry at the top of the tide, apart, fewer on a phone, wings out at second ten', () => {
+    const bones  = createWreck(ground, WORLD_SEED)
+    const wreck  = { bones, highWater: ground.waterLevel }
+    const aboard = createSeabirds(skerry, wind.direction, WORLD_SEED, 'desktop', wreck)
+    const phone  = createSeabirds(skerry, wind.direction, WORLD_SEED, 'mobile', wreck)
+    const heads  = [ bones.stem.at(-1)!, bones.mast[1], ...bones.frames.flatMap(frame => [ ...frame.low, ...frame.high ]) ]
+
+    expect(birds.aboard.length).toBe(0)
+    expect(aboard.scarfs).toEqual(birds.scarfs)
+    expect(aboard.aboard.length).toBe(4)
+    expect(phone.aboard.length).toBe(2)
+    expect(findPerches(bones, ground.waterLevel).length).toBeGreaterThanOrEqual(4)
+
+    // The highest of her is her mast's stump, and a bird has it.
+    expect(aboard.aboard[0]).toMatchObject({ x: bones.mast[1][0], y: bones.mast[1][1], z: bones.mast[1][2] })
+
+    aboard.aboard.forEach((scarf, index) => {
+      expect(heads.some(([ x, y, z ]) => Math.hypot(x - scarf.x, y - scarf.y, z - scarf.z) < 1e-6)).toBe(true)
+      expect(scarf.y).toBeGreaterThan(ground.waterLevel + 0.6)
+      expect(aboard.stance(scarf, 10, elevationAt(10), stance).spread).toBeGreaterThan(0.99)
+
+      for (const other of aboard.aboard.slice(index + 1))
+        expect(Math.hypot(scarf.x - other.x, scarf.y - other.y, scarf.z - other.z)).toBeGreaterThan(1.5)
+    })
   })
 
   test('they sleep by night with their heads laid back', () => {

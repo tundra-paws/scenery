@@ -3,6 +3,7 @@ import * as THREE from 'three'
 
 import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
+import { createFeathers } from '../../shared/plumage.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { createBlockGeometry } from '../../shared/stone.ts'
@@ -40,9 +41,6 @@ import type { Tender } from './tender.ts'
 
 /** The day's fish, still in the small boat: where the heap lies in her own frame (between her after thwarts, on her bottom boards), how big it is, and how much narrower across her than along. */
 const CARGO = { along: -0.75, up: 0.04, radius: 1.1, tall: 0.42, beam: 0.72 } as const
-
-/** The share of a low sun behind a bird that comes through its wings: a white one glows. */
-const FEATHERS = 0.85
 
 /**
  * The fishing: what the sea is worked from.
@@ -135,18 +133,12 @@ export function createPierFeature (world: World): Feature {
         tender.mesh.castShadow = false
       }
 
-      // The gulls are lit as the starlings are, a plain material with a
-      // colour to each lump; but a wing is thin, and a white one between the
-      // eye and a low sun glows as the sail does (`letThrough`, which takes
-      // the colour twice: a black wing lets nothing through).
-      const feathers = createLitMaterial(world, { name: 'pier-gulls' })
-
-      feathers.sheds()
-      feathers.letThrough(FEATHERS)
+      // Every bird of the shore is drawn in the one mesh, in feathers (`shared/plumage.ts`).
+      const feathers = createFeathers(world, 'pier-gulls')
 
       const level = (): number => world.tide.level.value
 
-      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, 'pier-gulls', together(createGullGuests(createCatchGulls(world.catch, world.wind.direction, world.seed, quality.tier)), createGullGuests(createStackGulls(world.stack, world.wind.direction, world.seed, quality.tier)), createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
+      gulls = createFlight(createGulls(pier, findPerches(pier), world.wind.direction, world.seed, quality.tier), feathers, quality.tier, 'pier-gulls', together(createGullGuests(createCatchGulls(world.catch, world.wind.direction, world.seed, quality.tier)), createGullGuests(createStackGulls(world.stack, world.wind.direction, world.seed, quality.tier)), createBirds(world.yair, ground, createYairGulls(world.yair, world.wind.direction, world.seed, quality.tier), level), createSeabirdGuests(world.seabirds, world.wind.direction, level), createGannetGuests(world.gannets), createStringGuests(world.string)))
 
       if (phone)
         keepOutOfMirror(gulls.mesh)

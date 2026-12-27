@@ -4,15 +4,17 @@ import * as THREE from 'three'
 import { createGeese } from '../../shared/geese.ts'
 import type { Geese, Wingbeat } from '../../shared/geese.ts'
 import { commitInstances, disposeInstances } from '../../shared/instances.ts'
-import { createLitMaterial } from '../../shared/lit.ts'
-import { createLumpGeometry } from '../../shared/lump.ts'
+import { bird, createBirdGeometry, lump, mark, posed, wing } from '../../shared/lump.ts'
+import type { Marks } from '../../shared/lump.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
+import { createFeathers } from '../../shared/plumage.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
-/** The lumps a goose is drawn in: its body, its neck held out before it, and a wing each side. */
+/** The lumps a goose is drawn in: its body, its neck held out before it, and a wing each side; and the rings each is cut in: they are far off. */
 const LUMPS = 4
+const RINGS = 2
 
 /** How much over life-size a goose is drawn: they are only ever seen from far below, and a skein has to read as birds. */
 const DRAWN = 1.3
@@ -25,7 +27,11 @@ const DRAWN = 1.3
  */
 const BODY = [ 0.21, 0.19, 0.62 ] as const
 const NECK = [ 0.075, 0.075, 0.47 ] as const
-const WING = { half: 0.72, chord: 0.3, thick: 0.035, root: 0.12 } as const
+const WING = { half: 0.76, chord: 0.26, thick: 0.035, root: 0.12 } as const
+
+/** How far a wing's wrist stands over the line from shoulder to tip, as a share of half its length, and how much more with the wing low, about to come up. */
+const BENT = 0.12
+const FLEX = 0.2
 
 /**
  * The grey goose's two colours, both the island's own: the rock's grey gone
@@ -36,6 +42,18 @@ const GREY  = new THREE.Color(PALETTE.rock).lerp(new THREE.Color(PALETTE.moorit)
 const WINGS = new THREE.Color(PALETTE.rock).lerp(new THREE.Color(PALETTE.moorit), 0.45)
   .lerp(new THREE.Color(PALETTE.face), 0.4)
 
+/**
+ * A goose's feathers (`shared/plumage.ts`), a lump each: a barred body,
+ * pale under and white at the stern; a neck with a bill of horn on the end
+ * of it; and wings whose flight feathers are darker than their coverts.
+ */
+const PLUMAGE: readonly (readonly [THREE.Color, Marks])[] = [
+  [ GREY, { under: 0.6, edge: 0.5, bars: 0.9 }],
+  [ GREY, { tip: -0.16, bars: 0.4 }],
+  [ WINGS, { edge: -0.8, bars: 0.8 }],
+  [ WINGS, { edge: -0.8, bars: 0.8 }],
+]
+
 /** The way a bird looks, in its own frame: a wing is lifted by turning it about this. */
 const AHEAD = new THREE.Vector3(1, 0, 0)
 
@@ -45,18 +63,10 @@ const FORE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0),
 
 /** Module-scope scratch, so a step allocates nothing. */
 const held: Wingbeat = { x: 0, y: 0, z: 0, beat: 0, shown: 0 }
-const bird           = new THREE.Matrix4()
-const part           = new THREE.Matrix4()
 const turn           = new THREE.Euler(0, 0, 0, 'YXZ')
 const spin           = new THREE.Quaternion()
 const place          = new THREE.Vector3()
 const size           = new THREE.Vector3()
-
-/** One lump of a goose, placed and turned in the bird's own frame (x ahead, y up, z to its right) and carried to where the bird is. */
-function lump (mesh: THREE.InstancedMesh, index: number, at: readonly [number, number, number], turned: THREE.Quaternion, scale: readonly [number, number, number]): void {
-  part.compose(place.set(...at), turned, size.set(...scale))
-  mesh.setMatrixAt(index, part.premultiply(bird))
-}
 
 /** Put one goose where it is: body, neck, and the two wings at this moment of their beat. */
 function poseGoose (mesh: THREE.InstancedMesh, index: number, yaw: number, scale: number, { x, y, z, beat }: Wingbeat): void {
@@ -68,7 +78,7 @@ function poseGoose (mesh: THREE.InstancedMesh, index: number, yaw: number, scale
 
   for (const hand of [ -1, 1 ]) {
     spin.setFromAxisAngle(AHEAD, hand > 0 ? -beat : Math.PI + beat)
-    lump(mesh, index + 2 + (hand + 1) / 2, [ 0.06, 0.08 + WING.half * Math.sin(beat), hand * (WING.root + WING.half * Math.cos(beat)) ], spin, [ WING.chord, WING.thick, WING.half ])
+    wing(mesh, index + 2 + (hand + 1) / 2, [ 0.06, 0.08 + WING.half * Math.sin(beat), hand * (WING.root + WING.half * Math.cos(beat)) ], spin, [ WING.chord, WING.thick, WING.half ], hand, 1, BENT - FLEX * Math.sin(beat))
   }
 }
 
@@ -83,7 +93,7 @@ function fly (mesh: THREE.InstancedMesh, geese: Geese, time: number): void {
       index += LUMPS
     }
 
-  mesh.instanceMatrix.needsUpdate = true
+  posed(mesh)
 }
 
 /**
@@ -93,9 +103,9 @@ function fly (mesh: THREE.InstancedMesh, geese: Geese, time: number): void {
  *
  * The back end of the year, overhead: nobody's birds, bound somewhere else,
  * and gone over the bay before the next is in sight. One instanced mesh,
- * four faceted lumps to a bird (the gulls' own lump), never a model of a
- * goose; lit as the gulls and the starlings are, and so drawn with their
- * program.
+ * four lumps to a bird (the gulls' own, `shared/lump.ts`): a round body, a
+ * neck, and wings unfolded from lumps, bending as they beat; in the
+ * feathers every bird is drawn in (`shared/plumage.ts`), and their program.
  */
 export function createGeeseFeature (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
@@ -109,23 +119,21 @@ export function createGeeseFeature (world: World): Feature {
 
       const count = geese.skeins.reduce((sum, skein) => sum + skein.birds.length, 0)
 
-      const feathers = createLitMaterial(world, { name: 'geese' })
+      mesh               = new THREE.InstancedMesh(createBirdGeometry(RINGS, count * LUMPS), createFeathers(world, 'geese'), count * LUMPS)
+      mesh.name       = 'geese'
+      mesh.castShadow = false
 
-      // Rain runs off a feather: drawn as the starlings and the gulls are.
-      feathers.sheds()
-
-      mesh               = new THREE.InstancedMesh(createLumpGeometry(), feathers, count * LUMPS)
-      mesh.name          = 'geese'
-      mesh.castShadow    = false
-      mesh.receiveShadow = false
+      // Nothing is over them to shade them: but a mesh that takes no shadow is a program of its own.
+      mesh.receiveShadow = true
       mesh.frustumCulled = false
 
-      for (let index = 0; index < count * LUMPS; index += 1)
-        mesh.setColorAt(index, index % LUMPS < 2 ? GREY : WINGS)
+      for (let index = 0; index < count * LUMPS; index += 1) {
+        mesh.setColorAt(index, PLUMAGE[index % LUMPS]![0])
+        mark(mesh, index, PLUMAGE[index % LUMPS]![1])
+      }
 
-      // A phone's sea does not give them back: they are high, small and soon gone.
-      if (world.quality.tier === 'mobile')
-        keepOutOfMirror(mesh)
+      // The sea does not give them back: they are high, small and soon gone.
+      keepOutOfMirror(mesh)
 
       fly(mesh, geese, 0)
       commitInstances(mesh)
@@ -145,6 +153,6 @@ export function createGeeseFeature (world: World): Feature {
   }
 }
 
-// perf: cheap — one draw call (two with the sea's mirror, off a phone) and no
-// shadow pass: 32 triangles a bird, 1.8k for the 55 on desktop, 1k for a
+// perf: cheap — one draw call and no shadow pass, nor any in the sea's
+// mirror: 64 triangles a bird, 3.5k for the 55 on desktop, 2.1k for a
 // phone's 33. A step is four sines and four matrices a bird.

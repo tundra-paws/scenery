@@ -1,12 +1,22 @@
 // src/world/shared/seabirds.ts
-import type { QualityTier } from 'threejs-scenes'
+import type { QualityTier, SeededRng } from 'threejs-scenes'
 import { createSeededRng, smoothstep } from 'threejs-scenes/primitives'
 
 import type { Skerry } from './skerry.ts'
+import type { Point, Wreck } from './wreck.ts'
 
 /** How many scarfs stand on the skerry, and how many eiders ride the bay. A phone gets the idea of them. */
 const SCARFS: Record<QualityTier, number> = { mobile: 4, desktop: 7, highEnd: 7 }
 const EIDERS: Record<QualityTier, number> = { mobile: 4, desktop: 7, highEnd: 9 }
+
+/**
+ * And how many stand on the wreck: on the heads of her stem, her mast's
+ * stump and her frames, which the flood never covers. A head has to stand
+ * this far over high water to be dry at the top of the tide, and this far
+ * from the next bird's.
+ */
+const ABOARD: Record<QualityTier, number> = { mobile: 2, desktop: 4, highEnd: 4 }
+const PERCH                               = { dry: 0.7, apart: 1.7 } as const
 
 /**
  * A scarf's day: it stands with its wings held out to dry for most of a
@@ -31,6 +41,19 @@ export const RAFT = { x: 66.8, z: 79.8, reach: [ 0.8, 0.5 ], round: 170, spread:
 /** How far a bird strays from its place in the raft, and how far its head swings off the wind. */
 const STRAY = 0.22
 const IDLES = 0.75
+
+/** A place a bird stands: on the rock, or on a timber's head. */
+interface Roost {
+  x: number
+  y: number
+  z: number
+}
+
+/** The wreck, to a bird: her bones, and the height of the sea at the top of the tide, which a perch has to clear. */
+interface Stranded {
+  bones:     Wreck
+  highWater: number
+}
 
 /** A scarf: where it stands on the rock and which way, how big, and its own time. */
 export interface Scarf {
@@ -77,8 +100,9 @@ export interface Afloat {
 }
 
 /**
- * What the sea sends: scarfs on the skerry, standing with their wings held
- * out to dry, and a raft of eiders riding the bay.
+ * What the sea sends: scarfs on the skerry and on the wreck's bones,
+ * standing with their wings held out to dry, and a raft of eiders riding
+ * the bay.
  *
  * A layout and a clock, DOM-free and GPU-free like the seals': the feature
  * draws it and the tests ask it where everything is. Nobody's, like the
@@ -87,6 +111,9 @@ export interface Afloat {
 export interface Seabirds {
   readonly scarfs: readonly Scarf[]
   readonly eiders: readonly Eider[]
+
+  /** The scarfs that stand on the wreck's bones, highest first: none, with no wreck. */
+  readonly aboard: readonly Scarf[]
 
   /** How `scarf` holds itself at `time`, the sun `elevation` degrees up. */
   stance (scarf: Scarf, time: number, elevation: number, out: Stance): Stance
@@ -100,11 +127,9 @@ function spell (at: number, from: number, to: number, ease: number): number {
   return smoothstep(from, from + ease, at) * (1 - smoothstep(to - ease, to, at))
 }
 
-/** The scarfs, one to a roost, highest first: each head to wind, more or less, as a bird drying its wings stands. */
-function standScarfs (skerry: Skerry, upwind: number, seed: number, count: number): Scarf[] {
-  const rng = createSeededRng(seed).fork('seabirds:scarfs')
-
-  return skerry.roosts.slice(0, count).map((roost): Scarf => ({
+/** A scarf on each of `roosts`: each head to wind, more or less, as a bird drying its wings stands. */
+function standOn (roosts: readonly Roost[], upwind: number, rng: SeededRng): Scarf[] {
+  return roosts.map((roost): Scarf => ({
     x:      roost.x,
     y:      roost.y,
     z:      roost.z,
@@ -115,6 +140,22 @@ function standScarfs (skerry: Skerry, upwind: number, seed: number, count: numbe
     folded: rng.range(...DRIES.folded),
     night:  rng.range(...NIGHT),
   }))
+}
+
+/**
+ * Where a bird can stand on the wreck, highest first: the head of her
+ * stem, the top of her mast's stump, and the heads of her frames, such as
+ * stand clear of high water and of each other.
+ */
+export function findPerches ({ stem, mast, frames }: Wreck, highWater: number): Roost[] {
+  const heads   = [ stem.at(-1)!, mast[1], ...frames.flatMap(frame => [ frame.low.at(-1), frame.high.at(-1) ]) ].filter((head): head is Point => head !== undefined)
+  const perches = [] as Roost[]
+
+  for (const [ x, y, z ] of heads.sort((a, b) => b[1] - a[1]))
+    if (y >= highWater + PERCH.dry && perches.every(other => Math.hypot(other.x - x, other.y - y, other.z - z) >= PERCH.apart))
+      perches.push({ x, y, z })
+
+  return perches
 }
 
 /** The eiders' places in the raft: each looked for until it is clear of the others, drakes and ducks turn about. */
@@ -134,13 +175,14 @@ function gatherEiders (seed: number, count: number): Eider[] {
   return eiders
 }
 
-export function createSeabirds (skerry: Skerry, wind: readonly [number, number], seed: number, tier: QualityTier): Seabirds {
+export function createSeabirds (skerry: Skerry, wind: readonly [number, number], seed: number, tier: QualityTier, wreck?: Stranded): Seabirds {
   // A bird at rest looks into the wind: as three turns it about the upright.
   const upwind = Math.atan2(wind[1], -wind[0])
 
   return {
-    scarfs: standScarfs(skerry, upwind, seed, SCARFS[tier]),
+    scarfs: standOn(skerry.roosts.slice(0, SCARFS[tier]), upwind, createSeededRng(seed).fork('seabirds:scarfs')),
     eiders: gatherEiders(seed, EIDERS[tier]),
+    aboard: wreck ? standOn(findPerches(wreck.bones, wreck.highWater).slice(0, ABOARD[tier]), upwind, createSeededRng(seed).fork('seabirds:aboard')) : [],
 
     stance (scarf, time, elevation, out) {
       const at    = ((time / scarf.round + scarf.phase) % 1 + 1) % 1
@@ -169,5 +211,5 @@ export function createSeabirds (skerry: Skerry, wind: readonly [number, number],
   }
 }
 
-// perf: trivial — a dozen birds, laid out once. `stance` and `afloat` are
+// perf: trivial — a score of birds, laid out once. `stance` and `afloat` are
 // half a dozen sines each.

@@ -261,6 +261,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
   const yard    = createYard(ground, path, shelter)
   const wood    = createWood({ ground, summit, path, shelter }, seed)
   const skerry  = createSkerry(ground, seed, quality.tier)
+  const wreck   = createWreck(ground, seed)
   const mill    = createMill(ground, path, burn, infield)
   const pier    = createPier(ground, path, wind)
   const noost   = createNoost(ground)
@@ -323,7 +324,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     kelp,
     catch:    drying,
     yair:     createYair(ground, burn),
-    wreck:    createWreck(ground, seed),
+    wreck,
     infield,
     washing,
     wood,
@@ -332,7 +333,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     skerry,
     stack:    createStack(ground, seed, quality.tier),
     ring,
-    seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier),
+    seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier, { bones: wreck, highWater: ground.waterLevel }),
     gannets:  createGannets(ground.waterLevel, seed, quality.tier),
     string:   createScarfString(ground.waterLevel, quality.tier),
     lanterns: createLanterns(ground, path, pier, [ ...peats.road ].reverse(), room),

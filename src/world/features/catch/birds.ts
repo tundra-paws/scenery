@@ -1,7 +1,7 @@
 // src/world/features/catch/birds.ts
 import { elevationAt } from '../../shared/daylight.ts'
 import type { Glide, Gulls } from '../../shared/gulls.ts'
-import { LUMPS, MANTLE, WHITE, poseGull } from '../pier/gulls.ts'
+import { LUMPS, dressGull, poseGull } from '../pier/gulls.ts'
 import type { Guests } from '../pier/gulls.ts'
 
 /** Module-scope scratch, so a step allocates nothing. */
@@ -20,10 +20,7 @@ export function createGullGuests (gulls: Gulls): Guests {
 
     colour (mesh, first) {
       gulls.birds.forEach((_, index) => {
-        mesh.setColorAt(first + index * LUMPS, WHITE)
-        mesh.setColorAt(first + index * LUMPS + 1, WHITE)
-        mesh.setColorAt(first + index * LUMPS + 2, MANTLE)
-        mesh.setColorAt(first + index * LUMPS + 3, MANTLE)
+        dressGull(mesh, first / LUMPS + index)
       })
     },
 
@@ -38,4 +35,4 @@ export function createGullGuests (gulls: Gulls): Guests {
 }
 
 // perf: trivial — no draw call of its own: four lumps a bird in the pier's
-// gulls' mesh, 32 triangles. A step is a dozen sines and four matrices a bird.
+// gulls' mesh, 96 triangles. A step is a dozen sines and four matrices a bird.

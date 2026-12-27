@@ -3,12 +3,13 @@ import * as THREE from 'three'
 
 import { elevationAt } from '../../shared/daylight.ts'
 import type { Gannets, Plunge } from '../../shared/gannets.ts'
-import { bird, lump } from '../../shared/lump.ts'
+import { bird, lump, mark, wing } from '../../shared/lump.ts'
+import type { Marks } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Guests } from '../pier/gulls.ts'
 
-/** The lumps a gannet is drawn in (its body, its head, its tail, and each wing in two), and the white it throws up going in (a spout, two spurts and a ring on the water). */
-const BODY_LUMPS  = 7
+/** The lumps a gannet is drawn in (its body, its head, its tail, and a wing each side), and the white it throws up going in (a spout, two spurts and a ring on the water). */
+const BODY_LUMPS  = 5
 const WHITE_LUMPS = 4
 const LUMPS       = BODY_LUMPS + WHITE_LUMPS
 
@@ -20,12 +21,14 @@ const BIG = 1.6
  * both ends, as half its width, its height and its length; its head and
  * dagger of a bill; its tail; and a wing, long, straight and narrow: its
  * inner part white, its hand black, each this long, and half its width and
- * thickness, and how far out from the middle its root is.
+ * thickness, and how far out from the middle its root is; and how far its
+ * wrist stands over the line from shoulder to tip: hardly, it is the
+ * straightest wing there is.
  */
 const BODY = [ 0.19, 0.17, 0.5 ] as const
 const HEAD = [ 0.1, 0.1, 0.24 ] as const
 const TAIL = [ 0.08, 0.03, 0.26 ] as const
-const WING = { inner: 0.85, hand: 0.7, chord: 0.17, thick: 0.03, root: 0.08 } as const
+const WING = { inner: 0.85, hand: 0.7, chord: 0.15, thick: 0.03, root: 0.08, bent: 0.07 } as const
 
 /** How far a spread wing is held up from level, in radians; how far it moves gliding; and how far labouring up off the sea. */
 const DIHEDRAL = 0.08
@@ -36,10 +39,17 @@ const LABOURS  = 0.55
 const SPOUT = 2
 const RING  = 1.5
 
-/** The gannet's colours: the sea's one cold white, its head washed with the barley's gold, and its hands the flock's near black. */
+/** The gannet's colours: the sea's one cold white, and its head washed with the barley's gold. */
 const WHITE = new THREE.Color(PALETTE.foam)
 const BUFF  = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.barley), 0.45)
-const BLACK = new THREE.Color(PALETTE.face)
+
+/**
+ * Its feathers (`shared/plumage.ts`), a lump each: white all over, a dagger
+ * of a bill and an eye, and the outer two fifths of each wing the flock's
+ * near black: its hands. What it throws up going in is plain white.
+ */
+const HAND: Marks                                         = { tip: 0.42, bars: 0.35 }
+const PLUMAGE: readonly (readonly [THREE.Color, Marks])[] = [[ WHITE, {}], [ BUFF, { tip: -0.36, eye: true }], [ WHITE, {}], [ WHITE, HAND ], [ WHITE, HAND ], [ WHITE, {}], [ WHITE, {}], [ WHITE, {}], [ WHITE, {}]]
 
 /** The turns that lay a lump's point toward the bird's tail, toward its bill, and straight up. */
 const AFT     = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2)
@@ -72,8 +82,8 @@ function poseGannet (mesh: THREE.InstancedMesh, from: number, scale: number, tim
   lump(mesh, from + 1, [ BODY[2] * 0.85, 0.05, 0 ], FORE, HEAD)
   lump(mesh, from + 2, [ -BODY[2] * 1.15, 0.02, 0 ], AFT, TAIL)
 
-  // A wing is two lumps end to end along one line from the shoulder: out to
-  // its own side and a little up, beating; swept back, it lies along the body.
+  // A wing goes out from the shoulder to its own side and a little up,
+  // beating; swept back, it folds to a lump that lies along the body.
   const up    = (DIHEDRAL + (GLIDES + (LABOURS - GLIDES) * beat) * Math.sin(time * 6.5 + phase)) * spread
   const short = 0.35 + 0.65 * spread
 
@@ -81,13 +91,10 @@ function poseGannet (mesh: THREE.InstancedMesh, from: number, scale: number, tim
     tilt.setFromAxisAngle(AHEAD, hand > 0 ? -up : Math.PI + up).slerp(AFT, 1 - spread)
     out.set(0, 0, 1).applyQuaternion(tilt)
 
-    const root  = [ -0.05 * (1 - spread), 0.07, hand * WING.root * spread ] as const
-    const inner = WING.inner * short / 2
-    const outer = WING.hand * short / 2
-    const index = from + 3 + (hand + 1)
+    const root = [ -0.05 * (1 - spread), 0.07, hand * WING.root * spread ] as const
+    const half = (WING.inner + WING.hand) * short / 2
 
-    lump(mesh, index, [ root[0] + out.x * inner, root[1] + out.y * inner, root[2] + out.z * inner ], tilt, [ WING.chord, WING.thick, inner ])
-    lump(mesh, index + 1, [ root[0] + out.x * (inner * 2 + outer), root[1] + out.y * (inner * 2 + outer), root[2] + out.z * (inner * 2 + outer) ], tilt, [ WING.chord * 0.8, WING.thick, outer ])
+    wing(mesh, from + 3 + (hand + 1) / 2, [ root[0] + out.x * half, root[1] + out.y * half, root[2] + out.z * half ], tilt, [ WING.chord, WING.thick, half ], hand, spread, WING.bent)
   }
 }
 
@@ -129,11 +136,9 @@ export function createGannetGuests (gannets: Gannets): Guests {
 
     colour (mesh, first) {
       birds.forEach((_, index) => {
-        const from = first + index * LUMPS
-        const tint = [ WHITE, BUFF, WHITE, WHITE, BLACK, WHITE, BLACK, WHITE, WHITE, WHITE, WHITE ]
-
-        tint.forEach((colour, part) => {
-          mesh.setColorAt(from + part, colour)
+        PLUMAGE.forEach(([ colour, marks ], part) => {
+          mesh.setColorAt(first + index * LUMPS + part, colour)
+          mark(mesh, first + index * LUMPS + part, marks)
         })
       })
     },
@@ -152,6 +157,6 @@ export function createGannetGuests (gannets: Gannets): Guests {
   }
 }
 
-// perf: trivial — eight triangles a lump, eleven lumps a bird, in the pier's
-// gulls' draw call: 620 on a desktop, 350 on a phone. A step is a dozen
-// sines and eleven matrices a bird.
+// perf: trivial — 24 triangles a lump, nine lumps a bird, in the pier's
+// gulls' draw call: 1.5k on a desktop, 860 on a phone. A step is a dozen
+// sines and nine matrices a bird.

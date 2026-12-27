@@ -2,10 +2,10 @@
 import * as THREE from 'three'
 
 import { elevationAt } from '../../shared/daylight.ts'
-import { bird, lump } from '../../shared/lump.ts'
-import { PALETTE } from '../../shared/palette.ts'
+import { bird, lump, wing } from '../../shared/lump.ts'
 import type { ScarfString, Skim } from '../../shared/scarf-string.ts'
 import type { Guests } from '../pier/gulls.ts'
+import { dressScarf } from './birds.ts'
 
 /** The lumps a flying scarf is drawn in: its body, its neck, its head, its tail, and a wing each side. */
 const LUMPS = 6
@@ -23,16 +23,16 @@ const BODY = [ 0.12, 0.11, 0.38 ] as const
 const NECK = [ 0.05, 0.05, 0.19 ] as const
 const HEAD = [ 0.06, 0.055, 0.13 ] as const
 const TAIL = [ 0.07, 0.02, 0.15 ] as const
-const WING = { span: 0.78, chord: 0.15, thick: 0.03, root: 0.06 } as const
+const WING = { span: 0.82, chord: 0.14, thick: 0.03, root: 0.06 } as const
 
 /** How fast it beats, in radians a second, how far each way, and where the beat is centred. A scarf never glides for long. */
 const BEATS  = 10
 const STROKE = 0.55
 const HELD   = 0.08
 
-/** The scarf is the flock's near black all over, its wings a little toward the rock's grey. */
-const BLACK = new THREE.Color(PALETTE.face)
-const SOOTY = new THREE.Color(PALETTE.face).lerp(new THREE.Color(PALETTE.rock), 0.22)
+/** How far a wing's wrist stands over the line from shoulder to tip, as a share of half its length, and how much more as it comes up. */
+const BENT = 0.1
+const FLEX = 0.1
 
 /** The turns that lay a lump's point toward the bird's tail and toward its bill, and the axis a wing beats about. */
 const AFT   = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2)
@@ -62,8 +62,7 @@ export function createStringGuests (string: ScarfString): Guests {
 
     colour (mesh, first) {
       birds.forEach((_, index) => {
-        for (let part = 0; part < LUMPS; part += 1)
-          mesh.setColorAt(first + index * LUMPS + part, part < 4 ? BLACK : SOOTY)
+        dressScarf(mesh, first + index * LUMPS)
       })
     },
 
@@ -81,18 +80,19 @@ export function createStringGuests (string: ScarfString): Guests {
         lump(mesh, from + 2, [ BODY[2] * 0.95 + NECK[2] * 1.7, 0.05, 0 ], FORE, HEAD)
         lump(mesh, from + 3, [ -BODY[2] * 1.2, 0, 0 ], AFT, TAIL)
 
-        const up   = HELD + STROKE * Math.sin(time * BEATS + skimmer.phase)
-        const half = WING.span / 2
+        const stroke = time * BEATS + skimmer.phase
+        const up     = HELD + STROKE * Math.sin(stroke)
+        const half   = WING.span / 2
 
         for (const hand of [ -1, 1 ]) {
           spin.setFromAxisAngle(AHEAD, hand > 0 ? -up : Math.PI + up)
-          lump(mesh, from + 4 + (hand + 1) / 2, [ 0.03, 0.05 + half * Math.sin(up), hand * (WING.root + half * Math.cos(up)) ], spin, [ WING.chord, WING.thick, half ])
+          wing(mesh, from + 4 + (hand + 1) / 2, [ 0.03, 0.05 + half * Math.sin(up), hand * (WING.root + half * Math.cos(up)) ], spin, [ WING.chord, WING.thick, half ], hand, 1, BENT + FLEX * Math.cos(stroke))
         }
       })
     },
   }
 }
 
-// perf: trivial — eight triangles a lump, six lumps a bird, in the pier's
-// gulls' draw call: 530 on a desktop, 340 on a phone. A step is a search of
+// perf: trivial — 24 triangles a lump, six lumps a bird, in the pier's
+// gulls' draw call: 1.6k on a desktop, 1k on a phone. A step is a search of
 // the way, three sines and six matrices a bird.

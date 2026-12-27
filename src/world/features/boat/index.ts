@@ -4,6 +4,7 @@ import { smoothstep } from 'threejs-scenes/primitives'
 
 import { disposeInstances } from '../../shared/instances.ts'
 import { createLitMaterial } from '../../shared/lit.ts'
+import { createFeathers } from '../../shared/plumage.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { inItself } from '../../shared/surface.ts'
 import { WAKE_AGO } from '../../shared/wash.ts'
@@ -218,10 +219,9 @@ export function createBoat (world: World): Feature {
       hull.add(sail.mesh, riding.mesh)
 
       // The gulls that come home with her, lit and drawn as the pier's own are.
-      const feathers = createLitMaterial(world, { name: 'boat-gulls' })
+      const feathers = createFeathers(world, 'boat-gulls')
 
-      feathers.sheds()
-      gulls = createFlight(createFollowers(voyage, world.tide, world.wind.direction, world.seed, world.quality.tier), feathers, 'boat-gulls')
+      gulls = createFlight(createFollowers(voyage, world.tide, world.wind.direction, world.seed, world.quality.tier), feathers, world.quality.tier, 'boat-gulls')
 
       if (world.quality.tier === 'mobile')
         keepOutOfMirror(gulls.mesh)

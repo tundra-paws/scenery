@@ -4,10 +4,11 @@ import * as THREE from 'three'
 import { elevationAt } from '../../shared/daylight.ts'
 import type { Ground } from '../../shared/ground.ts'
 import type { Glide, Gulls } from '../../shared/gulls.ts'
-import { bird, limb, lump } from '../../shared/lump.ts'
+import { bird, limb, lump, mark } from '../../shared/lump.ts'
+import type { Marks } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Yair } from '../../shared/yair.ts'
-import { LUMPS, MANTLE, WHITE, poseGull } from '../pier/gulls.ts'
+import { LUMPS, dressGull, poseGull } from '../pier/gulls.ts'
 import type { Guests } from '../pier/gulls.ts'
 
 /** The lumps a heron is drawn in: its body, its neck in two, head, bill, and two legs. */
@@ -38,9 +39,25 @@ const STRUCK = { crook: [ 0.5, 0.14 ], head: [ 0.8, -0.16 ]} as const
  */
 const STRIKE = { every: 23, down: 0.012, held: 0.02, up: 0.06 } as const
 
-/** The heron's colours: the gulls' mantle a little darker for its back, their white for its neck, and a bill and legs the colour of dry grass. */
+/** The heron's colours: the gulls' mantle a little darker for its back, their white for its neck, and a bill and legs of horn, the barley's gold gone toward the rock. */
+const WHITE = new THREE.Color(PALETTE.foam)
 const SLATE = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.rock), 0.6)
-const HORN  = new THREE.Color(PALETTE.grassDry).lerp(new THREE.Color(PALETTE.rock), 0.25)
+const HORN  = new THREE.Color(PALETTE.barley).lerp(new THREE.Color(PALETTE.rock), 0.2)
+
+/**
+ * Its feathers (`shared/plumage.ts`), a lump each: a slate back, scaled,
+ * paler under, its flight feathers dark at its tail; a white neck; a head
+ * with an eye, dark at the nape where its plume is; and the bill and legs.
+ */
+const PLUMAGE: readonly (readonly [THREE.Color, Marks])[] = [
+  [ SLATE, { tip: 0.28, under: 0.7, bars: 0.8 }],
+  [ WHITE, { bars: 0.3 }],
+  [ WHITE, {}],
+  [ WHITE, { eye: true }],
+  [ HORN, {}],
+  [ HORN, {}],
+  [ HORN, {}],
+]
 
 /** The turn that lays a lump's point down: a leg. */
 const DOWN = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
@@ -92,14 +109,13 @@ export function createBirds (yair: Yair, ground: Ground, gulls: Gulls, level: ()
 
     colour (mesh, first) {
       gulls.birds.forEach((_, index) => {
-        mesh.setColorAt(first + index * LUMPS, WHITE)
-        mesh.setColorAt(first + index * LUMPS + 1, WHITE)
-        mesh.setColorAt(first + index * LUMPS + 2, MANTLE)
-        mesh.setColorAt(first + index * LUMPS + 3, MANTLE)
+        dressGull(mesh, first / LUMPS + index)
       })
 
-      for (const [ index, colour ] of [ SLATE, WHITE, WHITE, WHITE, HORN, HORN, HORN ].entries())
-        mesh.setColorAt(first + gulls.birds.length * LUMPS + index, colour)
+      PLUMAGE.forEach(([ colour, marks ], part) => {
+        mesh.setColorAt(first + gulls.birds.length * LUMPS + part, colour)
+        mark(mesh, first + gulls.birds.length * LUMPS + part, marks)
+      })
     },
 
     place (mesh, start, time) {
@@ -143,6 +159,6 @@ export function createBirds (yair: Yair, ground: Ground, gulls: Gulls, level: ()
   }
 }
 
-// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 380
+// perf: trivial — 24 triangles a lump in the pier's gulls' draw call: 1.1k
 // on a desktop. A step is a dozen sines and four matrices a gull, and seven
 // for the heron.

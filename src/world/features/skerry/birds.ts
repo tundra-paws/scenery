@@ -2,7 +2,8 @@
 import * as THREE from 'three'
 
 import { elevationAt } from '../../shared/daylight.ts'
-import { bird, limb, lump } from '../../shared/lump.ts'
+import { bird, limb, lump, mark, wing as unfold } from '../../shared/lump.ts'
+import type { Marks } from '../../shared/lump.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { Afloat, Seabirds, Stance } from '../../shared/seabirds.ts'
 import { swellAt } from '../../shared/swell.ts'
@@ -45,6 +46,31 @@ const AFT   = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0)
 const UP    = new THREE.Vector3(0, 1, 0)
 const AHEAD = new THREE.Vector3(1, 0, 0)
 
+/**
+ * A scarf's feathers (`shared/plumage.ts`), a lump each: its body, neck,
+ * head, tail and two wings. Black, every feather of its back and wings a
+ * scale with a dark rim; a bill of horn; its flight feathers darker yet.
+ */
+const SCARF_PLUMAGE: readonly (readonly [THREE.Color, Marks])[] = [
+  [ BLACK, { bars: 1 }],
+  [ BLACK, { bars: 0.5 }],
+  [ BLACK, { tip: -0.45, eye: true }],
+  [ BLACK, { bars: 0.6 }],
+  [ SOOTY, { edge: -0.7, bars: 1 }],
+  [ SOOTY, { edge: -0.7, bars: 1 }],
+]
+
+/**
+ * An eider's, a lump each: its hull, its back and its head. The drake
+ * black below and white above, a wedge of a pale bill; the duck brown
+ * all over and barred, her bill dark.
+ */
+const DRAKE: readonly (readonly [THREE.Color, Marks])[] = [[ BLACK, {}], [ WHITE, { tip: 0.2 }], [ WHITE, { tip: -0.4, eye: true }]]
+const DUCK: readonly (readonly [THREE.Color, Marks])[]  = [[ DUN, { bars: 1 }], [ BROWN, { bars: 1 }], [ BROWN, { tip: 0.35, eye: true }]]
+
+/** How far a held-out wing's wrist stands back of the line from shoulder to tip, as a share of half its length: a wet wing cups the wind. */
+const CUPPED = 0.1
+
 /** Module-scope scratch, so a step allocates nothing. */
 const stance: Stance = { spread: 0, look: 0, fan: 0 }
 const afloat: Afloat = { x: 0, z: 0, yaw: 0, tucked: 0 }
@@ -58,7 +84,20 @@ const thin           = new THREE.Vector3()
 const point          = new THREE.Vector3(0, 0, 1)
 const basis          = new THREE.Matrix4()
 
-/** One wing of the scarf in hand, `hand` -1 for its left: from where it leaves the body, out to dry or folded down its side. */
+/** Give one scarf its colours and its feathers, once: six lumps from the mesh's `from`th, standing or on the wing. */
+export function dressScarf (mesh: THREE.InstancedMesh, from: number): void {
+  SCARF_PLUMAGE.forEach(([ colour, marks ], part) => {
+    mesh.setColorAt(from + part, colour)
+    mark(mesh, from + part, marks)
+  })
+}
+
+/**
+ * One wing of the scarf in hand, `hand` -1 for its left: from where it
+ * leaves the body, out to dry or folded down its side. Out, it is a wing
+ * (`shared/lump.ts`): its leading edge uppermost, its wrist high and its
+ * hand hanging from it.
+ */
 function wing (mesh: THREE.InstancedMesh, index: number, hand: number, { spread, fan }: Stance): void {
   const { out, folded } = WING
   const mix             = (from: number, to: number): number => from + (to - from) * spread
@@ -72,13 +111,13 @@ function wing (mesh: THREE.InstancedMesh, index: number, hand: number, { spread,
 
   const half = mix(folded.half, out.half)
 
-  lump(mesh, index, [ mix(folded.root[0], out.root[0]) + goes.x * half, mix(folded.root[1], out.root[1]) + goes.y * half, mix(folded.root[2], out.root[2]) * hand + goes.z * half ], spin.setFromRotationMatrix(basis.makeBasis(chord, thin, goes)), [ WING.chord * mix(0.7, 1), WING.thick, half ])
+  unfold(mesh, index, [ mix(folded.root[0], out.root[0]) + goes.x * half, mix(folded.root[1], out.root[1]) + goes.y * half, mix(folded.root[2], out.root[2]) * hand + goes.z * half ], spin.setFromRotationMatrix(basis.makeBasis(chord, thin, goes)), [ WING.chord * mix(0.7, 1), WING.thick, half ], hand, spread, CUPPED)
 }
 
 /**
- * The birds the sea sends (`shared/seabirds.ts`): scarfs on the skerry,
- * upright and black, their wings held out to dry in the wind and folded
- * again; and eiders in a raft on the bay, drakes black and white, ducks
+ * The birds the sea sends (`shared/seabirds.ts`): scarfs on the skerry
+ * and on the wreck's bones, upright and black, their wings held out to dry
+ * in the wind and folded again; and eiders in a raft on the bay, drakes black and white, ducks
  * brown, riding the swell and the tide, asleep with their heads laid back
  * by night.
  *
@@ -87,23 +126,23 @@ function wing (mesh: THREE.InstancedMesh, index: number, hand: number, { spread,
  * of the sea, which `level` answers with.
  */
 export function createSeabirdGuests (birds: Seabirds, wind: readonly [number, number], level: () => number): Guests {
-  const { scarfs, eiders } = birds
+  const { eiders } = birds
+  const scarfs     = [ ...birds.scarfs, ...birds.aboard ]
 
   return {
     lumps: scarfs.length * SCARF + eiders.length * EIDER,
 
     colour (mesh, first) {
       scarfs.forEach((_, index) => {
-        for (let part = 0; part < SCARF; part += 1)
-          mesh.setColorAt(first + index * SCARF + part, part < 4 ? BLACK : SOOTY)
+        dressScarf(mesh, first + index * SCARF)
       })
 
       eiders.forEach(({ drake }, index) => {
-        const from = first + scarfs.length * SCARF + index * EIDER
-
-        mesh.setColorAt(from, drake ? BLACK : DUN)
-        mesh.setColorAt(from + 1, drake ? WHITE : BROWN)
-        mesh.setColorAt(from + 2, drake ? WHITE : BROWN)
+        const from = first + scarfs.length * SCARF + index * EIDER;
+        (drake ? DRAKE : DUCK).forEach(([ colour, marks ], part) => {
+          mesh.setColorAt(from + part, colour)
+          mark(mesh, from + part, marks)
+        })
       })
     },
 
@@ -145,6 +184,6 @@ export function createSeabirdGuests (birds: Seabirds, wind: readonly [number, nu
   }
 }
 
-// perf: trivial — eight triangles a lump in the pier's gulls' draw call: 500
-// on a desktop, 290 on a phone. A step is a dozen sines and six matrices a
+// perf: trivial — 24 triangles a lump in the pier's gulls' draw call: 1.5k
+// on a desktop, 870 on a phone. A step is a dozen sines and six matrices a
 // scarf, one question to the swell and three matrices an eider.

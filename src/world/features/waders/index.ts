@@ -1,18 +1,21 @@
 // src/world/features/waders/index.ts
 import * as THREE from 'three'
+import type { QualityTier } from 'threejs-scenes'
 
 import { commitInstances, disposeInstances } from '../../shared/instances.ts'
-import { createLitMaterial } from '../../shared/lit.ts'
-import { createLumpGeometry } from '../../shared/lump.ts'
+import { createBirdGeometry, mark } from '../../shared/lump.ts'
+import type { Marks } from '../../shared/lump.ts'
 import { keepOutOfMirror } from '../../shared/mirror.ts'
 import { PALETTE } from '../../shared/palette.ts'
+import { createFeathers } from '../../shared/plumage.ts'
 import { createWaders } from '../../shared/waders.ts'
 import type { Stance, Wader, Waders } from '../../shared/waders.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
-/** The lumps a wader is drawn in: its back, its belly, its head, its bill, and two legs. */
-const LUMPS = 6
+/** The lumps a wader is drawn in: its back, its belly, its head, its bill, and two legs; and the rings each is cut in: they are small, and on a phone the old spindle. */
+const LUMPS                              = 6
+const RINGS: Record<QualityTier, number> = { mobile: 1, desktop: 2, highEnd: 2 }
 
 /**
  * A wader's measures, for a bird of size 1: each lump as half its width,
@@ -37,6 +40,16 @@ const PROBE = 0.95
 const MANTLE = new THREE.Color(PALETTE.rock).lerp(new THREE.Color(PALETTE.sand), 0.3)
 const WHITE  = new THREE.Color(PALETTE.foam)
 const DARK   = new THREE.Color(PALETTE.face)
+
+/** A wader's feathers (`shared/plumage.ts`), a lump each: a back scaled and dark at its tail, a white belly, a head with an eye and white under its chin. */
+const PLUMAGE: readonly (readonly [THREE.Color, Marks])[] = [
+  [ MANTLE, { tip: 0.18, bars: 1 }],
+  [ WHITE, {}],
+  [ MANTLE, { under: 0.9, eye: true }],
+  [ DARK, {}],
+  [ DARK, {}],
+  [ DARK, {}],
+]
 
 /** The turns that lay a lump's point toward the bird's tail, toward its bill, and down a leg. */
 const AFT  = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2)
@@ -81,12 +94,12 @@ function poseWader (mesh: THREE.InstancedMesh, index: number, wader: Wader, held
 
 /**
  * The waders on the strand (`shared/waders.ts`): one instanced mesh, six
- * faceted lumps to a bird, never a model of one. They keep to the edge of
+ * round lumps to a bird (`shared/lump.ts`), never a model of one. They keep to the edge of
  * the tide, go down the sand after it and come back up before it, probe as
  * they go, and stand at the top of the beach while the sea has their ground.
  *
- * Lit as the gulls and the starlings are, a plain material with a colour
- * to each lump, and so drawn with their program.
+ * In the feathers every bird is drawn in (`shared/plumage.ts`), and so
+ * with the gulls' program.
  */
 export function createWadersFeature (world: World): Feature {
   let mesh: THREE.InstancedMesh | null = null
@@ -112,27 +125,23 @@ export function createWadersFeature (world: World): Feature {
 
     build ({ scene }) {
       const { ground, path, wind, quality } = world
-      const feathers                        = createLitMaterial(world, { name: 'waders' })
-
-      feathers.sheds()
+      const feathers                        = createFeathers(world, 'waders')
 
       // On the land as it is drawn, so on a phone's coarse grid their feet are on its facets.
       waders = createWaders(ground, path, world, wind.direction, world.seed, quality.tier, (x, z) => world.grid.heightAt(x, z))
-      mesh   = new THREE.InstancedMesh(createLumpGeometry(), feathers, Math.max(1, waders.birds.length * LUMPS))
+      mesh   = new THREE.InstancedMesh(createBirdGeometry(RINGS[quality.tier], Math.max(1, waders.birds.length * LUMPS)), feathers, Math.max(1, waders.birds.length * LUMPS))
 
-      mesh.name          = 'waders'
-      mesh.count         = waders.birds.length * LUMPS
-      mesh.castShadow    = quality.tier !== 'mobile'
+      mesh.name  = 'waders'
+      mesh.count = waders.birds.length * LUMPS
+
+      // No shadow: a bird's is a few pixels of the strand, and the feathers' shadow would be a program of its own.
+      mesh.castShadow    = false
       mesh.receiveShadow = true
       mesh.frustumCulled = false
 
-      for (let index = 0; index < waders.birds.length; index += 1) {
-        mesh.setColorAt(index * LUMPS, MANTLE)
-        mesh.setColorAt(index * LUMPS + 1, WHITE)
-        mesh.setColorAt(index * LUMPS + 2, MANTLE)
-        mesh.setColorAt(index * LUMPS + 3, DARK)
-        mesh.setColorAt(index * LUMPS + 4, DARK)
-        mesh.setColorAt(index * LUMPS + 5, DARK)
+      for (let index = 0; index < waders.birds.length * LUMPS; index += 1) {
+        mesh.setColorAt(index, PLUMAGE[index % LUMPS]![0])
+        mark(mesh, index, PLUMAGE[index % LUMPS]![1])
       }
 
       // Small, many and low: a phone's sea does not give them back.
@@ -156,6 +165,6 @@ export function createWadersFeature (world: World): Feature {
   }
 }
 
-// perf: trivial — one draw call on a phone, three on desktop (its shadow
-// and the sea's mirror), 48 triangles a bird: under two thousand in all. A
+// perf: trivial — one draw call on a phone, two on desktop (the sea's
+// mirror), 96 triangles a bird, 48 on a phone: under three thousand in all. A
 // step is, for each bird, its stance (`shared/waders.ts`) and six matrices.
