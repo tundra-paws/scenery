@@ -28,7 +28,7 @@ A stranger should know it as "the island with the cairn"; under it a house, its
 door open on the fire, a boat, washing on a line, and still nobody.
 Beside the landing a pier of the house's stone runs out to deep water, a round tower on its
 head, a stair in it up to a lantern somebody lights at sunset: a small boat in its lee, aground
-when the tide is out, creels, nets drying on poles; past it a ship's bones on the strand, her stem and her mast's stump standing. Over the landing the catch dries on flakes up the brae, tier over tier, gulls over it. The bay shelves:
+when the tide is out, creels, nets drying on poles; past it a ship's bones on the strand, her stem and her mast's stump standing, scarfs on them. Over the landing the catch dries on flakes up the brae, tier over tier, gulls over it. The bay shelves:
 the ebb bares a broad strand either side of the pier, and waders work its edge. Across
 the burn's mouth a yair, a crescent of dry wall the flood covers, holds a pool at the
 ebb, a heron in it, gulls over it. Over the bay on the west beach a böd for the
@@ -119,21 +119,21 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   light, the haze, the sea. The lamps are somebody's, lit at dusk.
 - *The tide.* The sea's clock (`world.tide`): out as the visit opens, twice a day. It
   bares the strand: runnels holding the sky, weed on every stone below the mark.
-- *The line between.* Shore, ridge, horizon: edges are where the detail goes.
+- *The line between.* Shore, ridge, horizon: edges are where detail goes.
 - *The sea gives back.* A mirror, shaken by its ripples, where the ice leaves it open.
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size, where the ice lets them.
 - *Distance.* Far is seen through air: fainter, bluer. Far peaks: gullies, snow in them, ribs.
-- *The flock.* Sheep, never people: grazing, lying down as the sun goes.
-- *The starlings.* One cloud, never a bird you can pick out: it folds and darkens
-  where they bunch. Into the walls at sunset, away at first light.
+- *The flock.* Sheep, never people: grazing; lying down at dusk.
+- *The starlings.* One cloud, never one bird: it folds, darker where they bunch.
+  Into the walls at sunset, away at first light.
 - *The seals.* Pale lumps on the reef.
 - *The living rock*: stack, door, skerry. Flags in blocks;
   snow on each ledge, icicles under.
-- *The gannets.* White; one dives.
+- *The birds.* Round, bent-winged, feathered. A gannet dives.
 - *The haar.* Sea fog in banks: in at sundown, over the low ground at night,
   burnt off by noon.
-- *The sea smoke.* In the hard cold the open sea steams: wisps, gold against a low sun.
+- *The sea smoke.* In the hard cold the open sea steams: wisps, gold on a low sun.
 - *The pack* (`shared/floes.ts`). Pancakes packed edge to edge, rims lit on the
   sun's side, slush grey, leads dark, fields out in the sound; plates on the
   strand; the burn skinned. It stills the swell: the spray a glaze, icicled,
@@ -147,12 +147,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   the fold.
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns: somebody
   is about, never seen.
-- *Inside.* A room is lit by its own fire and the day at its door: amber within.
+- *Inside.* A room lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust.
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
   home by the peat road, amber on the snow; a fire in the ring.
 - *Facets for form, real light.* Few colours; each stuff takes the light as
-  it does. What is soft (cloud, smoke, leaf) is not faceted.
+  it does. What is soft (cloud, smoke, leaf, bird) is not.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet

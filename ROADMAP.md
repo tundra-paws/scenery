@@ -1,7 +1,6 @@
 # Roadmap
 
-The curator's own rolling plan. Each run removes what it did, adds what it learned, and keeps
-this short.
+The curator's rolling plan: each run removes what it did, adds what it learned, keeps it short.
 
 ## Next
 
@@ -13,9 +12,9 @@ photorealism, and detail on what is there before new things: materials first.
    light on the sea; the haar and the smoke lit where one crosses.
 3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
-Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; depth in the burn's ice; the ice foot's face catching the sun; the showers
-snowing; surf on the land beyond; rushes by the burn (a fourth `HABIT`); lamplight on walls; birds on the wreck; waders
-that rise; eiders that dive; tails of snow behind stones; a bough's scar on the trunk.
+Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
+snowing; rushes by the burn (a fourth `HABIT`); lamplight on walls; sheep, seals, starlings made real; waders
+that rise; eiders that dive.
 
 ## Known problems
 
@@ -105,8 +104,11 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
   `boat/voyage.ts`): away 105 seconds, home at second 17.5; tests hold her off what is
   in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
-- **Cloth, feathers and leaves let light through** (`letThrough` in `shared/lit.ts`):
-  the sail, the washing, the gulls' mesh, a crown; not the pennant or the nets.
+- **Cloth, wings and leaves let light through** (`letThrough`): sail,
+  washing, a wing, a crown; not the pennant or the nets.
+- **A bird is lumps in feathers** (`lump.ts`, `plumage.ts`), one program: a wing
+  a lump unfolded before its instance (`aMould`, a step), `Marks` a lump. None casts
+  a shadow, geese take one (each a program); geese and starlings not mirrored.
 - **Cloth is one program** (`shared/canvas.ts`): sail, washing, fish; smooth, normals a
   step. Only the sail has a `uv` in the pattern (`plainCloth`). The nets are cut out by
   an ordered threshold (`pier/nets.ts`). Clinker (`boat/clinker.ts`) is the timber
@@ -118,8 +120,6 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
 - **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`).
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
-- A phone's gate, stooks, sheep's heads and small boat throw no shadow; its sea gives back
-  no boulder, pennant, smoke or waymark.
 - **The catch is typed in** (`FLAKES`): the pier's timber, stones, gulls; fish in the sail's program.
 - **The light's tower is the pier's** (`pier/tower.ts`). The lamp is a second point light.
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
@@ -156,7 +156,7 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   smoke's puffs and material; the skerry's postcard looks into it.
 - **The wreck is typed in to fit `hero`** (`WRECK` in `shared/wreck.ts`): broadside to
   it in the pier's lee; tests hold her off the pier, the small boat and every camera.
-  In the pier's gear mesh. Not solid; no bird stands on her.
+  In the pier's gear mesh. Not solid. Scarfs on her heads (`aboard`).
 - What stands in the sea is told at build (`world.wash.stand`): `water` stays last in
   `index.ts` to hear it. The boat is three uniforms a step; the small boat is not told.
 
@@ -165,11 +165,10 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
 
 - **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right,
   in the one free patch of water (a test). Every rock is one slab of flags
-  (`createReefStone`). Not land. Scarfs stand where `roosts` finds room; every sea
-  bird is the pier's gulls' guest.
+  (`createReefStone`). Not land. Scarfs stand where `roosts` finds room.
 - **The gannets are typed in to fit `hero`** (`WHEEL`, `SHOAL` in `shared/gannets.ts`):
   round over the berth; every dive slants into one shoal off the pier's head, none
-  while she goes out (`QUIET`). The scarfs' string (`shared/scarf-string.ts`) keeps
+  while she goes out (`QUIET`). The scarfs' string (`scarf-string.ts`) keeps
   south of every camera.
 
 - **Low growth is cards** (`shared/clump.ts`, `plume.ts`): a triangle a fan, drawn a
@@ -215,6 +214,7 @@ that rise; eiders that dive; tails of snow behind stones; a bough's scar on the 
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles: desktop 80%, mobile 80% (make room first); draws 140 of 160 and 98 of 100; programs 40 of
-  40 and buffers 756 of 800: free a program before adding a kind of material. The land is drawn three times. On a phone no
-  building's stones or dyke's cope throw a shadow or are in the mirror, nor the burn.
+- Triangles: desktop 80.4%, mobile 80.2% (make room first); draws 137 of 160 and 98 of 100; programs 40 of
+  40 and buffers 760 of 800: free a program before adding a kind of material. The land is drawn three times. A phone: no shadow from
+  stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
+  pennant, smoke or waymark in its mirror.
