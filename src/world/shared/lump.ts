@@ -133,7 +133,8 @@ export function wingAt (along: number): Section {
  * wing folds. Its four sides lie on its axes: the material reads where a
  * vertex lies round the lump off that.
  *
- * Eight triangles a ring. Each mesh has its own: what its lumps are told
+ * Eight triangles a ring: one ring is the old spindle, and its wing a
+ * wrist and a tip. Each mesh has its own: what its lumps are told
  * (`aMould`, `aMarks`) is kept on it.
  */
 export function createBirdGeometry (rings = 3, count = 1): THREE.BufferGeometry {
@@ -150,7 +151,7 @@ export function createBirdGeometry (rings = 3, count = 1): THREE.BufferGeometry 
   for (let ring = 0; ring < rings; ring += 1) {
     const along = ((ring + 0.6) / (rings + 0.4)) ** 1.5
     const girth = girthAt(along)
-    const span  = 0.05 + 0.95 * (ring / rings) ** 0.9
+    const span  = rings === 1 ? WING.wrist : 0.05 + 0.95 * (ring / rings) ** 0.9
     const cut   = wingAt(span)
     const thick = 1 - 0.5 * span
 

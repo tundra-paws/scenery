@@ -1,5 +1,6 @@
 // src/world/features/geese/index.ts
 import * as THREE from 'three'
+import type { QualityTier } from 'threejs-scenes'
 
 import { createGeese } from '../../shared/geese.ts'
 import type { Geese, Wingbeat } from '../../shared/geese.ts'
@@ -12,9 +13,9 @@ import { createFeathers } from '../../shared/plumage.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 
-/** The lumps a goose is drawn in: its body, its neck held out before it, and a wing each side; and the rings each is cut in: they are far off. */
-const LUMPS = 4
-const RINGS = 2
+/** The lumps a goose is drawn in: its body, its neck held out before it, and a wing each side; and the rings each is cut in: they are far off, and on a phone a wing is its wrist and its tip. */
+const LUMPS                              = 4
+const RINGS: Record<QualityTier, number> = { mobile: 1, desktop: 2, highEnd: 3 }
 
 /** How much over life-size a goose is drawn: they are only ever seen from far below, and a skein has to read as birds. */
 const DRAWN = 1.3
@@ -119,7 +120,7 @@ export function createGeeseFeature (world: World): Feature {
 
       const count = geese.skeins.reduce((sum, skein) => sum + skein.birds.length, 0)
 
-      mesh               = new THREE.InstancedMesh(createBirdGeometry(RINGS, count * LUMPS), createFeathers(world, 'geese'), count * LUMPS)
+      mesh               = new THREE.InstancedMesh(createBirdGeometry(RINGS[world.quality.tier], count * LUMPS), createFeathers(world, 'geese'), count * LUMPS)
       mesh.name       = 'geese'
       mesh.castShadow = false
 
@@ -154,5 +155,5 @@ export function createGeeseFeature (world: World): Feature {
 }
 
 // perf: cheap — one draw call and no shadow pass, nor any in the sea's
-// mirror: 64 triangles a bird, 3.5k for the 55 on desktop, 2.1k for a
-// phone's 33. A step is four sines and four matrices a bird.
+// mirror: 64 triangles a bird, 3.5k for the 55 on desktop; 32 on a phone,
+// 1k for its 33. A step is four sines and four matrices a bird.

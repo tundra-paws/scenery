@@ -109,7 +109,7 @@ function pose ({ starlings, wings }: Cloud, time: number): void {
  * Lit like the sheep and the rocks, in the near black of a sheep's face, so
  * they share a program with them and cost the sea's reflection no new one:
  * against the evening sky they are dark, and where the cloud bunches it is
- * darker still. Left out of a phone's reflection, as the sheep are.
+ * darker still. Left out of the sea's reflection: specks, lost in its ripples.
  */
 export function createStarlingsFeature (world: World): Feature {
   let cloud: Cloud | null = null
@@ -131,8 +131,8 @@ export function createStarlingsFeature (world: World): Feature {
       wings.receiveShadow = true
       wings.frustumCulled = false
 
-      if (quality.tier === 'mobile')
-        keepOutOfMirror(wings)
+      // Specks over the land: the sea's ripples would lose them, and it does not draw them.
+      keepOutOfMirror(wings)
 
       starlings.birds.forEach((bird, index) => {
         tint.set(PALETTE.face).offsetHSL(0, 0, (bird.phase / Math.PI - 1) * SHEEN)
@@ -158,8 +158,7 @@ export function createStarlingsFeature (world: World): Feature {
   }
 }
 
-// perf: cheap on the GPU — one draw call, and one more in the sea's
-// reflection (none there on a phone), none at all while every bird is in the
-// walls or away: 2400 birds on desktop and 1200 on a phone, at two triangles a
-// wing, 9.6k a pass. A step is the birds' flight (`shared/starlings.ts`) and
+// perf: cheap on the GPU — one draw call, none in the sea's reflection,
+// none at all while every bird is in the walls or away: 2400 birds on
+// desktop and 1200 on a phone, at two triangles a wing, 9.6k. A step is the birds' flight (`shared/starlings.ts`) and
 // two matrices a bird; nothing while none is up.
