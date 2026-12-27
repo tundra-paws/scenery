@@ -8,12 +8,12 @@ Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks
 photorealism, and detail on what is there before new things: materials first.
 
 1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
-2. **The light comes down**: the shafts' rays from the dome's ripples; pools of
-   light on the sea; the haar and the smoke lit where one crosses.
+2. **The light comes down**: pools of light on the sea; the haar and the smoke
+   lit where one crosses.
 3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
 Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
-snowing; rushes by the burn (a fourth `HABIT`); lamplight on walls; sheep, seals, starlings made real; waders
+snowing; rushes by the burn; lamplight on walls; sheep, seals, starlings made real; waders
 that rise; eiders that dive.
 
 ## Known problems
@@ -174,6 +174,7 @@ that rise; eiders that dive.
 - **Low growth is cards** (`shared/clump.ts`, `plume.ts`): a triangle a fan, drawn a
   pixel by `HABIT`; one program, no shadow. Beds break the land's snow (`UNLADEN`).
 - **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
+  The shafts ask its fields (`fieldToward`): change both.
 
 - **Typed in**: the geese (`SKEINS`, never landing), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
 - `main.ts` reaches into three's backend: look again on a bump.
@@ -207,7 +208,7 @@ that rise; eiders that dive.
   the cairn at second ten, dark by `aHeft`. Not the weather's (`MOST_SHOWERS` is full):
   off the island all day (a test); over it, dry, at second 886.
 - **The shafts are a far thing drawn near** (`shared/shafts.ts`): rays read round the sun
-  each frame from the clouds' shadow and the high cloud's bars; only the land's shadow
+  each frame from the clouds' shadow and the high cloud's fields; only the land's shadow
   (`createCeiling`) is the world's. Sixteen shells, eight on a phone; not mirrored.
 - **The stack is typed in to fit `hero`** (`shared/stack-site.ts`; a test). Its rock
   is blocks (`shared/stack-rock.ts`, cut by `shared/bedrock.ts`), coarser on a phone,

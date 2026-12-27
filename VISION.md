@@ -99,8 +99,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   thrash, and it is thin: a low sun comes through it, and shows a sail's seams.
 - *What grows.* Grass, and birch: one wood on low ground. A tree is a pale round trunk,
   boughs, and sprays of leaves cut per pixel, lit through.
-- *The high air.* A thin mackerel sky over the low clouds, combed by another wind.
-  Its ice rings a low sun and the moon, a mock sun at either hand.
+- *The high air.* A mackerel sky: cloudlets in rows, lit sunward, rose from under
+  at sunset; mares' tails between. Its ice rings the sun and moon.
 - *The shafts.* A low sun's light seen in the haze: rays between what stands beside
   it, the hill's shadow under them. The moon's, fainter.
 - *The clouds.* Cumulus: rounded heads on a flat, shaded belly, silver-edged
