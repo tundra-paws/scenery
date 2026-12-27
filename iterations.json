@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-27T04:40:23.861Z",
+  "updated": "2026-12-27T06:09:38.164Z",
   "iterations": [
     {
       "id": 1,
@@ -3025,6 +3025,54 @@
       },
       "three": "0.184.0",
       "distHash": "bace71c8d0b20916749e69f43f4e9db828d45736025029f70383b548de274af4",
+      "withdrawn": false
+    },
+    {
+      "id": 64,
+      "dir": "i/0064/",
+      "date": "2026-12-27",
+      "sha": "aa52895e399b322c89835cbf03f0a4dc269e9d0b",
+      "title": "The high air made real: a mackerel sky of lit cloudlets, mares' tails, afterglow",
+      "summary": "The high cloud was a few faint streaks. Now it is a mackerel sky in fields: rounded cloudlets in waved rows, lit on the sun's side, rose from under after sunset; mares' tails in the clear between.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-27-the-high-air-made-real.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 137,
+          "triangles": 643192,
+          "live": {
+            "buffers": 752,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 154
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 240568,
+          "live": {
+            "buffers": 543,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 101
+          }
+        }
+      },
+      "bytes": {
+        "new": 643391,
+        "site": 26108799
+      },
+      "three": "0.184.0",
+      "distHash": "0061a3812053bc8367f46cb0f4f34a230b5a4088d88849719cc08e82cf0751f0",
       "withdrawn": false
     }
   ]
