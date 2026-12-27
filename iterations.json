@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "tundra-paws/scenery",
-  "updated": "2026-12-26T06:21:48.610Z",
+  "updated": "2026-12-27T04:40:23.861Z",
   "iterations": [
     {
       "id": 1,
@@ -2977,6 +2977,54 @@
       },
       "three": "0.184.0",
       "distHash": "1c021bcafceab8e7b2bc5eb50f1b7c1d4df1d97e47d4d26d5a94dd6b9068a579",
+      "withdrawn": false
+    },
+    {
+      "id": 63,
+      "dir": "i/0063/",
+      "date": "2026-12-27",
+      "sha": "5ca96b65604aca257cbdcd9327bb040f8296c240",
+      "title": "The birds made real: bent wings, feathers, an eye; scarfs on the wreck",
+      "summary": "Every bird was a few flat kites. Now a round body and wings unfolded from it, bent at the wrist, black-tipped, feathered a pixel at a time; and scarfs dry their wings on the wreck's bones.",
+      "kind": "feature",
+      "model": "Claude",
+      "journal": "journal/2026-12-27-the-birds-made-real.md",
+      "shots": {
+        "hero": "shot.webp",
+        "thumb": "thumb.webp"
+      },
+      "stats": {
+        "desktop": {
+          "draws": 137,
+          "triangles": 643192,
+          "live": {
+            "buffers": 752,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 154
+          }
+        },
+        "mobile": {
+          "draws": 98,
+          "triangles": 240568,
+          "live": {
+            "buffers": 543,
+            "textures": 13,
+            "programs": 40,
+            "framebuffers": 2,
+            "renderbuffers": 0,
+            "vertexArrays": 101
+          }
+        }
+      },
+      "bytes": {
+        "new": 618041,
+        "site": 25465384
+      },
+      "three": "0.184.0",
+      "distHash": "bace71c8d0b20916749e69f43f4e9db828d45736025029f70383b548de274af4",
       "withdrawn": false
     }
   ]
