@@ -46,12 +46,13 @@ functions (`wing`, `mark`, `posed`); a new bird is a table of colours and marks.
 
 **Cost** (gate, `hero`). Programs 40 of 40, as before: the feathers took the gulls'
 program, and two things were given up to keep it so: the waders throw no shadow, and
-the geese take one (a mesh that takes none is a program of its own). Buffers 756 → 760
-of 800. Draws DRAWS. Triangles TRIS. The birds cost 18k
-triangles on desktop; to make room the starlings and the geese are no longer in the
-sea's mirror (specks, lost in its ripples: `mirror` shows no loss) and a phone's birds
-are cut coarser (`RINGS`). Still a hair over the line where a day must make room.
-Per step: four numbers a lump sent with its matrix.
+the geese take one (a mesh that takes none is a program of its own). Buffers 756 → 752
+of 800. Draws 140 → 137 of 160 on desktop; 98 of 100 on a phone, as before. The birds
+cost 18k triangles on desktop; to make room the starlings and the geese are no longer
+in the sea's mirror (specks, lost in its ripples: `mirror` shows no loss) and a phone's
+birds are cut coarser (`RINGS`). Triangles 637k → 643k of 800k (79.6% → 80.4%), 239k →
+241k of 300k on a phone (79.5% → 80.2%): still a hair over the line where a day must
+make room, so tomorrow's must. Per step: four numbers a lump, sent with its matrix.
 
 **Next.** The light comes down (roadmap 2). Starlings are still two triangles each,
 plain from close by in `flock`. The sheep and the seals are the last faceted animals.

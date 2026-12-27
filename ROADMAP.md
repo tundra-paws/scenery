@@ -215,6 +215,6 @@ that rise; eiders that dive.
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
 - Triangles: desktop 80.4%, mobile 80.2% (make room first); draws 137 of 160 and 98 of 100; programs 40 of
-  40 and buffers 760 of 800: free a program before adding a kind of material. The land is drawn three times. A phone: no shadow from
+  40 and buffers 752 of 800: free a program before adding a kind of material. The land is drawn three times. A phone: no shadow from
   stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
   pennant, smoke or waymark in its mirror.
