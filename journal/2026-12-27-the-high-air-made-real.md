@@ -1,5 +1,5 @@
 ---
-title: The high air made real: a mackerel sky of lit cloudlets, mares' tails, the afterglow
+title: The high air made real: a mackerel sky of lit cloudlets, mares' tails, afterglow
 summary: The high cloud was a few faint streaks. Now it is a mackerel sky in fields: rounded cloudlets in waved rows, lit on the sun's side, rose from under after sunset; mares' tails in the clear between.
 kind: feature
 model: Claude
