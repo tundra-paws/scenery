@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { abs, clamp, dot, fwidth, hash, instanceIndex, length, max, min, mix, mx_noise_float, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, uniform, varying, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
+import { coursed } from './coursing.ts'
 import { HIGH_WATER } from './ground.ts'
 import { wrack, wrackOn } from './shore.ts'
 import { BLOCK } from './stone.ts'
@@ -66,7 +67,16 @@ const LIVING = {
  * middle of a face stands proud of its edges.
  */
 const ARRIS = { wide: 0.2, chipped: 0.5, deep: 0.04 } as const
-const JOINT = { reach: 0.5, shade: 0.3, open: 0.55, proud: 0.02 } as const
+const JOINT = { reach: 0.5, shade: 0.14, open: 0.55, proud: 0.02 } as const
+
+/**
+ * The flags a block is a lift of (`shared/coursing.ts`): how much lighter
+ * or darker than the next one is, and how far toward the warm of its iron
+ * or the cold of its clay; how dark the joint between two is, and how deep;
+ * how far one stands proud of the next or back from it, in world units;
+ * and how much of the ledge that leaves holds a fall.
+ */
+const FLAG = { odd: 0.34, dark: 0.62, deep: 0.035, proud: 0.03, held: 1 } as const
 
 /**
  * How much of a block's own space a pixel may cover before its arris is
@@ -110,7 +120,7 @@ const MOSSED  = 0.5
  * patches on the faces it drove at (`stuck`: how square to the wind a
  * face must be, from none to all of it, and how much of such a face).
  */
-const HELD = { ledge: 0.34, stuck: [ 0.3, 0.95 ], share: 0.7, far: 0.3 } as const
+const HELD = { ledge: 0.34, stuck: [ 0.3, 0.95 ], share: 0.7, far: 0.44 } as const
 
 /** How much thicker the hoar is on an arris than on a face: frost grows on an edge first. */
 const EDGE_RIME = 1.1
@@ -242,12 +252,24 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
   const banded = mix(vec3(1, 1, 1), mix(vec3(...COLD), vec3(...WARM), clamp(leaf.mul(LIVING.warm).add(0.5), 0, 1)), bedded)
 
   const { arris, joint, ledge } = hewn(own, mottle)
+  const flags                   = coursed(own, one, within.pixel)
   const shut                    = joint.mul(joint).mul(JOINT.shade)
     .add(arris.mul(arris).mul(arris)
       .mul(JOINT.open))
+    .max(flags.joint.mul(FLAG.dark))
     .mul(laid)
-  const odd                     = mix(vec3(...COLD), vec3(...WARM), one.mul(13.7).fract()).mul(one.sub(0.5).mul(ODD)
+  const flag = mix(one, flags.each, flags.near)
+  const odd  = mix(vec3(...COLD), vec3(...WARM), flag.mul(13.7).fract()).mul(one.sub(0.5).mul(ODD)
+    .add(flags.each.sub(0.5).mul(flags.near)
+      .mul(FLAG.odd))
     .add(1))
+  const set                     = flags.each.mul(5.3).fract()
+    .sub(0.5)
+    .mul(flags.joint.oneMinus())
+    .mul(flags.near)
+    .mul(FLAG.proud * 2)
+    .sub(flags.joint.mul(FLAG.deep))
+    .mul(flags.bed.oneMinus())
 
   // By aspect: the facet's own turn to the sky and to the south.
   const facet  = normalWorldGeometry
@@ -290,6 +312,7 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
       .sub(crack.mul(0.04))
       .sub(arris.mul(arris).mul(ARRIS.deep)
         .add(joint.mul(joint).mul(JOINT.proud))
+        .sub(set)
         .mul(laid))
       .add(weed.mul(mottle).mul(0.05)),
 
@@ -299,7 +322,8 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
         .add(fine.mul(0.35))
         .sub(joint.mul(0.25))))
         .mul(HELD.share)
-      const packed = ledge.mul(smoothstep(-0.35, 0.25, mottle.add(blotch.mul(0.5)))).mul(mix(0.45, 1, smoothstep(-0.3, 0.5, square)))
+      const packed = max(ledge, flags.ledge.mul(FLAG.held)).mul(smoothstep(-0.35, 0.25, mottle.add(blotch.mul(0.5))))
+        .mul(mix(0.45, 1, smoothstep(-0.3, 0.5, square)))
 
       return max(snow.lies, max(max(stuck, packed).mul(laid), parted.mul(bedded).mul(LIVING.snowed)).mul(snow.over))
     },
@@ -310,6 +334,8 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
 
     rimed: frost => frost.lies.mul(arris.mul(EDGE_RIME).mul(laid)
       .add(1)).clamp(0, 1),
+
+    lamplit: true,
   }
 }
 

@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 
 import { fireLevel } from '../../shared/hearth.ts'
+import { freeLamplight } from '../../shared/lamplight.ts'
 import { LANTERN, alight, waver } from '../../shared/lanterns.ts'
 import type { Lantern } from '../../shared/lanterns.ts'
 import { createUnlitMaterial } from '../../shared/lit.ts'
@@ -167,6 +168,7 @@ export function createLanternsFeature (world: World): Feature {
       mesh?.removeFromParent()
       glow?.dispose()
       glow?.removeFromParent()
+      freeLamplight(world.lanterns)
 
       mesh     = null
       material = null

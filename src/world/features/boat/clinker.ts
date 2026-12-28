@@ -106,6 +106,8 @@ export function clinker (seen: Seen, planked: Node<'float'>): Surface {
       .mul(shown)
       .add(1)),
     height: wood.height.add(height.mul(shown)),
+
+    lamplit: true,
   }
 }
 

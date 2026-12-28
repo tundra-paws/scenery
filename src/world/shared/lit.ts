@@ -7,6 +7,8 @@ import { GLOOM } from './cloud-shadow.ts'
 import type { CloudShadow } from './cloud-shadow.ts'
 import type { Daylight, DaylightNodes } from './daylight.ts'
 import type { Frost, FrostNodes } from './frost.ts'
+import { lamplit } from './lamplight.ts'
+import type { Lanterns } from './lanterns.ts'
 import { developed, hazed } from './output.ts'
 import { snowed } from './snow.ts'
 import type { Snow, SnowNodes } from './snow.ts'
@@ -79,6 +81,9 @@ interface Air {
   weather?: Weather
   snow?:    Snow
   frost?:   Frost
+
+  /** The lanterns, whose light falls on what its surface says takes it (`Surface.lamplit`). */
+  lanterns?: Lanterns
 }
 
 /** The frost on a surface: the evening's, and how much of it lies on each fragment; and whether the sea's frozen spray glazes it, if it stands by the sea. */
@@ -262,6 +267,9 @@ export class LitMaterial extends MeshStandardNodeMaterial {
 
   /** The hour whose sky lights the shade on its snow: none, and the shade is the fill's own colour. */
   sky: DaylightNodes | null = null
+
+  /** The lanterns whose light falls on it, if its surface takes it (`finish`). */
+  lamps: Lanterns | null = null
 
   /**
    * The way to the screen (`shared/output.ts`): developed, then hazed into
@@ -447,6 +455,10 @@ export class LitMaterial extends MeshStandardNodeMaterial {
       this.rimed.glaze = surface.glazed(this.rimed.frost)
 
     this.shape()
+
+    // After its shape: the lamps rake the relief it was just given.
+    if (this.lamps && surface.lamplit)
+      this.emissiveNode = lamplit(this.lamps)
   }
 }
 
@@ -497,10 +509,11 @@ function skyGivenBack ({ wet, pooled, day, film: holds }: Soaking): Node<'vec3'>
 }
 
 /** A lit material under this world's clouds, and in its rain when it is handed the weather. Flat-shaded and matt unless told otherwise (and dry): facets are the style. */
-export function createLitMaterial ({ clouds, day, weather, snow, frost }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
+export function createLitMaterial ({ clouds, day, weather, snow, frost, lanterns }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
   const material = new LitMaterial(clouds.light(positionWorld), light => hazed(developed(light), day.nodes.horizon), { flatShading: true, roughness: 1, metalness: 0, ...parameters })
 
-  material.sky = day.nodes
+  material.sky   = day.nodes
+  material.lamps = lanterns ?? null
   material.wets(weather?.nodes.wet ?? null, day.nodes)
   material.snows(snow?.nodes ?? null)
   material.rimes(frost?.nodes ?? null)

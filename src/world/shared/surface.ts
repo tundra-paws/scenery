@@ -33,6 +33,9 @@ export interface Surface {
 
   /** How much of the sea's frozen spray coats it, where that is not all that reaches it (`frost.glaze`): it runs off a standing face and freezes in streaks. */
   glazed?: (frost: FrostNodes) => Node<'float'>
+
+  /** Whether the lanterns' light falls on it (`shared/lamplight.ts`): what stands beside the path, as the land under it does. */
+  lamplit?: boolean
 }
 
 /**
@@ -189,6 +192,8 @@ export function turf (seen: Seen): Surface {
     colour: plain => toned(plain.mul(mix(vec3(1, 1, 1), vec3(1.3, 1.12, 0.72), clamp(tussock.mul(1.2).add(0.3), 0, 1))), blade.mul(0.6).add(fine.mul(0.4)), 0.45),
     height: tussock.mul(0.1).add(blade.mul(0.03))
       .add(fine.mul(0.006)),
+
+    lamplit: true,
   }
 }
 
@@ -218,6 +223,8 @@ export function timber (seen: Seen, run: readonly [number, number, number] = [ 1
   return {
     colour: plain => toned(plain, years.mul(0.55).add(board.mul(0.45)), 0.3).mul(line.mul(-0.32).add(1)),
     height: years.mul(0.012).sub(line.mul(0.012)),
+
+    lamplit: true,
   }
 }
 

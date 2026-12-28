@@ -4,6 +4,7 @@ import { diffuseColor, fwidth, max, mix, positionWorld, smoothstep, texture, uni
 import type { Node } from 'three/webgpu'
 import type { QualityTier } from 'threejs-scenes'
 
+import { POOL, POOL_FALL, POOL_LIGHT } from '../../shared/lamplight.ts'
 import type { Lanterns } from '../../shared/lanterns.ts'
 import type { LitMaterial } from '../../shared/lit.ts'
 import { heldFloat } from '../../shared/nodes.ts'
@@ -47,19 +48,8 @@ const GRAVEL = 0.2
 /** Height over the water between which grass takes over from sand: only grass has a verge to yellow. */
 const TURF = [ 0.7, 2.4 ] as const
 
-/**
- * A lantern's light on the ground: how far from it the picture's third
- * channel still knows it, in world units, and how much quicker than that
- * distance it falls away: a pool about the lantern's foot, not a disc.
- */
-const POOL      = 6.2
-const POOL_FALL = 1.7
-
 /** How far round a lantern the picture's fourth channel says which lantern it is: past the pool's edge, so the edge is never read as another's. */
 const NAMED = POOL + 1.2
-
-/** The light on the ground: the lamp's amber gone a little toward the pennant's red, as a small flame's is, so it is still amber after the snow's white and the tone curve. */
-const POOL_LIGHT = new THREE.Color(PALETTE.lamp).lerp(new THREE.Color(PALETTE.pennant), 0.42)
 
 /** Channels a texel: the path, the trods, a lantern's light, and which lantern. */
 const CHANNELS = 4
