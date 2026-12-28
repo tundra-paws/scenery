@@ -1,0 +1,48 @@
+{
+  "id": 65,
+  "dir": "i/0065/",
+  "date": "2026-12-28",
+  "sha": "bb89707ae4812ee814ededbc37954baacd807263",
+  "title": "The walls made real: flagstone in thin courses, lamplight on the stone",
+  "summary": "Every wall was big grey blocks. Now each block is a lift of thin flags, no two a thickness, snow packed in the beds; and the lanterns' amber falls on the walls, stones, roofs and timber beside them.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-28-the-walls-made-real.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 137,
+      "triangles": 643192,
+      "live": {
+        "buffers": 752,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 154
+      }
+    },
+    "mobile": {
+      "draws": 98,
+      "triangles": 240568,
+      "live": {
+        "buffers": 543,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 101
+      }
+    }
+  },
+  "bytes": {
+    "new": 641637,
+    "site": 26750460
+  },
+  "three": "0.184.0",
+  "distHash": "8f49a2d63caa72e9e51ea8cbebf78b1cff18624e863f9558583905a6b3b35503",
+  "withdrawn": false
+}
