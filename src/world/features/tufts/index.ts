@@ -83,6 +83,9 @@ const HOARY = 0.65
 const dummy = new THREE.Object3D()
 const tint  = new THREE.Color()
 
+/** How high the island's rock may stand over the ground where a tuft still grows: none on a crag. */
+const BARE = 0.05
+
 /** One tussock: cards of blades (`shared/plume.ts`) leaning apart from one root. One triangle a card. */
 function createTuftGeometry (tier: QualityTier): THREE.BufferGeometry {
   return createClumpGeometry(Array.from({ length: CARDS[tier] }, (_, card) => fanStrip(card * ROUND, BLADE * HALF[HABIT.grass], { long: BLADE, lean: SPLAY, foot: FOOT[HABIT.grass] })), HABIT.grass)
@@ -96,7 +99,8 @@ function trodden (world: World, x: number, z: number): boolean {
     built.some(place => place.distanceTo(x, z) < OFF_SHELTER || place.distanceToSpur(x, z) < OFF_SPUR) ||
     world.infield.distanceTo(x, z) < OFF_DYKE ||
     world.burn.distanceTo(x, z) < world.burn.pool.half + OFF_BURN ||
-    world.infield.inField(x, z)
+    world.infield.inField(x, z) ||
+    world.crags.standsAt(x, z) > BARE
 }
 
 /**

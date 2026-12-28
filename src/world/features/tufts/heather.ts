@@ -43,6 +43,9 @@ const tint  = new THREE.Color()
 const dark  = new THREE.Color(PALETTE.face)
 const straw = new THREE.Color(PALETTE.grassDry)
 
+/** How high the island's rock may stand over the ground where a bush still grows: none on a crag. */
+const BARE = 0.05
+
 /**
  * One bush of heather: cards of sprigs rooted round its middle and leaning
  * out of it, so from any side some face the eye and from above none is on
@@ -59,7 +62,7 @@ export function createBushGeometry (tier: QualityTier): THREE.BufferGeometry {
   return createClumpGeometry(strips, HABIT.heather)
 }
 
-/** Whether a bush may stand here: off every way and wall and the peat banks, and clear of the cairn. */
+/** Whether a bush may stand here: off every way and wall and the peat banks, clear of the cairn and off the crags. */
 function clear (world: World, x: number, z: number): boolean {
   const { path, shelter, infield, summit, burn, mill, yard, peats } = world
 
@@ -75,7 +78,8 @@ function clear (world: World, x: number, z: number): boolean {
     infield.distanceTo(x, z) > OFF_DYKE &&
     burn.distanceTo(x, z) > burn.pool.half + OFF_BURN &&
     !infield.inField(x, z) &&
-    Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN
+    Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN &&
+    world.crags.standsAt(x, z) <= BARE
 }
 
 /** Pick the colour of one bush's bloom: browned or darkened by its age. */

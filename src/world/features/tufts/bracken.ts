@@ -53,6 +53,9 @@ const dark  = new THREE.Color(PALETTE.face)
 const gold  = new THREE.Color(PALETTE.barley)
 const green = new THREE.Color(PALETTE.grassDry)
 
+/** How high the island's rock may stand over the ground where a clump still grows: none on a crag. */
+const BARE = 0.05
+
 /**
  * One clump of bracken: a few fronds round a crown, each a card
  * (`shared/plume.ts`) that climbs its stalk and falls over at the knee, the
@@ -71,12 +74,13 @@ export function createFrondGeometry (fronds: number): THREE.BufferGeometry {
   return createClumpGeometry(strips, HABIT.bracken)
 }
 
-/** Whether a clump may stand here: off the buildings, the yard and the ways to their doors, and clear of the cairn. */
+/** Whether a clump may stand here: off the buildings, the yard and the ways to their doors, clear of the cairn and off the crags. */
 function clear (world: World, x: number, z: number): boolean {
   const { shelter, summit, mill, yard, peats, noost, kelp } = world
 
   return [ shelter, mill, yard, peats, noost, kelp, world.catch ].every(built => built.distanceTo(x, z) > OFF_HOUSE && built.distanceToSpur(x, z) > OFF_HOUSE) &&
-    Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN
+    Math.hypot(x - summit.x, z - summit.z) > OFF_CAIRN &&
+    world.crags.standsAt(x, z) <= BARE
 }
 
 /** The colour of one clump: rust, some of it browner, some still going over from the yellow, a few the barley's gold. */

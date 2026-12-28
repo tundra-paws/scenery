@@ -124,13 +124,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size, where the ice lets them.
 - *Distance.* Far is seen through air: fainter, bluer. Far peaks: gullies, snow in them, ribs.
-- *The flock.* Sheep, never people: grazing; lying down at dusk.
-- *The starlings.* One cloud, never one bird: it folds, darker where they bunch.
-  Into the walls at sunset, away at first light.
-- *The seals.* Pale lumps on the reef.
-- *The living rock*: stack, door, skerry. Flags in blocks;
-  snow on each ledge, icicles under.
-- *The birds.* Round, bent-winged, feathered. A gannet dives.
+- *The flock.* Sheep, never people: grazing; lying down at dusk. Seals on the reef.
+- *The starlings.* One cloud, never one bird: it folds, darker as they bunch.
+  Into the walls at sunset, out at first light.
+- *The living rock*: stack, door, skerry, crags: level beds in blocks,
+  stepping back in ledges, snow on each, scree under; icicles by the sea.
+- *The birds.* Round, bent-winged, feathered.
 - *The haar.* Sea fog in banks: in at sundown, over the low ground at night,
   burnt off by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold on a low sun.
@@ -148,7 +147,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Work left running.* The mill turns, the kiln smokes, the kelp burns: somebody
   is about, never seen.
 - *Inside.* A room lit by its own fire and the day at its door: amber within.
-- *The year.* Its back end: harvest, the birches gold, the bracken rust.
+- *The year.* Its back end: harvest, birches gold, bracken rust.
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
   home by the peat road, amber on snow and wall; a fire in the ring.
 - *Facets for form, real light.* Few colours; each stuff takes the light as

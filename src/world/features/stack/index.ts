@@ -22,6 +22,9 @@ const ROCK = new THREE.Color(PALETTE.rock).offsetHSL(0.015, 0.06, 0.02)
  * (`features/spray`). Kittiwakes stand on its ledges and go round it, as
  * guests of the pier's gulls (`features/pier`).
  *
+ * The crags where the same beds break out of the hill (`shared/crags.ts`)
+ * are in the same mesh: all the island's living rock is one draw call.
+ *
  * The rock is one instance of a mesh made as the boulders' is, so it is
  * drawn by their program, with the weed the tide leaves on every stone,
  * and told it is the living rock (`stone`, `living`): beds in bands,
@@ -44,8 +47,8 @@ export function createStackFeature (world: World): Feature {
       stoneMaterial.finish(stone(inWorld(quality.tier), { living: [ 1, 1, 1 ]}))
       turfMaterial.finish(turf(inWorld(quality.tier)))
 
-      rock = new THREE.InstancedMesh(createRockGeometry(stack), stoneMaterial, 1)
-      rock.name          = 'stack'
+      rock = new THREE.InstancedMesh(createRockGeometry(stack.rock, world.crags.rock), stoneMaterial, 1)
+      rock.name          = 'living-rock'
       rock.castShadow    = true
       rock.receiveShadow = true
       rock.setMatrixAt(0, new THREE.Matrix4())
@@ -83,6 +86,6 @@ export function createStackFeature (world: World): Feature {
 
 // perf: cheap — two draw calls, a shadow pass each (the rock's only on a
 // phone), and both again in the sea's mirror (the rock's only on a phone).
-// The rock is 6.1k triangles, 2.9k on a phone, which is what its smooth
-// pillar took; the cap 78. No program of its own: the rock is drawn as the
+// The rock is 6.1k triangles, 2.9k on a phone, and the crags with it some
+// 19k more, 7.4k on a phone (three passes each); the cap 78. No program of its own: the rock is drawn as the
 // boulders are, the cap as the shelter's roof. Nothing a step.

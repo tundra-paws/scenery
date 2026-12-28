@@ -10,7 +10,7 @@ photorealism, and detail on what is there before new things: materials first.
 1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
 2. **The light comes down**: pools of light on the sea; the haar and the smoke
    lit where one crosses.
-3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
+3. **Room**: hero's triangles are at 89% (87% on a phone): cut the costliest first.
 
 Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
 snowing; rushes by the burn; lanterns made real; sheep, seals, starlings made real; waders
@@ -55,7 +55,7 @@ that rise; eiders that dive.
 - **The glaze is the frost's** (`FrostNodes.glaze`): all that is rimed, by height over
   high water (`GLAZE`); the stack and door typed (`HEAVED`). The land's is its ice
   foot (`FOOT`). Boats and pier gear kept clear (`rimes(…, false)`, one program).
-- **The bow is drawn round the camera** (`features/bow`), in two typed showers.
+- **The bow is round the camera** (`features/bow`), two typed showers.
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks, every face to its camera (a test). The cut is real (`openTheFloor`).
@@ -69,7 +69,7 @@ that rise; eiders that dive.
 - **Wet sand** (`terrain/wet.ts`): drained by height (`DRAINS`), typed for this bay.
 - **The yair is typed in** (`SITE`, `FENCE` in `shared/yair.ts`); in the pier's meshes and
   gulls (`Guests`). The pool is a rule in the land's shader (`heldByTheYair`).
-- **The waders keep to lines** (`shared/waders.ts`), never fly.
+- **Waders keep to lines** (`shared/waders.ts`), never fly.
 - **The foreshore is three rules** (`shared/shore.ts`): weed on stones and rock below high
   water, a cast-up line (`terrain/land.ts`), tangle under low water (`water/shader.ts`).
 - What stands in the sea tells it for high water and for low (`wash.stand`). The views'
@@ -99,8 +99,7 @@ that rise; eiders that dive.
 - **The ring is typed in to fit `hero`** (`RING`, `WAYS_IN` in `shared/ring.ts`): east of
   the cairn, three ways in; the avenue five pairs along the path. Solid; the cairn's
   program. Tests keep it off the path, the banks, the burn, every postcard and the tour.
-- **The tour's sway is the clock's** (`rig/tour.ts`): a stop before `grist` moves it
-  into the brae unless it adds about 6.5 s or 18-27 s.
+- **The tour's sway is the clock's** (`rig/tour.ts`): a stop before `grist` puts it in the brae unless it adds ~6.5 s or 18-27 s.
 - **Her round is typed in to fit `hero` and the tour** (`ROUND`, `HOME_AT` in
   `boat/voyage.ts`): away 105 seconds, home at second 17.5; tests hold her off what is
   in the bay. Her wake is the last nine seconds of her way (`wash.trail`).
@@ -181,8 +180,8 @@ that rise; eiders that dive.
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still
   things `inWorld`, moving ones `inItself`. Each finish is a program: copy an old one.
-- **Displacement is only the crags**: the land's vertices are pushed where it is rock
-  (`aLand.w`), never where anything stands, nor near the burn.
+- **The crags are typed** (`SITES`, `shared/crags.ts`): in the stack's mesh, mirrored;
+  `standsAt` is what keeps off. The land's steep vertices are pushed too (`aLand.w`).
 - **The burn's course is the land's** (`shared/burn.ts`): it falls from `SPRING` (typed in to
   fit `hero`) and turns aside from the path and the landing's slip (`SHY`, `NEAR`). Its
   water lies on the land, which is not cut for it. The pool is a slow reach, not level.

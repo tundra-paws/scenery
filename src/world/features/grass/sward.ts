@@ -26,6 +26,9 @@ const OFF_BANK  = [ 0.2, 0.8 ] as const
 
 /** How much thinner the grass is on the dry tops than in the meadow, and the part of the relief between which it thins. */
 const THIN = 0.55
+
+/** How high the island's rock stands over the ground between which the grass gives out: none on a crag. */
+const BARE = [ 0, 0.15 ] as const
 const DRY  = [ 0.35, 0.6 ] as const
 
 /** Edge of a square of the coarse map that says whether any grass grows in it at all. */
@@ -75,7 +78,8 @@ function thickness (world: World, x: number, z: number, height: number): number 
     smoothstep(OFF_WAY[0], OFF_WAY[1], Math.min(shelter.distanceToSpur(x, z), mill.distanceToSpur(x, z), yard.distanceToSpur(x, z), pier.distanceToSpur(x, z), peats.distanceToSpur(x, z), noost.distanceToSpur(x, z), kelp.distanceToSpur(x, z), world.catch.distanceToSpur(x, z), distanceToLine(x, z, infield.track))) *
     smoothstep(OFF_HOUSE[0], OFF_HOUSE[1], Math.min(shelter.distanceTo(x, z), mill.distanceTo(x, z), yard.distanceTo(x, z), pier.distanceTo(x, z), peats.distanceTo(x, z), noost.distanceTo(x, z), kelp.distanceTo(x, z), world.catch.distanceTo(x, z))) *
     smoothstep(OFF_DYKE[0], OFF_DYKE[1], infield.distanceTo(x, z)) *
-    smoothstep(OFF_BANK[0], OFF_BANK[1], burn.distanceTo(x, z) - burn.pool.half)
+    smoothstep(OFF_BANK[0], OFF_BANK[1], burn.distanceTo(x, z) - burn.pool.half) *
+    (1 - smoothstep(BARE[0], BARE[1], world.crags.standsAt(x, z)))
 }
 
 /**

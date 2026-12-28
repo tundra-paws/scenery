@@ -14,6 +14,8 @@ import { createCloudShadow } from './shared/cloud-shadow.ts'
 import { createClutter } from './shared/clutter.ts'
 import type { Clutter } from './shared/clutter.ts'
 import type { CloudShadow } from './shared/cloud-shadow.ts'
+import { createCrags } from './shared/crags.ts'
+import type { Crags } from './shared/crags.ts'
 import { createDaylight } from './shared/daylight.ts'
 import type { Daylight } from './shared/daylight.ts'
 import { createGround } from './shared/ground.ts'
@@ -218,6 +220,9 @@ export interface World {
   /** The stack off the south-west point, the door beside it and the stumps round them, and the ledges the kittiwakes stand on. */
   stack: Stack
 
+  /** The island's own rock where it breaks out of the hill: faces of the stack's beds, stepping back up the slope. */
+  crags: Crags
+
   /** The ring of stones on the shoulder, older than anything else anybody left. */
   ring: StoneRing
 
@@ -299,6 +304,21 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     ...ways.map(way => way.slice(1).reduce((nearest, point, index) => Math.min(nearest, distanceToSpan(x, z, way[index]!, point)), Infinity) - 0.4),
   )
 
+  // The rock comes up where nobody built, walks or keeps clear: off the path, the field, the wood and the cairn.
+  const crags   = createCrags(ground, seed, quality.tier, (x, z) => Math.min(
+    room(x, z),
+    path.distanceTo(x, z) - 2.5,
+    wood.distanceTo(x, z) - 1.5,
+    infield.inField(x, z) ? -1 : infield.distanceTo(x, z) - 1.5,
+    Math.hypot(x - summit.x, z - summit.z) - 6,
+  ))
+  const clutter = createClutter()
+
+  // The flock grazes round the rock, as round a boulder.
+  for (const crag of crags.crags)
+    for (let along = -crag.long / 2; along <= crag.long / 2; along += 3)
+      clutter.lay(crag.x + crag.along[0] * along + crag.up[0] * crag.deep / 2, crag.z + crag.along[1] * along + crag.up[1] * crag.deep / 2, crag.deep / 2 + 0.5)
+
   return {
     seed,
     quality,
@@ -332,6 +352,7 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     bracken:  createBracken(ground, seed, { moor, path, infield, burn }),
     skerry,
     stack:    createStack(ground, seed, quality.tier),
+    crags,
     ring,
     seabirds: createSeabirds(skerry, wind.direction, seed, quality.tier, { bones: wreck, highWater: ground.waterLevel }),
     gannets:  createGannets(ground.waterLevel, seed, quality.tier),
@@ -339,6 +360,6 @@ export function createWorld ({ seed, quality }: WorldOptions): World {
     lanterns: createLanterns(ground, path, pier, [ ...peats.road ].reverse(), room),
     solids,
     wash:     createWash(),
-    clutter:  createClutter(),
+    clutter,
   }
 }

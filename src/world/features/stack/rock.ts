@@ -69,15 +69,23 @@ class Facets {
 }
 
 /**
- * All the stack's rock as one geometry, in the world's own frame: the
- * pillar, the door and the stumps, as the layout cut them into their blocks
- * (`stack.rock`, `shared/bedrock.ts`). Every face is its own facet: a bed's
- * edge stands dark, the ledge at its foot holds the snow.
+ * All the island's living rock as one geometry, in the world's own frame:
+ * the stack's pillar, door and stumps, as the layout cut them into their
+ * blocks (`stack.rock`, `shared/bedrock.ts`), and the crags where the same
+ * beds break out of the hill (`crags.rock`). Every face is its own facet: a
+ * bed's edge stands dark, the ledge at its foot holds the snow.
  */
-export function createRockGeometry (stack: Stack): THREE.BufferGeometry {
-  const geometry = new THREE.BufferGeometry()
+export function createRockGeometry (...bodies: readonly Float32Array[]): THREE.BufferGeometry {
+  const geometry  = new THREE.BufferGeometry()
+  const positions = new Float32Array(bodies.reduce((sum, body) => sum + body.length, 0))
 
-  geometry.setAttribute('position', new THREE.BufferAttribute(stack.rock, 3))
+  bodies.reduce((at, body) => {
+    positions.set(body, at)
+
+    return at + body.length
+  }, 0)
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   geometry.computeVertexNormals()
   geometry.computeBoundingBox()
   geometry.computeBoundingSphere()
@@ -124,5 +132,5 @@ export function createCapGeometry (stack: Stack, level: number): THREE.BufferGeo
   return facets.geometry()
 }
 
-// perf: built once: the rock is the layout's own triangles, handed to the
-// GPU as they are (6.1k, 2.9k on a phone), and 78 of turf.
+// perf: built once: the rock is the layouts' own triangles, handed to the
+// GPU as they are, the stack's and the crags' in one buffer, and 78 of turf.
