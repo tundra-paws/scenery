@@ -197,9 +197,15 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
  * A stone that was split and laid (`dressed`) is a block, and where on the
  * block a fragment is says the rest: its arrises are knocked round and
  * chipped, its face stands proud of its edges, and the stones beside it
- * take the sky off those, so a wall is drawn by its joints. No two are one
- * grey. The snow is driven into its bed joints and stuck on its windward
+ * take the sky off those. And a block is not one stone but a lift of
+ * flags (`shared/coursing.ts`): thin courses, no two a thickness, each
+ * broken into stones that break joint, each stone its own grey, proud of
+ * the next or back from it, a line of shade between: so a wall is drawn
+ * by its beds, as a dry wall of flagstone is. The snow is driven into
+ * every bed, on the ledge of the flag under, and stuck on its windward
  * face (`holds`); the hoar is thickest on its arrises (`rimed`).
+ *
+ * All of it takes the lanterns' light where it stands by one (`lamplit`).
  *
  * And where it stands in the tide it is the sea's: from a little under high
  * water down it is grown over with weed (`shore.ts`), dark and lumpy, in a
@@ -342,7 +348,8 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
 // perf: five gradient noises a fragment of stone (six on desktop, with the
 // grit): the blotch, the mottle and the crack it always had, and two for the
 // beds, read in the stone's own space. Where on a block a fragment is costs
-// a dozen multiplies and no lookup, and is worked out on boulders too, for
+// a dozen multiplies and no lookup, and which flag of it three hashes more
+// (`shared/coursing.ts`); both are worked out on boulders too, for
 // nothing: that keeps every stone in the world one program. The living rock
 // costs no noise more: its beds, partings and joints are the loose stone's
 // own three at another pitch, told in uniforms, and its icicles the frost's.

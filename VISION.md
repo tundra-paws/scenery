@@ -89,9 +89,9 @@ thing, a worn red (`pennant`): cloth made only to be seen
 from the water, and never more than a scrap of it. A new colour needs a job none of these does.
 
 **Motifs.**
-- *Placed stone.* Cairns and markers are boulders, stacked. A wall is flagstone split
-  and laid on its bed (`shared/stonework.ts`): level courses, joints in shade, lichen
-  south, moss north; a turf roof; a dyke's cope on edge. The oldest are slabs set on
+- *Placed stone.* Cairns and markers are boulders, stacked. A wall is flags
+  on their beds (`shared/coursing.ts`): thin courses, dark joints, snow in them,
+  lichen south, moss north; a turf roof; a dyke's cope on edge. The oldest are slabs set on
   end, gone grey: the ring, tallest across from the path; the avenue.
 - *Wind.* One shared signal everything that bends reads. Steady and gentle.
 - *Cloth.* The wind's loudest voice, hung out and left: the sail, the washing
@@ -150,7 +150,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *Inside.* A room lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, the birches gold, the bracken rust.
 - *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
-  home by the peat road, amber on the snow; a fire in the ring.
+  home by the peat road, amber on snow and wall; a fire in the ring.
 - *Facets for form, real light.* Few colours; each stuff takes the light as
   it does. What is soft (cloud, smoke, leaf, bird) is not.
 

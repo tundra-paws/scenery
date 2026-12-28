@@ -13,20 +13,20 @@ photorealism, and detail on what is there before new things: materials first.
 3. **The land's own rock**: the crags cut as the stack is, and a view that sees them.
 
 Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
-snowing; rushes by the burn; lamplight on walls; sheep, seals, starlings made real; waders
+snowing; rushes by the burn; lanterns made real; sheep, seals, starlings made real; waders
 that rise; eiders that dive.
 
 ## Known problems
 
-- **A wall is blocks** (`createBlockGeometry`, `BLOCK`). Arris, joint, beds, lichen by
-  aspect and the joints' snow are `stone(seen, { dressed })` (`shared/stonework.ts`),
-  from the block's own space, by uniforms: still one program; straw and peat borrow
-  it (`rock: false`). Joints uneven by a hash (`jointsOf`); rounds and dykes even.
+- **A wall is blocks, drawn as flags** (`BLOCK`; `shared/coursing.ts`): courses and
+  perpends a pixel, in the block's own space. It is
+  `stone(seen, { dressed })`, by uniforms: one program;
+  straw and peat borrow it (`rock: false`). Outlines are still blocks.
 
 - **The lights are the clock's** (`shared/lanterns.ts`): lit from `DAY - 24`, one every
   0.85 s, out from second 214, each by a rule (`room`). Ice and kerb are the waymarks'
-  mesh; the flames one unlit mesh with the doorway's lamp; their light on the land
-  only. The fire is the hearth's mesh, a third point light; `FIRE` keeps it off the tour.
+  mesh; the flames one unlit mesh with the doorway's lamp; their light a picture on the
+  land, and on stone, turf and timber (`lamplight.ts`, `Surface.lamplit`; no shadow). The fire is the hearth's mesh, a third point light.
 
 - **The dust is the hour's** (`dustFor`, `shared/frost.ts`): sun under 17 degrees,
   all of it under 6; its pillar the sky's and shafts' (`pillarLight`); crystals the
@@ -216,6 +216,6 @@ that rise; eiders that dive.
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
 - Triangles: desktop 80.4%, mobile 80.2% (make room first); draws 137 of 160 and 98 of 100; programs 40 of
-  40 and buffers 752 of 800: free a program before adding a kind of material. The land is drawn three times. A phone: no shadow from
+  40 and buffers 752 of 800: free a program before adding a kind of material; a `uniformArray` is a program a material. The land is drawn three times. A phone: no shadow from
   stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
   pennant, smoke or waymark in its mirror.
