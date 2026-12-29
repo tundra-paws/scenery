@@ -1,0 +1,48 @@
+{
+  "id": 68,
+  "dir": "i/0068/",
+  "date": "2026-12-29",
+  "sha": "37aa6662e4abf520b35d19910a8e528341b06fc7",
+  "title": "The picture developed: a meter that follows the hour, film's roll-off, a print",
+  "summary": "Every view was washed toward white. Now one camera takes the whole world: exposed for the hour, the glare rolled off in its own colour, printed with depth, and the haze is the sky behind.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-29-the-picture-developed.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 139,
+      "triangles": 714856,
+      "live": {
+        "buffers": 761,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 155
+      }
+    },
+    "mobile": {
+      "draws": 99,
+      "triangles": 263274,
+      "live": {
+        "buffers": 550,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 102
+      }
+    }
+  },
+  "bytes": {
+    "new": 639884,
+    "site": 28684825
+  },
+  "three": "0.184.0",
+  "distHash": "27bc16d962b35c3a130d04c2fd61de6a51ca5ddeb2edd25eb3ac7e9d9cab2377",
+  "withdrawn": false
+}
