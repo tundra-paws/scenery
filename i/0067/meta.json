@@ -1,0 +1,48 @@
+{
+  "id": 67,
+  "dir": "i/0067/",
+  "date": "2026-12-29",
+  "sha": "e91eae4bf218f10252f985f2ea40e18824f8cee3",
+  "title": "The lights made real: lanterns of ice lit from within, a glow round every flame",
+  "summary": "The lanterns were slabs of amber. Now each is a bucket's ice with a hollow and a flame in it, brightest where you look through at the flame, cracked, bubbled; and every flame has a glow in the frost.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-29-the-lights-made-real.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 139,
+      "triangles": 714856,
+      "live": {
+        "buffers": 764,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 155
+      }
+    },
+    "mobile": {
+      "draws": 99,
+      "triangles": 263274,
+      "live": {
+        "buffers": 553,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 102
+      }
+    }
+  },
+  "bytes": {
+    "new": 649009,
+    "site": 28044917
+  },
+  "three": "0.184.0",
+  "distHash": "92abe03c29519b0b1c5c32e8260c7a201ef465aa2da77bbdebf41d5a0894a3ea",
+  "withdrawn": false
+}
