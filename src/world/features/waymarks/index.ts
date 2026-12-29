@@ -53,6 +53,9 @@ const KERB_STONE = 0.42
 const ICE        = new THREE.Color(PALETTE.foam).lerp(new THREE.Color(PALETTE.zenith), 0.22)
 const ICE_VARIES = 0.03
 
+/** The lump inside a lantern: how far up the block its middle is, and how wide and tall it is as shares of the block, to stay inside the wall and under the hollow's floor. */
+const HEART = { up: 0.23, wide: 0.34, tall: 0.23 } as const
+
 /** Module-scope scratch, so placing an instance allocates nothing. */
 const dummy = new THREE.Object3D()
 const tint  = new THREE.Color()
@@ -74,18 +77,19 @@ function set (mason: Mason, lightness: number, colour: THREE.ColorRepresentation
 }
 
 /**
- * The lanterns' ice (`shared/lanterns.ts`): a block beside the path for
- * each, the stone's own shape stood up straight, since ice turned out of a
- * bucket is a lump too. Its light is `features/lanterns`. And the kerb of
- * small stones round the fire in the ring.
+ * The heart of each lantern's ice (`shared/lanterns.ts`): a lump of the
+ * stone's own shape stood inside the block, under its hollow, where the ice
+ * froze first and is white all through. The block round it and its light
+ * are `features/lanterns`, which cast no shadow: this is what casts the
+ * lantern's. And the kerb of small stones round the fire in the ring.
  */
 function setLanterns (mason: Mason, { lights, fire }: Lanterns): void {
   const { ground, lay } = mason
 
   for (const { x, z, foot } of lights) {
-    dummy.position.set(x, foot + LANTERN.tall * 0.42, z)
+    dummy.position.set(x, foot + LANTERN.tall * HEART.up, z)
     dummy.rotation.set(0, lay.range(0, Math.PI * 2), 0)
-    dummy.scale.set(LANTERN.wide * 0.44, LANTERN.tall * 0.56 / SQUAT, LANTERN.wide * 0.44)
+    dummy.scale.set(LANTERN.wide * HEART.wide, LANTERN.tall * HEART.tall / SQUAT, LANTERN.wide * HEART.wide)
     set(mason, lay.range(-ICE_VARIES, ICE_VARIES), ICE)
   }
 

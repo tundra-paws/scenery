@@ -2,14 +2,14 @@
 import * as THREE from 'three'
 
 import { lampLevel } from '../../shared/lamps.ts'
-import { createUnlitMaterial } from '../../shared/lit.ts'
+import { blowGeometry, createBlown, createLampGlassMaterial, finishBlown } from '../../shared/lamp-glass.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { World } from '../../world.ts'
 import { LANTERN } from './plan.ts'
 import type { Tower } from './tower.ts'
 
-/** How much brighter than its colour the glazing is when it is lit: the shelter's flame, seen through glass. */
-const FLAME = 2.1
+/** How bright the glazing is with the lamp's colour when it is lit: the flame itself is seen through it (`shared/lamp-glass.ts`), twice this on the line to it. */
+const FLAME = 1.15
 
 /** How far outside the glass the lit panes are hung, so the two never fight; inside the bars. */
 const PROUD = 0.012
@@ -37,21 +37,15 @@ export interface Beacon {
   dispose (): void
 }
 
-/** The glazing, lit: eight panes of the lamp's amber just outside the glass, painted with the shelter's flame so the two are one program. */
+/** The glazing, lit: eight panes of the lamp's amber just outside the glass, the flame behind their middle; blown as every small light is, so they are one program. */
 function createPanes (): THREE.BufferGeometry {
-  const panes   = new THREE.CylinderGeometry(LANTERN.radius + PROUD, LANTERN.radius + PROUD, LANTERN.glazed - 0.06, 8, 1, true).toNonIndexed()
-  const count   = panes.getAttribute('position').count
-  const colours = new Float32Array(count * 3)
-  const flame   = WARM.clone().multiplyScalar(FLAME)
+  const panes = new THREE.CylinderGeometry(LANTERN.radius + PROUD, LANTERN.radius + PROUD, LANTERN.glazed - 0.06, 8, 1, true)
+  const blown = createBlown()
 
-  for (let index = 0; index < count; index += 1)
-    flame.toArray(colours, index * 3)
+  blowGeometry(blown, panes, { colour: WARM.clone().multiplyScalar(FLAME), wick: [ 0, 0, 0 ], radius: LANTERN.radius, order: -1, cloud: 0 })
+  panes.dispose()
 
-  panes.setAttribute('color', new THREE.BufferAttribute(colours, 3))
-  panes.deleteAttribute('uv')
-  panes.deleteAttribute('normal')
-
-  return panes
+  return finishBlown(blown)
 }
 
 /**
@@ -63,7 +57,7 @@ function createPanes (): THREE.BufferGeometry {
  * gives it back.
  */
 export function createBeacon (world: World, tower: Tower): Beacon {
-  const material = createUnlitMaterial(world, { name: 'pier-light', vertexColors: true })
+  const material = createLampGlassMaterial(world, 'pier-light')
   const panes    = new THREE.Mesh(createPanes(), material)
   const lamp     = new THREE.PointLight(WARM, 0, REACH, 2)
 

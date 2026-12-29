@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 
 import { lampLevel } from '../../shared/lamps.ts'
-import { createUnlitMaterial } from '../../shared/lit.ts'
+import { blowGeometry, createBlown, createLampGlassMaterial, finishBlown } from '../../shared/lamp-glass.ts'
 import { PALETTE } from '../../shared/palette.ts'
 import type { World } from '../../world.ts'
 import { MAST } from './hull.ts'
@@ -11,8 +11,8 @@ import { MAST } from './hull.ts'
 const GLASS = { radius: 0.11, tall: 0.24 } as const
 const HUNG  = { under: 0.45, ahead: 0.2 } as const
 
-/** How much brighter than its colour it burns: the shelter's flame, behind glass, smaller and nearer white. */
-const FLAME = 2.2
+/** How bright its glass is with the lamp's colour: the shelter's flame, behind glass, smaller and nearer white where it is looked at (`shared/lamp-glass.ts`). */
+const FLAME = 1.25
 
 /** The riding light as it is drawn, and what lights it. */
 export interface RidingLight {
@@ -23,21 +23,16 @@ export interface RidingLight {
   dispose (): void
 }
 
-/** A small lantern's glass, painted with the flame, in the boat's own frame. */
+/** A small lantern's glass, the flame in its middle, in the boat's own frame. */
 function createGlass (): THREE.BufferGeometry {
-  const glass   = new THREE.CylinderGeometry(GLASS.radius * 0.8, GLASS.radius, GLASS.tall, 6).toNonIndexed()
-  const count   = glass.getAttribute('position').count
-  const colours = new Float32Array(count * 3)
-  const flame   = new THREE.Color(PALETTE.lamp).multiplyScalar(FLAME)
+  const glass = new THREE.CylinderGeometry(GLASS.radius * 0.8, GLASS.radius, GLASS.tall, 6)
+  const hung  = [ MAST.along + HUNG.ahead, MAST.top - HUNG.under, 0 ] as const
+  const blown = createBlown()
 
-  for (let index = 0; index < count; index += 1)
-    flame.toArray(colours, index * 3)
+  blowGeometry(blown, glass, { colour: new THREE.Color(PALETTE.lamp).multiplyScalar(FLAME), wick: hung, radius: GLASS.radius, order: -1, cloud: 0 }, new THREE.Matrix4().makeTranslation(...hung))
+  glass.dispose()
 
-  glass.setAttribute('color', new THREE.BufferAttribute(colours, 3))
-  glass.deleteAttribute('uv')
-  glass.deleteAttribute('normal')
-
-  return glass.translate(MAST.along + HUNG.ahead, MAST.top - HUNG.under, 0)
+  return finishBlown(blown)
 }
 
 /**
@@ -48,7 +43,7 @@ function createGlass (): THREE.BufferGeometry {
  * drawn with its program; it lights nothing but itself.
  */
 export function createRidingLight (world: World): RidingLight {
-  const material = createUnlitMaterial(world, { name: 'riding-light', vertexColors: true })
+  const material = createLampGlassMaterial(world, 'riding-light')
   const mesh     = new THREE.Mesh(createGlass(), material)
 
   mesh.name    = 'riding-light'

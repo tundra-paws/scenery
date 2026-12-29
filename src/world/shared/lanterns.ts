@@ -9,11 +9,12 @@ import type { Pier } from './pier.ts'
 import { RING, WAYS_IN } from './ring.ts'
 
 /**
- * A lantern of ice: how wide the block is and how tall. A bucket of the
- * burn's water left out in the frost, the middle poured out before it froze
- * through, turned out on the snow and a light set in the hollow.
+ * A lantern of ice: how wide the block is and how tall, and how far up it
+ * the floor of its hollow is. A bucket of the burn's water left out in the
+ * frost, the middle poured out before it froze through, turned out on the
+ * snow and a light set in the hollow.
  */
-export const LANTERN = { wide: 1, tall: 1.15 } as const
+export const LANTERN = { wide: 1, tall: 1.15, hollow: 0.52 } as const
 
 /**
  * Along the path: how far from the waterline the first one stands and how

@@ -10,10 +10,11 @@ photorealism, and detail on what is there before new things: materials first.
 1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
 2. **The light comes down**: pools of light on the sea; the haar and the smoke
    lit where one crosses.
-3. **Room**: hero's triangles are at 89% (87% on a phone): cut the costliest first.
+3. **Room**: triangles a pass in `hero`: land 31k, living rock 27k, wood 25k (three
+   passes); boulders, far land 16k, rain 10k, shore birds, pier gear 9k (two).
 
 Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
-snowing; rushes by the burn; lanterns made real; sheep, seals, starlings made real; waders
+snowing; sheep, seals, starlings made real; waders
 that rise; eiders that dive.
 
 ## Known problems
@@ -24,13 +25,14 @@ that rise; eiders that dive.
   straw and peat borrow it (`rock: false`). Outlines are still blocks.
 
 - **The lights are the clock's** (`shared/lanterns.ts`): lit from `DAY - 24`, one every
-  0.85 s, out from second 214, each by a rule (`room`). Ice and kerb are the waymarks'
-  mesh; the flames one unlit mesh with the doorway's lamp; their light a picture on the
-  land, and on stone, turf and timber (`lamplight.ts`, `Surface.lamplit`; no shadow). The fire is the hearth's mesh, a third point light.
+  0.85 s, out from second 214, each by a rule (`room`). A lantern is ice round a flame
+  (`lanterns/ice.ts`), unlit, in every small light's program (`shared/lamp-glass.ts`);
+  its shadow a lump in the waymarks' mesh; its glow a quad of the pillars'. Its light:
+  a picture on the land, stone, turf and timber (`lamplight.ts`), none on deck or sea.
 
 - **The dust is the hour's** (`dustFor`, `shared/frost.ts`): sun under 17 degrees,
   all of it under 6; its pillar the sky's and shafts' (`pillarLight`); crystals the
-  flurry's mesh. The lamps' pillars (`features/pillars`): not drawn by day.
+  flurry's mesh.
 
 - **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all
   from dusk, off lit ones 40 s after sunrise; blind to cast shadow.
@@ -214,7 +216,8 @@ that rise; eiders that dive.
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles: desktop 80.4%, mobile 80.2% (make room first); draws 137 of 160 and 98 of 100; programs 40 of
-  40 and buffers 752 of 800: free a program before adding a kind of material; a `uniformArray` is a program a material. The land is drawn three times. A phone: no shadow from
+- Triangles 89% on both tiers; draws 139 of 160 and 99 of 100; programs 40 of 40 (burn
+  and rills are one), buffers 764 of 800: free a program before adding
+  a kind of material; a `uniformArray` is a program a material. A phone: no shadow from
   stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
   pennant, smoke or waymark in its mirror.

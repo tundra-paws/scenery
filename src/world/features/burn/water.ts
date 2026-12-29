@@ -16,6 +16,9 @@ import { PALETTE } from '../../shared/palette.ts'
 /** Where the water's cross-section has its vertices, from one bank (-1) to the other (1). */
 const ACROSS = [ -1, -0.55, 0, 0.55, 1 ] as const
 
+/** The same for a thread of water a pixel or two wide: its banks and its middle. What is drawn across it is worked out a pixel, from how far across that is, so it is the same water in half the triangles. */
+export const THREAD = [ -1, 0, 1 ] as const
+
 /** How far the water lies over the land it runs on. */
 const LIFT = 0.09
 
@@ -78,7 +81,7 @@ interface Skinned {
 
 /**
  * The burn's water as one strip of mesh along its course, five vertices
- * across at every reach.
+ * across at every reach (or as `across` says: a rill is a `THREAD`).
  *
  * It lies on the land as the land is drawn (`grid`), and level across where
  * its banks stand higher than its middle, so in the gully its edge is where
@@ -91,7 +94,7 @@ interface Skinned {
  */
 type CreateStreamGeometryProps = { reaches: readonly Reach[] }
 
-export function createStreamGeometry ({ reaches }: CreateStreamGeometryProps, grid: HeightGrid, churned: (along: number) => number = () => 0, basin = BASIN): THREE.BufferGeometry {
+export function createStreamGeometry ({ reaches }: CreateStreamGeometryProps, grid: HeightGrid, churned: (along: number) => number = () => 0, basin = BASIN, sections: readonly number[] = ACROSS): THREE.BufferGeometry {
   const position: number[] = []
   const said: number[]     = []
   const index: number[]    = []
@@ -100,7 +103,7 @@ export function createStreamGeometry ({ reaches }: CreateStreamGeometryProps, gr
     const half   = Math.max(reach.half, basin * (1 - reach.along / BASIN_LONG))
     const middle = grid.heightAt(reach.x, reach.z)
 
-    for (const across of ACROSS) {
+    for (const across of sections) {
       const x = reach.x - reach.ahead[1] * across * half
       const z = reach.z + reach.ahead[0] * across * half
 
@@ -111,9 +114,9 @@ export function createStreamGeometry ({ reaches }: CreateStreamGeometryProps, gr
     if (row === 0)
       return
 
-    for (let column = 0; column < ACROSS.length - 1; column += 1) {
-      const here = row * ACROSS.length + column
-      const back = here - ACROSS.length
+    for (let column = 0; column < sections.length - 1; column += 1) {
+      const here = row * sections.length + column
+      const back = here - sections.length
 
       // Counter-clockwise seen from above.
       index.push(back, back + 1, here, back + 1, here + 1, here)

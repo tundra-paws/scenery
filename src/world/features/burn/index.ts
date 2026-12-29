@@ -1,6 +1,6 @@
 // src/world/features/burn/index.ts
 import * as THREE from 'three'
-import { smoothstep as stepNode } from 'three/tsl'
+import { smoothstep as stepNode, uniform } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import { smoothstep } from 'threejs-scenes/primitives'
 
@@ -15,7 +15,7 @@ import { inWorld } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
 import { countStones, layStones } from './stones.ts'
-import { createStreamGeometry, createStreamMaterial } from './water.ts'
+import { THREAD, createStreamGeometry, createStreamMaterial } from './water.ts'
 
 /** How near the mill's walls the burn's own stones are left out: its footings stand there. */
 const UNDER_WALL = 0.9
@@ -34,6 +34,9 @@ const RILL_SPATE = 0.3
  */
 const DRYING = [ 0.22, 0.42 ] as const
 const HOLDS  = 0.006
+
+/** What the burn itself holds on by, whatever the weather: more than a rill's driest head wants. It is always there. */
+const SPRING_FED = 1
 
 /** Several strips of water as one geometry, so every rill is one draw call. */
 function mergeStreams (parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
@@ -92,16 +95,23 @@ export function createBurnFeature (world: World): Feature {
 
       const wet = world.weather.nodes.wet
 
-      water      = new THREE.Mesh(createStreamGeometry(burn, grid, churned), createStreamMaterial({ clouds: world.clouds, day: world.day, level: world.tide.nodes.level, time, spate: wet.mul(SPATE) }))
+      // How much of a stream there is at a place: by the wet, by how far down it the place is, and by what feeds it whatever
+      // the weather. Told as numbers, not written in, so the burn and its rills are one program.
+      const fed = (holds: number, always: number, spate: number): Pick<Parameters<typeof createStreamMaterial>[0], 'shown' | 'spate'> => {
+        const told = uniform(new THREE.Vector3(holds, always, spate))
+
+        return { shown: (said: Node<'vec4'>): Node<'float'> => stepNode(DRYING[0], DRYING[1], wet.add(said.w.mul(told.x)).add(told.y)), spate: wet.mul(told.z) }
+      }
+
+      water      = new THREE.Mesh(createStreamGeometry(burn, grid, churned), createStreamMaterial({ clouds: world.clouds, day: world.day, level: world.tide.nodes.level, time, ...fed(0, SPRING_FED, SPATE) }))
       water.name = 'burn'
 
       // After rain the hill runs with threads of white water that come down
       // its steep faces into the burn and the sea, and dry from their heads.
       const rills  = createRunoff({ ground, burn, built: [ world.shelter, world.mill, world.yard.kiln, ...world.peats.banks.flatMap(bank => [ -1, 0, 1 ].map(side => world.peats.place(bank, BANK.floor / 2, side * bank.half))) ], rng: rng.fork('burn:runoff'), tier: quality.tier })
-      const shown  = (said: Node<'vec4'>): Node<'float'> => stepNode(DRYING[0], DRYING[1], wet.add(said.w.mul(HOLDS)))
-      const merged = rills.map(rill => createStreamGeometry(rill, grid, undefined, 0))
+      const merged = rills.map(rill => createStreamGeometry(rill, grid, undefined, 0, THREAD))
 
-      runoff      = new THREE.Mesh(mergeStreams(merged), createStreamMaterial({ clouds: world.clouds, day: world.day, level: world.tide.nodes.level, time, shown, spate: wet.mul(RILL_SPATE) }))
+      runoff      = new THREE.Mesh(mergeStreams(merged), createStreamMaterial({ clouds: world.clouds, day: world.day, level: world.tide.nodes.level, time, ...fed(HOLDS, 0, RILL_SPATE) }))
       runoff.name = 'runoff'
 
       merged.forEach(geometry => geometry.dispose())
@@ -158,5 +168,6 @@ export function createBurnFeature (world: World): Feature {
 }
 
 // perf: cheap — three draw calls (five with the sea's mirror), no shadow
-// pass: the water's 500 triangles, the rills' 4k to 8k (out of the mirror),
+// pass: the water's 500 triangles, the rills' 2k to 4k (out of the mirror,
+// one program with the water),
 // and under 2k of stones. A step sets one number.

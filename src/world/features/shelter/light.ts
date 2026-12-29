@@ -5,8 +5,11 @@ import { PALETTE } from '../../shared/palette.ts'
 import { LAMP } from './plan.ts'
 
 
-/** How much brighter than its colour the flame is: enough to stay a light after the tone curve. */
-const FLAME = 2.4
+/** How bright the lamp's glass is with the flame's colour: the flame itself is seen through its middle, twice this (`shared/lamp-glass.ts`). */
+export const FLAME = 1.25
+
+/** How big the lamp is, as the radius of its glass. */
+export const GLASS = 0.2
 
 /** The lamp's light on what is near it: how strong, how far it reaches, and how much it wavers. */
 const GLOW    = 5
@@ -24,32 +27,37 @@ const DARK_REACH = 15
 
 const WARM = new THREE.Color(PALETTE.lamp)
 
+/** Where a house stands, and how it is turned. */
+interface Stood {
+  x:     number
+  z:     number
+  floor: number
+  yaw:   number
+}
+
 /**
- * The lamp hung in the doorway, as one unlit geometry in the shelter's own
- * frame: a flame, and so not a surface the sun describes. The colour is the
- * palette's `lamp`, the amber of a flame, and nothing else in the world has
- * it but the other fires somebody lit.
+ * The lamp hung in the doorway, in the shelter's own frame: a small glass
+ * with a flame in it, for whoever draws the small lights
+ * (`features/lanterns`). The colour is the palette's `lamp`, the amber of
+ * a flame, and nothing else in the world has it but the other fires
+ * somebody lit.
  *
  * The doorway and the window are no longer painted on: they are open, and
  * what shows in them is the room and its fire (`features/hearth`).
  */
 export function createLightGeometry (): THREE.BufferGeometry {
-  const flame = WARM.clone().multiplyScalar(FLAME)
-  const light = new THREE.OctahedronGeometry(0.2)
-  const count = light.getAttribute('position').count
-  const paint = new Float32Array(count * 3)
+  const light = new THREE.OctahedronGeometry(GLASS)
 
-  for (let index = 0; index < count; index += 1)
-    flame.toArray(paint, index * 3)
-
-  light.setAttribute('color', new THREE.BufferAttribute(paint, 3))
   light.deleteAttribute('uv')
-  light.deleteAttribute('normal')
   light.scale(1, 1.5, 1).translate(...LAMP)
-  light.computeBoundingBox()
-  light.computeBoundingSphere()
 
   return light
+}
+
+/** The house's own frame carried into the world's, for a house stood so: its lamp (`LAMP`) hangs where this puts it. */
+export function lampAt ({ x, z, floor, yaw }: Stood): THREE.Matrix4 {
+  return new THREE.Matrix4().makeRotationY(yaw)
+    .setPosition(x, floor, z)
 }
 
 /** The lamp's light itself, at the lamp: warm, short of reach, and casting no shadow. */
@@ -74,5 +82,5 @@ export function lampReach (night: number): number {
   return REACH + DARK_REACH * night
 }
 
-// perf: cheap — one unlit draw call of 8 triangles, and one point light with
+// perf: cheap — 8 triangles in the small lights' one draw call, and one point light with
 // no shadow, which every lit material pays a few instructions a fragment for.

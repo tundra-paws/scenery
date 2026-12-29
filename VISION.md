@@ -148,8 +148,8 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   is about, never seen.
 - *Inside.* A room lit by its own fire and the day at its door: amber within.
 - *The year.* Its back end: harvest, birches gold, bracken rust.
-- *The longest night.* The round is lit: lanterns of ice along the pier, up the path,
-  home by the peat road, amber on snow and wall; a fire in the ring.
+- *The longest night.* The round is lit: lanterns of ice, a flame seen in each,
+  by pier, path and peat road; amber on snow and wall; a fire in the ring.
 - *Facets for form, real light.* Few colours; each stuff takes the light as
   it does. What is soft (cloud, smoke, leaf, bird) is not.
 

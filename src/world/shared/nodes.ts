@@ -70,6 +70,11 @@ export function floatAttribute (name: string): Node<'float'> {
   return attribute(name, 'float') as unknown as Node<'float'>
 }
 
+/** A geometry's attribute of two numbers a vertex, by name. */
+export function vec2Attribute (name: string): Node<'vec2'> {
+  return attribute(name, 'vec2') as unknown as Node<'vec2'>
+}
+
 /** A geometry's attribute of three numbers a vertex (or an instance), by name. */
 export function vec3Attribute (name: string): Node<'vec3'> {
   return attribute(name, 'vec3') as unknown as Node<'vec3'>
