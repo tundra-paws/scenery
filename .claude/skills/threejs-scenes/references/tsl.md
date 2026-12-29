@@ -12,7 +12,7 @@ wins.
 |---|---|
 | `nodes.ts` | `heldVec2/3/4`, `heldColour`, `heldFloat`: a `{ value }` holder the CPU writes each step, as a node. `floatAttribute`, `vec3Attribute`, `vec4Attribute`: typed geometry attributes. `displaceInstances` (below). |
 | `lit.ts` | `createLitMaterial(world, params)`: three's standard material, flat and matt by default, shaded by the clouds, hazed, developed. `createUnlitMaterial` for what gives its own light. `material.dye(fn)` changes the surface colour after vertex and instance colours, before light. `material.shown` replaces the way to the screen (the land beyond does). |
-| `output.ts` | `developed(light)`: tone-mapped and encoded. `printed(colour)`: encoded only (sky, clouds, stars, haze). `hazed(shown, air)`: the fog, after tone mapping. `drawMirror(on)`: both hand the colour back untouched while the sea's mirror is drawn. |
+| `output.ts` | The one camera. `developed(light)`: exposed, tone-mapped, encoded, printed. `printed(colour)`: exposed, rolled off, encoded, printed (sky, clouds, stars, haze). `airAlong(day)`: the dome's colour along the sight line, for `hazed`. `expose(light)`: the meter, set by the environment. `hazed(shown, air)`: the fog, after tone mapping. `drawMirror(on)`: both hand the colour back untouched while the sea's mirror is drawn. |
 | `wind.ts`, `daylight.ts`, `cloud-shadow.ts`, `swell.ts`, `cirrus.ts` | `world.wind.nodes` (`drift`, `aloft`, `frame`, `gust`), `world.day.nodes` (every colour and direction of the hour, `skyGlow`), `world.clouds.light(positionWorld)`, `swellNode`, `cirrusCover`. Each is written from the same table the CPU reads. |
 
 ## Rules

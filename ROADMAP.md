@@ -13,7 +13,7 @@ photorealism, and detail on what is there before new things: materials first.
 3. **Room**: triangles a pass in `hero`: land 31k, living rock 27k, wood 25k (three
    passes); boulders, far land 16k, rain 10k, shore birds, pier gear 9k (two).
 
-Leftovers: surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
+Leftovers: the shafts' and the pillar's glare, summed past the print (`island`); surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
 snowing; sheep, seals, starlings made real; waders
 that rise; eiders that dive.
 
@@ -30,12 +30,9 @@ that rise; eiders that dive.
   its shadow a lump in the waymarks' mesh; its glow a quad of the pillars'. Its light:
   a picture on the land, stone, turf and timber (`lamplight.ts`), none on deck or sea.
 
-- **The dust is the hour's** (`dustFor`, `shared/frost.ts`): sun under 17 degrees,
-  all of it under 6; its pillar the sky's and shafts' (`pillarLight`); crystals the
-  flurry's mesh.
-
-- **The frost is the hour's** (`shared/frost.ts`): on faces turned from the sun, all
-  from dusk, off lit ones 40 s after sunrise; blind to cast shadow.
+- **The dust and the frost are the hour's** (`shared/frost.ts`): dust under a 17 degree
+  sun (`dustFor`), its pillar `pillarLight`; frost on faces turned from the sun, all from
+  dusk, off lit ones 40 s after sunrise; blind to cast shadow.
 
 - **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_FOOT` on a
   whole fall; the sun thaws it (`SUN`, `MELTS`) up to `SNOW_LINE`. A shower lays it.
@@ -57,7 +54,7 @@ that rise; eiders that dive.
 - **The glaze is the frost's** (`FrostNodes.glaze`): all that is rimed, by height over
   high water (`GLAZE`); the stack and door typed (`HEAVED`). The land's is its ice
   foot (`FOOT`). Boats and pier gear kept clear (`rimes(…, false)`, one program).
-- **The bow is round the camera** (`features/bow`), two typed showers.
+- **The bow is round the camera** (`features/bow`).
 
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
   three banks, every face to its camera (a test). The cut is real (`openTheFloor`).
@@ -89,8 +86,7 @@ that rise; eiders that dive.
   the two floors and the pier's deck are stood on. Not solid: boulders, the pier's
   sides, the yair, the skerry, stumps, the flakes, the kelp.
 - **The afternoon's legs are as short as they go** (33 degrees a second of 35). A stop
-  after `ridge` adds to `DAY`; one before it moves the morning. A far look-point
-  whips the leg before it: keep it near, on the same line.
+  after `ridge` adds to `DAY`; one before moves the morning. Keep look-points near.
 
 - `landing` and `climb` are typed in at the path's foot and 68 units up it: move them with
   `LANDING_BEARING` (`shared/path.ts`).
@@ -136,8 +132,10 @@ that rise; eiders that dive.
 - **The day is typed in to fit the tour.** `DAY` in `shared/daylight.ts` is the loop's length
   (494 s; the tide is half of it). `NIGHT` and `TURNED` hold the stops from `landing` to `ridge` at their hours, and `TEN` holds
   second ten's sun; the rest follow. `ridge` is half a degree after sunrise.
-- The haze on the island is the horizon's one colour; only the sea and the land beyond fade
-  into the glow on the sun's side (`features/beyond`; for all: `shown` in `shared/lit.ts`).
+- **The camera is every material's** (`shared/output.ts`), no pass: metered by the hour's
+  light (`METER`), rolled off (sky) or ACES (lit), printed (`graded`: an S with a toe,
+  casts, a vignette). Additive layers are printed one by one: their sum still clips. The
+  haze is the dome's along each sight line (`airAlong`).
 
 - **The land beyond is typed in to fit `hero`** (`REACHES` in `shared/beyond.ts`): the
   sun over the headland's notch at second ten (a test), clearing its peak by under a
@@ -177,7 +175,7 @@ that rise; eiders that dive.
 - **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
   The shafts ask its fields (`fieldToward`): change both.
 
-- **Typed in**: the geese (`SKEINS`, never landing), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
+- **Typed in**: the geese (`SKEINS`), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
 - `main.ts` reaches into three's backend: look again on a bump.
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still

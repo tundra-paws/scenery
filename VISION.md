@@ -123,15 +123,14 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The sea gives back.* A mirror, shaken by its ripples, where the ice leaves it open.
 - *The ground swell.* Long backs from a far storm: they bend the mirror and break
   white on all that stands in it, to its size, where the ice lets them.
-- *Distance.* Far is seen through air: fainter, bluer. Far peaks: gullies, snow in them, ribs.
+- *Distance.* Far is seen through air, into the sky behind it. Far peaks: gullies, snow, ribs.
 - *The flock.* Sheep, never people: grazing; lying down at dusk. Seals on the reef.
 - *The starlings.* One cloud, never one bird: it folds, darker as they bunch.
   Into the walls at sunset, out at first light.
 - *The living rock*: stack, door, skerry, crags: level beds in blocks,
   stepping back in ledges, snow on each, scree under; icicles by the sea.
 - *The birds.* Round, bent-winged, feathered.
-- *The haar.* Sea fog in banks: in at sundown, over the low ground at night,
-  burnt off by noon.
+- *The haar.* Sea fog in banks: in at sundown, over the low ground at night, gone by noon.
 - *The sea smoke.* In the hard cold the open sea steams: wisps, gold on a low sun.
 - *The pack* (`shared/floes.ts`). Pancakes packed edge to edge, rims lit on the
   sun's side, slush grey, leads dark, fields out in the sound; plates on the
@@ -150,12 +149,12 @@ from the water, and never more than a scrap of it. A new colour needs a job none
 - *The year.* Its back end: harvest, birches gold, bracken rust.
 - *The longest night.* The round is lit: lanterns of ice, a flame seen in each,
   by pier, path and peat road; amber on snow and wall; a fire in the ring.
-- *Facets for form, real light.* Few colours; each stuff takes the light as
-  it does. What is soft (cloud, smoke, leaf, bird) is not.
+- *Facets for form, real light.* Each stuff takes the light as it does;
+  what is soft is not. One camera (`output.ts`): metered, rolled off, printed.
 
 **What it is not.** Not a game: no score, no quest, no characters. Not tropical, not
 fantasy, no ruins but the sea's, no magic glow. Not busy: every added thing leaves the picture as quiet
-as it was. Its shapes are facets; its light aims to be real.
+as it was. Its shapes are facets; its light, real.
 
 ## Where it starts
 
