@@ -10,7 +10,7 @@ import type { Daylight } from '../../shared/daylight.ts'
 import type { HeightGrid } from '../../shared/height-grid.ts'
 import { heldFloat, vec4Attribute } from '../../shared/nodes.ts'
 import type { Held } from '../../shared/nodes.ts'
-import { developed, hazed } from '../../shared/output.ts'
+import { airAlong, developed, hazed } from '../../shared/output.ts'
 import { PALETTE } from '../../shared/palette.ts'
 
 /** Where the water's cross-section has its vertices, from one bank (-1) to the other (1). */
@@ -212,7 +212,7 @@ export function createStreamMaterial ({ clouds, day, level, time, shown: present
   const edge  = smoothstep(0.8, 1, side).oneMinus()
   const sea   = smoothstep(DROWNS[0], DROWNS[1], positionWorld.y.sub(level))
   const there = present ? edge.mul(sea).mul(present(said)) : edge.mul(sea)
-  const shown = hazed(developed(mix(frozen, white.mul(nodes.seaTint).mul(mix(0.6, 1, light)), foam)), nodes.horizon)
+  const shown = hazed(developed(mix(frozen, white.mul(nodes.seaTint).mul(mix(0.6, 1, light)), foam)), airAlong(nodes))
 
   const material = new NodeMaterial()
 

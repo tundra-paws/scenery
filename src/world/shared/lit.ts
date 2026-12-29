@@ -9,7 +9,7 @@ import type { Daylight, DaylightNodes } from './daylight.ts'
 import type { Frost, FrostNodes } from './frost.ts'
 import { lamplit } from './lamplight.ts'
 import type { Lanterns } from './lanterns.ts'
-import { developed, hazed } from './output.ts'
+import { airAlong, developed, hazed } from './output.ts'
 import { snowed } from './snow.ts'
 import type { Snow, SnowNodes } from './snow.ts'
 import { DEPTH, lightInSnow, shadeOfSnow } from './snowpack.ts'
@@ -510,7 +510,7 @@ function skyGivenBack ({ wet, pooled, day, film: holds }: Soaking): Node<'vec3'>
 
 /** A lit material under this world's clouds, and in its rain when it is handed the weather. Flat-shaded and matt unless told otherwise (and dry): facets are the style. */
 export function createLitMaterial ({ clouds, day, weather, snow, frost, lanterns }: Air, parameters: MeshStandardNodeMaterialParameters = {}): LitMaterial {
-  const material = new LitMaterial(clouds.light(positionWorld), light => hazed(developed(light), day.nodes.horizon), { flatShading: true, roughness: 1, metalness: 0, ...parameters })
+  const material = new LitMaterial(clouds.light(positionWorld), light => hazed(developed(light), airAlong(day.nodes)), { flatShading: true, roughness: 1, metalness: 0, ...parameters })
 
   material.sky   = day.nodes
   material.lamps = lanterns ?? null
@@ -523,7 +523,7 @@ export function createLitMaterial ({ clouds, day, weather, snow, frost, lanterns
 
 /** A material that gives its own light, hazed with distance like the rest. */
 export function createUnlitMaterial ({ day }: Pick<Air, 'day'>, parameters: MeshBasicNodeMaterialParameters = {}): UnlitMaterial {
-  return new UnlitMaterial(light => hazed(developed(light), day.nodes.horizon), parameters)
+  return new UnlitMaterial(light => hazed(developed(light), airAlong(day.nodes)), parameters)
 }
 
 // perf: one lookup of the clouds' picture a fragment, its place worked out a

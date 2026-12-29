@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import type { QualityTier } from 'threejs-scenes'
 import { createHemisphereFill, createSun } from 'threejs-scenes/raster'
 import { POLE } from '../../shared/daylight.ts'
+import { expose } from '../../shared/output.ts'
 import { HOURS, PALETTE } from '../../shared/palette.ts'
 import { bounced } from '../../shared/snowpack.ts'
 import { STEP } from '../../world.ts'
@@ -42,7 +43,7 @@ export function createEnvironment (world: World): Feature {
   let fog: THREE.FogExp2 | null          = null
   let stars: Stars | null                = null
 
-  /** Put the light, the fill, the haze and the stars where the hour has them. */
+  /** Put the light, the fill, the haze and the stars where the hour has them, and set the camera for that light. */
   function keep (time: number, pixelRatio: number): void {
     const { day } = world
 
@@ -66,6 +67,7 @@ export function createEnvironment (world: World): Feature {
     }
 
     fog?.color.copy(day.haze)
+    expose(day.light.intensity + day.fill.intensity)
     stars?.turn(time, day.hour, pixelRatio, day.night)
   }
 
