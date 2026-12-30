@@ -1,6 +1,6 @@
 // src/world/shared/stonework.ts
 import * as THREE from 'three'
-import { abs, clamp, dot, fwidth, hash, instanceIndex, length, max, min, mix, mx_noise_float, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, uniform, varying, vec2, vec3 } from 'three/tsl'
+import { abs, clamp, dot, float, fwidth, hash, instanceIndex, length, max, min, mix, mx_noise_float, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, step, uniform, varying, vec2, vec3 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 
 import { coursed } from './coursing.ts'
@@ -12,6 +12,9 @@ import type { Seen, Surface } from './surface.ts'
 
 /** How much of a stone's own colour the weed hides where it grows. */
 const WEEDED = 0.9
+
+/** The first instance that is ice, where none is. */
+const NO_ICE = 1e9
 
 /**
  * The beds. Flagstone was laid down as mud, a season to a sheet: every
@@ -140,6 +143,13 @@ export interface Won {
    * are told in the world's measure and a reef's slab is drawn stretched.
    */
   living?: readonly [number, number, number]
+
+  /**
+   * The first instance of its mesh that is not stone but ice (`features/rocks/floes.ts`):
+   * from there on, no beds, crust, moss or weed, only its tint, its blotch and its
+   * cracks. Told in a uniform, so ice is still the stone's program.
+   */
+  iceFrom?: Node<'float'>
 }
 
 /** Where on a block a fragment is. */
@@ -183,6 +193,11 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
   }
 }
 
+/** 1 on an instance of stone, 0 on one of ice: those from `iceFrom` on (`Won`). */
+function thawedBefore (iceFrom: Node<'float'> = uniform(NO_ICE)): Node<'float'> {
+  return varying(step(float(instanceIndex), iceFrom.sub(0.5))) as unknown as Node<'float'>
+}
+
 /**
  * Stone: boulders, everything stacked or walled from them, the reef.
  *
@@ -220,9 +235,10 @@ function hewn (own: Node<'vec3'>, chip: Node<'float'>): Hewn {
  * boulder is not is multiplied by nothing, and what the living rock has
  * more of is told in uniforms.
  */
-export function stone (seen: Seen, { dressed = false, rock = true, living }: Won = {}): Surface {
+export function stone (seen: Seen, { dressed = false, rock = true, living, iceFrom }: Won = {}): Surface {
+  const thawed = thawedBefore(iceFrom)
   const laid   = uniform(dressed ? 1 : 0)
-  const leaved = uniform(rock ? 1 : 0)
+  const leaved = uniform(rock ? 1 : 0).mul(thawed)
   const bedded = uniform(living ? 1 : 0)
   const scaled = (pitch: readonly [number, number, number]): [number, number, number] => [ pitch[0] * (living?.[0] ?? 1), pitch[1] * (living?.[1] ?? 1), pitch[2] * (living?.[2] ?? 1) ]
 
@@ -244,7 +260,7 @@ export function stone (seen: Seen, { dressed = false, rock = true, living }: Won
   const crack  = smoothstep(0, CRACK.wide, abs(run)).oneMinus()
     .mul(kept(seen, CRACK.pitch * 2))
     .mul(mix(1, SOUND, laid))
-  const weed   = wrackOn(positionWorld.y.sub(HIGH_WATER), blotch.mul(0.6).add(mottle.mul(0.4)))
+  const weed   = wrackOn(positionWorld.y.sub(HIGH_WATER), blotch.mul(0.6).add(mottle.mul(0.4))).mul(thawed)
   const fronds = wrack()
 
   // Which stone of its mesh this is, as a number of its own: the beds are

@@ -1,5 +1,6 @@
 // src/world/features/rocks/index.ts
 import * as THREE from 'three'
+import { uniform } from 'three/tsl'
 import type { QualityTier } from 'threejs-scenes'
 
 import { createLitMaterial } from '../../shared/lit.ts'
@@ -12,6 +13,8 @@ import { stone } from '../../shared/stonework.ts'
 import { inWorld } from '../../shared/surface.ts'
 import { waterline } from '../../shared/wash.ts'
 import type { Feature, World } from '../../world.ts'
+import { VIEWS } from '../../views.ts'
+import { FLOES, groundFloes, layFloes } from './floes.ts'
 
 
 const COUNT: Record<QualityTier, number> = { mobile: 60, desktop: 140, highEnd: 220 }
@@ -30,6 +33,11 @@ const OFF_TREE    = 0.8
 const OFF_DYKE    = 1
 const OFF_BURN    = 1.6
 const OFF_YAIR    = 0.8
+
+/** And what the grounded ice keeps off besides: the wreck, the pier and its small boat, where the boats are drawn up, and every postcard's first strides. */
+const OFF_WRECK = 2
+const OFF_PIER  = 3
+const OFF_VIEW  = 2.5
 
 /**
  * The scree under every crag (`shared/crags.ts`): how many of its blocks lie
@@ -56,11 +64,9 @@ export function createRocks (world: World): Feature {
     name: 'rocks',
 
     build ({ scene, rng }) {
-      const { ground, summit, path, wood, infield, burn } = world
-      const built                                         = [ world.shelter, world.mill, world.yard, world.pier, world.peats, world.noost, world.kelp, world.catch ]
+      const { ground } = world
 
       const place = rng.fork('rocks:place')
-      const shape = rng.fork('rocks:shape')
 
       // On the land as it was before the bay shelved (`ground.bare`): which
       // spots a boulder may have is asked candidate by candidate, so a
@@ -74,10 +80,11 @@ export function createRocks (world: World): Feature {
       })
 
       // A phone's boulders are the roughest cut: twenty facets, not eighty.
-      const geometry = createStoneGeometry(shape.int(1, 1_000_000), world.quality.tier === 'mobile' ? 0 : 1)
+      const geometry = createStoneGeometry(rng.fork('rocks:shape').int(1, 1_000_000), world.quality.tier === 'mobile' ? 0 : 1)
       const material = createLitMaterial(world, { name: 'rock' })
+      const iceFrom  = uniform(0)
 
-      material.finish(stone(inWorld(world.quality.tier)))
+      material.finish(stone(inWorld(world.quality.tier), { iceFrom }))
 
       // Below each crag, what has come off its face: a stone's middle, size and the land under it, from its own stream.
       const fall  = rng.fork('rocks:scree')
@@ -90,7 +97,15 @@ export function createRocks (world: World): Feature {
         return { x, z, height: ground.bare.heightAt(x, z), size: fall.range(...FALLEN.size) }
       }))
 
-      mesh = new THREE.InstancedMesh(geometry, material, spots.length + scree.length)
+      const taken = takenIn(world)
+      const floes = groundFloes({
+        ground,
+        rng:   rng.fork('rocks:floes'),
+        count: FLOES[world.quality.tier],
+        taken: iceTakenIn(world, taken),
+      })
+
+      mesh = new THREE.InstancedMesh(geometry, material, spots.length + scree.length + floes.length)
       mesh.name          = 'rocks'
       mesh.castShadow    = true
       mesh.receiveShadow = true
@@ -101,20 +116,6 @@ export function createRocks (world: World): Feature {
         keepOutOfMirror(mesh)
 
       let kept = 0
-
-      // A boulder lying on the path was rolled off it long ago, one on the
-      // summit went into the cairn, and one where the shelter or the mill
-      // stands into its walls, or the pier's, or the yair's. No tree took root on one. The field was cleared into its
-      // dyke, and a dyke goes round a boulder, not over it. None lies where the crags stand.
-      const taken = (x: number, z: number, size: number): boolean => path.distanceTo(x, z) < size + OFF_PATH ||
-        infield.inField(x, z) ||
-        infield.distanceTo(x, z) < size + OFF_DYKE ||
-        burn.distanceTo(x, z) < size + OFF_BURN ||
-        Math.hypot(x - summit.x, z - summit.z) < size + OFF_SUMMIT ||
-        built.some(place => Math.min(place.distanceTo(x, z), place.distanceToSpur(x, z)) < size + OFF_SHELTER) ||
-        wood.distanceTo(x, z) < size + OFF_TREE ||
-        world.yair.distanceTo(x, z) < size + OFF_YAIR ||
-        world.crags.standsAt(x, z) > FALLEN.bare
 
       type SpotType = { x: number, z: number, height: number }
 
@@ -164,7 +165,8 @@ export function createRocks (world: World): Feature {
           lay(stone, stone.size, tall, 1)
       }
 
-      mesh.count = kept
+      // The pack the ebb has grounded, last: from here on the mesh is ice (`stone`'s `iceFrom`).
+      mesh.count = layFloes(mesh, floes, kept, iceFrom)
 
       commitInstances(mesh)
       scene.add(mesh)
@@ -177,5 +179,38 @@ export function createRocks (world: World): Feature {
   }
 }
 
+/**
+ * Whether a boulder this big may not lie at a place. One lying on the path
+ * was rolled off it long ago, one on the summit went into the cairn, and
+ * one where the shelter or the mill stands into its walls, or the pier's,
+ * or the yair's. No tree took root on one. The field was cleared into its
+ * dyke, and a dyke goes round a boulder, not over it. None lies where the
+ * crags stand.
+ */
+function takenIn (world: World): (x: number, z: number, size: number) => boolean {
+  const { summit, path, wood, infield, burn } = world
+  const built                                 = [ world.shelter, world.mill, world.yard, world.pier, world.peats, world.noost, world.kelp, world.catch ]
+
+  return (x, z, size) => path.distanceTo(x, z) < size + OFF_PATH ||
+    infield.inField(x, z) ||
+    infield.distanceTo(x, z) < size + OFF_DYKE ||
+    burn.distanceTo(x, z) < size + OFF_BURN ||
+    Math.hypot(x - summit.x, z - summit.z) < size + OFF_SUMMIT ||
+    built.some(place => Math.min(place.distanceTo(x, z), place.distanceToSpur(x, z)) < size + OFF_SHELTER) ||
+    wood.distanceTo(x, z) < size + OFF_TREE ||
+    world.yair.distanceTo(x, z) < size + OFF_YAIR ||
+    world.crags.standsAt(x, z) > FALLEN.bare
+}
+
+/** Whether a cake of grounded ice this big may not lie at a place: wherever a boulder may not, and off the wreck, the pier, the noost and where every postcard stands. */
+function iceTakenIn (world: World, taken: (x: number, z: number, size: number) => boolean): (x: number, z: number, size: number) => boolean {
+  return (x, z, size) => taken(x, z, size) ||
+    VIEWS.some(view => Math.hypot(view.at[0] - x, view.at[1] - z) < OFF_VIEW) ||
+    world.wreck.distanceTo(x, z) < size + OFF_WRECK ||
+    world.pier.distanceTo(x, z) < size + OFF_PIER ||
+    world.noost.distanceTo(x, z) < size + OFF_PIER
+}
+
 // perf: cheap — one draw call (two with its shadow pass), 80 triangles a rock
-// and 20 on a phone, the crags' scree with them: some 1.6k on the mobile tier, 22k on desktop. Placed once; nothing per frame.
+// and 20 on a phone, the crags' scree and the grounded ice with them. Placed
+// once; nothing per frame.
