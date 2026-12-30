@@ -1,0 +1,48 @@
+{
+  "id": 69,
+  "dir": "i/0069/",
+  "date": "2026-12-30",
+  "sha": "4a434ca466bcf4a83750f8c0f0c02d8218ff6a53",
+  "title": "The pack made real: plates of all sizes, snowed or wet, leads, ice aground",
+  "summary": "The bay's ice was a floor of like white coins between wormy rivers. Now plates big and small, rims heaped, snowed or wet and shining, leads cracked straight, cakes aground on the strand.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-30-the-pack-made-real.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 139,
+      "triangles": 727576,
+      "live": {
+        "buffers": 761,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 155
+      }
+    },
+    "mobile": {
+      "draws": 99,
+      "triangles": 263994,
+      "live": {
+        "buffers": 550,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 102
+      }
+    }
+  },
+  "bytes": {
+    "new": 651927,
+    "site": 29336776
+  },
+  "three": "0.184.0",
+  "distHash": "dc8f7073ea9d52ac51b92896fc5ed0f2acf3859be8ba5fbff768d4f8d0a763e1",
+  "withdrawn": false
+}
