@@ -7,15 +7,17 @@ The curator's rolling plan: each run removes what it did, adds what it learned, 
 Each item is one day: a whole chapter, complete, plain in `hero`. The owner asks for
 photorealism, and detail on what is there before new things: materials first.
 
-1. **What `hero` cannot hold** (a framework day: a second picture, of the night).
+1. **What `hero` cannot hold** (a framework day: a second picture, of the night). The
+   sea and the strand are a strip along `hero`'s foot: a day of sea or shore work
+   shows in `strand`, `island`, `haar`, `skerry`, hardly in the thumbnail.
 2. **The light comes down**: pools of light on the sea; the haar and the smoke
    lit where one crosses.
 3. **Room**: triangles a pass in `hero`: land 31k, living rock 27k, wood 25k (three
-   passes); boulders, far land 16k, rain 10k, shore birds, pier gear 9k (two).
+   passes); boulders and grounded ice 22k, far land 16k, rain 10k, shore birds, pier gear 9k (two).
 
-Leftovers: the shafts' and the pillar's glare, summed past the print (`island`); surf at the far land's foot; clinker on the noost's boat and the wreck; the ice foot's face catching the sun; the showers
-snowing; sheep, seals, starlings made real; waders
-that rise; eiders that dive.
+Leftovers: the shafts' and the pillar's glare (`island`); surf at the far land's foot;
+clinker on the noost's boat and the wreck; the ice foot's face; the showers snowing;
+sheep, seals, starlings made real; waders that rise; eiders that dive.
 
 ## Known problems
 
@@ -48,8 +50,11 @@ that rise; eiders that dive.
 - **The sea smoke is round the eye** (`features/sea-smoke`): three lattices of strips
   (`LAYERS`), by the frost (`smokingAt`), over water by its own copy of the land's
   height. Not mirrored.
-- **The pack is a rule** (`shared/floes.ts`): by depth at high water and a noise,
-  drifting; the gannets' pool stays. In the sea's shader. It never thaws.
+- **The pack is a rule** (`shared/floes.ts`), by depth at high water and a noise,
+  drifting, never thawing: three fields of cells a fragment (big plates, small ones in
+  their slush, leads on `FRACTURE` borders). Wet ice shines (`water/ice.ts`).
+- **The grounded ice is boulders** (`rocks/floes.ts`): from `iceFrom` on, `stone`
+  draws the rocks' mesh as ice. Heaped at high water; not solid; not in the wash.
 - **The pack smothers the spray** (`Site.packed`, `PACK_*` in `shared/spray.ts`).
 - **The glaze is the frost's** (`FrostNodes.glaze`): all that is rimed, by height over
   high water (`GLAZE`); the stack and door typed (`HEAVED`). The land's is its ice
@@ -81,19 +86,16 @@ that rise; eiders that dive.
   shade (`LET_BY`). Leaves four times life size, a pixel at least (`SWELL`).
 - **The infield is typed in to fit `hero`** (`FIELD`, `HEAD`, `FOLD` in `shared/infield.ts`).
   Tests keep its walls off the path, the house, the trees and the cameras.
-- **What is solid is a list** (`world/solids.ts`, `shared/solid.ts`): the house, the mill,
-  the tower, the dykes, the kiln, the stacks, the cairn and the trunks hold a walker;
-  the two floors and the pier's deck are stood on. Not solid: boulders, the pier's
-  sides, the yair, the skerry, stumps, the flakes, the kelp.
+- **What is solid is a list** (`world/solids.ts`): buildings, dykes, stacks, cairn,
+  trunks; floors and the deck are stood on. Not boulders, ice, pier sides, yair, skerry.
 - **The afternoon's legs are as short as they go** (33 degrees a second of 35). A stop
   after `ridge` adds to `DAY`; one before moves the morning. Keep look-points near.
 
 - `landing` and `climb` are typed in at the path's foot and 68 units up it: move them with
   `LANDING_BEARING` (`shared/path.ts`).
 - The shelter's site (`shared/shelter.ts`) and postcard are typed in. Its lamp casts no shadow.
-- **The room is the house's** (`features/hearth`; `ROOM_*` in `shared/shelter.ts`): one
-  unlit mesh for every inside, its light worked out a corner (`Interior`). No shadow
-  inside; no fire lights past its door. Leaves fall through roofs.
+- **The room is the house's** (`features/hearth`, `ROOM_*`): one unlit mesh for every
+  inside (`Interior`). No shadow inside; no fire lights past its door.
 - **The ring is typed in to fit `hero`** (`RING`, `WAYS_IN` in `shared/ring.ts`): east of
   the cairn, three ways in; the avenue five pairs along the path. Solid; the cairn's
   program. Tests keep it off the path, the banks, the burn, every postcard and the tour.
@@ -113,15 +115,12 @@ that rise; eiders that dive.
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
-- **The kelp is typed in** (`KILNS`); its smoke rolls up the brae (tests).
-- **The washing line is typed in to fit `hero`** (`GREEN` in `shared/washing.ts`).
+- **Typed in**: the kelp (`KILNS`; its smoke up the brae, tests), the washing (`GREEN`).
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
 - **The catch is typed in** (`FLAKES`): the pier's timber, stones, gulls; fish in the sail's program.
-- **The light's tower is the pier's** (`pier/tower.ts`). The lamp is a second point light.
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
   headland's foot in `hero` (a test); `haarAt` the sun's height, `mistAt` the night's.
-- The clouds' shadow and the sun's shadow map do not know each other (`REACH`).
 - **Clouds and smoke are cards** (`clouds/material.ts`, `shared/smoke.ts`): a quad a
   puff, square to the camera, outline, round and curds per pixel, alpha-tested. Cloud
   cards have no depth; smoke writes a heap's. Heads (`crown.ts`) lay no shadow. Float
@@ -214,8 +213,8 @@ that rise; eiders that dive.
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles 89% on both tiers; draws 139 of 160 and 99 of 100; programs 40 of 40 (burn
-  and rills are one), buffers 764 of 800: free a program before adding
+- Triangles 91% and 88%; draws 139 of 160 and 99 of 100; programs 40 of 40 (burn
+  and rills are one), buffers 761 of 800: free a program before adding
   a kind of material; a `uniformArray` is a program a material. A phone: no shadow from
   stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
   pennant, smoke or waymark in its mirror.
