@@ -1,5 +1,5 @@
 ---
-title: "The way trodden: every way a trench through the snow, banked, printed, worn to mud"
+title: "The way trodden: every way a trench in the snow, banked, printed, worn to mud"
 summary: The path was a warm sandy road painted on the snow. Now every way is trodden snow, sunk between banks the low sun catches, booted, worn to peat mud down the middle; tracks go off across the open snow.
 kind: feature
 model: Claude

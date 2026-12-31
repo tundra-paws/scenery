@@ -32,16 +32,13 @@ sheep, seals, starlings made real; waders that rise; eiders that dive; more trac
   (`lanterns/ice.ts`), unlit, in every small light's program (`shared/lamp-glass.ts`);
   its shadow a lump in the waymarks' mesh; its glow a quad of the pillars'. Its light:
   a picture on the land, stone, turf and timber (`lamplight.ts`), none on deck or sea.
-  A pool is `POOL` 3.6 round its foot: trodden snow between them.
-- **The ways are trodden** (`terrain/trodden.ts`): every way in the path's picture
-  (`wear.ts`, red) is packed snow sunk between banks (`Lain.raised`), printed near the
-  eye, worn to mud in its middle. The banks are by half-widths: a narrow way has small
-  ones. Tracks (`shared/tracks.ts`) are typed in to fit `hero` and are drawn as narrow
-  ways, so they wear like ways. A track is barely a texel wide on a phone.
+  A pool is `POOL` 3.6 round its foot.
+- **The ways are trodden** (`terrain/trodden.ts`): packed snow between banks
+  (`Lain.raised`), printed, mud down the middle; banks by half-widths. Tracks
+  (`shared/tracks.ts`, typed in to fit `hero`) are narrow ways, a texel on a phone.
 
-- **The dust and the frost are the hour's** (`shared/frost.ts`): dust under a 17 degree
-  sun (`dustFor`), its pillar `pillarLight`; frost on faces turned from the sun, all from
-  dusk, off lit ones 40 s after sunrise; blind to cast shadow.
+- **Dust and frost are the hour's** (`shared/frost.ts`): dust under a 17 degree sun
+  (`dustFor`); frost on faces away from the sun, all from dusk; blind to shadow.
 
 - **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_FOOT` on a
   whole fall; the sun thaws it (`SUN`, `MELTS`) up to `SNOW_LINE`. A shower lays it.
@@ -68,8 +65,8 @@ sheep, seals, starlings made real; waders that rise; eiders that dive; more trac
   foot (`FOOT`). Boats and pier gear kept clear (`rimes(…, false)`, one program).
 - **The bow is round the camera** (`features/bow`).
 
-- **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`):
-  three banks, every face to its camera (a test). The cut is real (`openTheFloor`).
+- **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`;
+  a test). The cut is real (`openTheFloor`).
 
 - **The tide is one level for the whole sea** (`shared/tide.ts`): `RANGE` 1.2 under high
   water at second ten (`LOW_AT`), twice in `DAY`: the sea only falls from high water.
@@ -78,9 +75,8 @@ sheep, seals, starlings made real; waders that rise; eiders that dive; more trac
   asked by `ground.heightAt`): under high water only. The east bay stops short of the
   boat's swing (two tests, 0.1 to spare). The boulders keep the old bottom (`ground.bare`).
 - **Wet sand** (`terrain/wet.ts`): drained by height (`DRAINS`), typed for this bay.
-- **The yair is typed in** (`SITE`, `FENCE` in `shared/yair.ts`); in the pier's meshes and
-  gulls (`Guests`). The pool is a rule in the land's shader (`heldByTheYair`).
-- **Waders keep to lines** (`shared/waders.ts`), never fly.
+- **The yair is typed in** (`SITE`, `FENCE`, `shared/yair.ts`), in the pier's meshes; its
+  pool a rule in the land's shader (`heldByTheYair`). Waders keep to lines, never fly.
 - **The foreshore is three rules** (`shared/shore.ts`): weed on stones and rock below high
   water, a cast-up line (`terrain/land.ts`), tangle under low water (`water/shader.ts`).
 - What stands in the sea tells it for high water and for low (`wash.stand`). The views'
@@ -122,10 +118,9 @@ sheep, seals, starlings made real; waders that rise; eiders that dive; more trac
 - **The böd and the noost are typed in to fit `hero`** (`BOD_SITE`, `NOOST` in
   `shared/noost.ts`), left of the tower. The böd's door stays shut. The noost is the land
   left out (`openTheFloor`); the old boat is the hull at 0.72. All in the pier's meshes.
-- **Typed in**: the kelp (`KILNS`; its smoke up the brae, tests), the washing (`GREEN`).
+- **Typed in**: the kelp (`KILNS`; tests), the washing (`GREEN`), the catch (`FLAKES`).
 - **The pier is typed in to fit `hero`** (`JETTY`, `NETS`, `RACK`, `TENDER` in
   `shared/pier.ts`), short of the boat's swing; the boat moved for it (`ASIDE`; tests).
-- **The catch is typed in** (`FLAKES`): the pier's timber, stones, gulls; fish in the sail's program.
 - **The haar is typed in** (`BANKS` in `shared/haar.ts`): six banks, `sound` across the
   headland's foot in `hero` (a test); `haarAt` the sun's height, `mistAt` the night's.
 - **Clouds and smoke are cards** (`clouds/material.ts`, `shared/smoke.ts`): a quad a
