@@ -23,6 +23,9 @@ const WANDER     = 0.28
 /** Half the width of a side way: one pair of feet, now and then. */
 const SPUR_HALF = 0.75
 
+/** Half the width of a track across the open snow (`shared/tracks.ts`): one pair of feet, once or twice, single file. */
+const TRACK_HALF = 0.55
+
 /** How far from the path the picture still knows the distance, in half-widths. Past that it is plain ground. */
 const REACH = 4
 
@@ -150,11 +153,12 @@ function shine ({ data, columns, rows, texel, minX, minZ }: Canvas, { x, z, orde
  * outside reads as its edge, which is zero. The sheep's trods go in its
  * second channel, as far as it reaches: it is not made bigger for them, so
  * the path keeps its texels, and a trod off its edge is not worn. The
- * lanterns beside the path go in its third and fourth (`shine`).
+ * lanterns beside the path go in its third and fourth (`shine`). The
+ * tracks across the open snow go in with the ways, narrower than any.
  */
-export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (readonly Waypoint[])[] = [], trods: readonly (readonly Waypoint[])[] = [], lights: Lanterns['lights'] = []): PathWear {
+export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (readonly Waypoint[])[] = [], trods: readonly (readonly Waypoint[])[] = [], lights: Lanterns['lights'] = [], tracks: readonly (readonly Waypoint[])[] = []): PathWear {
   const { points } = path
-  const all        = [ ...points, ...spurs.flat() ]
+  const all        = [ ...points, ...spurs.flat(), ...tracks.flat() ]
   const pad        = REACH * HALF_WIDTH * (1 + WANDER) + 2
   const minX       = Math.min(...all.map(point => point.x)) - pad
   const minZ       = Math.min(...all.map(point => point.z)) - pad
@@ -171,6 +175,10 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
   for (const spur of spurs)
     for (let index = 1; index < spur.length; index += 1)
       stamp(canvas, spur[index - 1]!, spur[index]!, SPUR_HALF)
+
+  for (const track of tracks)
+    for (let index = 1; index < track.length; index += 1)
+      stamp(canvas, track[index - 1]!, track[index]!, TRACK_HALF)
 
   for (const trod of trods)
     for (let index = 1; index < trod.length; index += 1)

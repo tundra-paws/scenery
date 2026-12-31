@@ -17,7 +17,8 @@ photorealism, and detail on what is there before new things: materials first.
 
 Leftovers: the shafts' and the pillar's glare (`island`); surf at the far land's foot;
 clinker on the noost's boat and the wreck; the ice foot's face; the showers snowing;
-sheep, seals, starlings made real; waders that rise; eiders that dive.
+sheep, seals, starlings made real; waders that rise; eiders that dive; more tracks
+(fold, spring, boat), a sledge down the peat road.
 
 ## Known problems
 
@@ -31,6 +32,12 @@ sheep, seals, starlings made real; waders that rise; eiders that dive.
   (`lanterns/ice.ts`), unlit, in every small light's program (`shared/lamp-glass.ts`);
   its shadow a lump in the waymarks' mesh; its glow a quad of the pillars'. Its light:
   a picture on the land, stone, turf and timber (`lamplight.ts`), none on deck or sea.
+  A pool is `POOL` 3.6 round its foot: trodden snow between them.
+- **The ways are trodden** (`terrain/trodden.ts`): every way in the path's picture
+  (`wear.ts`, red) is packed snow sunk between banks (`Lain.raised`), printed near the
+  eye, worn to mud in its middle. The banks are by half-widths: a narrow way has small
+  ones. Tracks (`shared/tracks.ts`) are typed in to fit `hero` and are drawn as narrow
+  ways, so they wear like ways. A track is barely a texel wide on a phone.
 
 - **The dust and the frost are the hour's** (`shared/frost.ts`): dust under a 17 degree
   sun (`dustFor`), its pillar `pillarLight`; frost on faces turned from the sun, all from

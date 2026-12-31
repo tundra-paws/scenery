@@ -16,6 +16,7 @@ import type { Peats } from '../../shared/peats.ts'
 import { ROOM_HALF_DEEP, ROOM_HALF_LONG } from '../../shared/shelter.ts'
 import type { Shelter } from '../../shared/shelter.ts'
 import { RANGE } from '../../shared/tide.ts'
+import { layTracks } from '../../shared/tracks.ts'
 import { traceTrods } from '../../shared/trods.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
@@ -221,7 +222,7 @@ export function createTerrain (world: World): Feature {
       // own depth, so its edges draw in and its crest is the last of it.
       material.positionNode = land.position.sub(vec3(0, floatAttribute('aDrift').mul(heldFloat(world.snow.drifted).oneMinus()), 0))
 
-      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way, world.kelp.way, world.catch.way, world.catch.lane ], traceTrods(world, world.seed), world.lanterns.lights)
+      wear = createPathWear(world.path, world.quality.tier, [ world.shelter.spur, world.infield.track, world.mill.spur, ...world.yard.ways, world.pier.way, world.peats.road, world.noost.way, world.kelp.way, world.catch.way, world.catch.lane ], traceTrods(world, world.seed), world.lanterns.lights, layTracks())
 
       shore = wetTheShore(material, world.wind, world.tide)
 
