@@ -1,0 +1,48 @@
+{
+  "id": 70,
+  "dir": "i/0070/",
+  "date": "2026-12-31",
+  "sha": "6416c9f0022f5e45805306536964c1c697f61ab4",
+  "title": "The way trodden: every way a trench in the snow, banked, printed, worn to mud",
+  "summary": "The path was a warm sandy road painted on the snow. Now every way is trodden snow, sunk between banks the low sun catches, booted, worn to peat mud down the middle; tracks go off across the open snow.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2026-12-31-the-way-trodden.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 139,
+      "triangles": 727576,
+      "live": {
+        "buffers": 761,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 155
+      }
+    },
+    "mobile": {
+      "draws": 99,
+      "triangles": 263994,
+      "live": {
+        "buffers": 550,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 102
+      }
+    }
+  },
+  "bytes": {
+    "new": 651089,
+    "site": 29987889
+  },
+  "three": "0.184.0",
+  "distHash": "a04f7f8ab0ba28b6b2d728d763d15ce8b6a056a126d7814d0b4fcc7e8051a9cc",
+  "withdrawn": false
+}
