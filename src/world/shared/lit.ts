@@ -113,6 +113,9 @@ export interface Lain {
 
   /** How much of a fall's depth and of its relief is there, where that is not `cover`: where feet have worn the white off, the pack is still deep either side. */
   deep?: Node<'float'>
+
+  /** What has been done to the pack since it fell, in world units over it: the banks feet have thrown up either side of a way, the trench between, the prints in it. */
+  raised?: Node<'float'>
 }
 
 /** What the rain has done to a surface, a fragment: how wet it is, how much water stands on it, and the sky it gives back. */
@@ -305,10 +308,11 @@ export class LitMaterial extends MeshStandardNodeMaterial {
       return
     }
 
-    const { snow, cover, under, deep } = this.snowed
-    const level                        = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz
-    const rounded                      = mix(normalViewGeometry, under ?? level, cover.mul(under ? ROUNDS : PILLOW)).normalize()
-    const packed                       = snow.pack.height.add(DEPTH).mul(deep ?? cover)
+    const { snow, cover, under, deep, raised } = this.snowed
+    const level                                = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz
+    const rounded                              = mix(normalViewGeometry, under ?? level, cover.mul(under ? ROUNDS : PILLOW)).normalize()
+    const laid                                 = snow.pack.height.add(DEPTH).mul(deep ?? cover)
+    const packed                               = raised ? laid.add(raised) : laid
 
     this.normalNode = relief(own ? own.mul(cover.mul(BURIES).oneMinus()).add(packed) : packed, rounded)
     this.shaped     = this.normalNode

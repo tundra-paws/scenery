@@ -1,6 +1,6 @@
 // src/world/features/terrain/wear.ts
 import * as THREE from 'three'
-import { diffuseColor, fwidth, max, mix, positionWorld, smoothstep, texture, uniform } from 'three/tsl'
+import { diffuseColor, fwidth, max, mix, normalize, positionWorld, smoothstep, texture, uniform, vec2 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import type { QualityTier } from 'threejs-scenes'
 
@@ -51,6 +51,9 @@ const TURF = [ 0.7, 2.4 ] as const
 /** How far round a lantern the picture's fourth channel says which lantern it is: past the pool's edge, so the edge is never read as another's. */
 const NAMED = POOL + 1.2
 
+/** How far either side of a fragment, in world units, the picture is read for which way the way runs. */
+const ALONG_READ = 0.6
+
 /** Channels a texel: the path, the trods, a lantern's light, and which lantern. */
 const CHANNELS = 4
 
@@ -64,10 +67,18 @@ export interface PathWear {
   frame: THREE.Vector4
 }
 
-/** How much a fragment of the land is worn: on the bare path, and on a sheep's trod. */
+/**
+ * How much a fragment of the land is worn: on the bare path, and on a
+ * sheep's trod; how far it is from the middle of each, in its half-widths
+ * (`REACH` and `TROD_REACH` at most); and which way the way runs there, on
+ * the ground, as a unit vector (either way along it: no way has a front).
+ */
 export interface Worn {
-  onPath: Node<'float'>
-  onTrod: Node<'float'>
+  onPath:     Node<'float'>
+  onTrod:     Node<'float'>
+  across:     Node<'float'>
+  trodAcross: Node<'float'>
+  along:      Node<'vec2'>
 }
 
 /** The picture being painted: its texels (`CHANNELS` each), how many, how big, and where its corner is in the world. */
@@ -192,7 +203,8 @@ export function createPathWear (path: Path, tier: QualityTier, spurs: readonly (
  */
 export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'float'>, lanterns?: Lanterns): Worn {
   const frame = uniform(wear.frame)
-  const worn  = texture(wear.texture, positionWorld.xz.sub(frame.xy).mul(frame.zw))
+  const uv    = positionWorld.xz.sub(frame.xy).mul(frame.zw)
+  const worn  = texture(wear.texture, uv)
   const bare  = uniform(new THREE.Color(PALETTE.path)).mul(grit.mul(GRAVEL).add(1))
   const verge = uniform(new THREE.Color(PALETTE.grassDry))
   const turf  = smoothstep(TURF[0], TURF[1], positionWorld.y)
@@ -227,7 +239,17 @@ export function wearPath (material: LitMaterial, wear: PathWear, grit: Node<'flo
       .mul(heldFloat(lanterns.glow))
   }
 
-  return { onPath, onTrod }
+  // Which way the way runs: square to the way its distance grows, read a
+  // stride either side, which a fragment's own derivatives would not say
+  // across a texel's flat.
+  const stride = frame.zw.mul(ALONG_READ)
+  const rise   = vec2(
+    texture(wear.texture, uv.add(vec2(stride.x, 0))).r.sub(texture(wear.texture, uv.sub(vec2(stride.x, 0))).r),
+    texture(wear.texture, uv.add(vec2(0, stride.y))).r.sub(texture(wear.texture, uv.sub(vec2(0, stride.y))).r),
+  )
+  const along  = normalize(vec2(rise.y.negate(), rise.x).add(vec2(1e-4, 0)))
+
+  return { onPath, onTrod, across: pathAway, trodAcross: trodAway, along }
 }
 
 // perf: cheap — one four-channel texture of at most 160, 256 or 384 texels a

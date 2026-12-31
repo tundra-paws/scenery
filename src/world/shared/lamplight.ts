@@ -14,8 +14,8 @@ import { PALETTE } from './palette.ts'
  * about the lantern's foot, not a disc. The land's pools
  * (`terrain/wear.ts`) and what stands in them are lit by the one rule.
  */
-export const POOL      = 6.2
-export const POOL_FALL = 1.7
+export const POOL      = 3.6
+export const POOL_FALL = 2
 
 /** The light itself: the lamp's amber gone a little toward the pennant's red, as a small flame's is, so it is still amber after the snow's white and the tone curve. */
 export const POOL_LIGHT = new THREE.Color(PALETTE.lamp).lerp(new THREE.Color(PALETTE.pennant), 0.42)
