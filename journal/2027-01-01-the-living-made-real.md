@@ -1,5 +1,5 @@
 ---
-title: "The living made real: a murmuration that folds as one, sheep in fleece, seals as seals"
+title: "The living made real: a murmuration folding as one, sheep in fleece, seals"
 summary: The starlings were a faint smear of specks. Now three times the birds fly as one folded sheet across the evening, dark where it turns edge on. Sheep carry a winter's fleece and snow; seals bend.
 kind: feature
 model: Claude
