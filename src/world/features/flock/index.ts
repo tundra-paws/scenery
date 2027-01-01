@@ -1,5 +1,6 @@
 // src/world/features/flock/index.ts
 import * as THREE from 'three'
+import { normalWorldGeometry, smoothstep } from 'three/tsl'
 
 import { createLitMaterial } from '../../shared/lit.ts'
 import { createFlock } from '../../shared/flock.ts'
@@ -25,6 +26,10 @@ const REST = -0.12
 const DIP   = 0.07
 const SWEEP = 0.32
 const CROP  = 0.6
+
+/** How level a facet of her must be to hold the snow, from none to all of it, and how much of a fall her back holds. */
+const LADEN = [ 0.45, 0.85 ] as const
+const HELD  = 0.9
 
 /** Steps a second, in radians, and how far a leg swings at full stride. */
 const CADENCE = Math.PI * 2 * 1.6
@@ -126,6 +131,10 @@ function herdMesh (world: World, name: string, geometry: THREE.BufferGeometry, c
   const material = createLitMaterial(world, { name })
 
   material.sheds()
+
+  // Wool keeps her warmth in: the snow lies on her back unmelted, as on a
+  // stone, and none on her flanks or her legs.
+  material.snows(world.snow.nodes, world.snow.nodes.over.mul(smoothstep(LADEN[0], LADEN[1], normalWorldGeometry.y)).mul(HELD))
 
   material.finish(wool(inItself(world.quality.tier)))
 

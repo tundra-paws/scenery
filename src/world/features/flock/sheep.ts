@@ -20,38 +20,67 @@ const HEAD_LONG   = 0.56
 /** How far a sheep lying down has sunk: the length of leg that is folded under her. */
 export const SINK = 0.38
 
+/** The fleece's rings round its length and from back to belly, at each `detail`: fine enough for the wool to lie in locks. */
+const FLEECE_CUT = [[ 10, 6 ], [ 7, 4 ]] as const
+
 /**
- * The fleece: a woolsack, a ball of six sides and four rings laid along the
- * sheep and stretched long, its back flattened and its rump fuller, pushed
- * into lumps so the facets read as wool. Thirty-six triangles; twenty at
- * `detail` 1, with a side and a ring fewer.
+ * The wool's locks: how far the coarse ones and the fine ones push the
+ * fleece out or in, and how many to a unit. A fleece a winter old is
+ * thick, parted along the back and hanging in a skirt below the belly.
+ */
+const LOCKS = [[ 0.085, 5.5 ], [ 0.04, 12 ]] as const
+
+/** How much flatter the back is than round, and how far the skirt of wool hangs below the belly. */
+const BACK  = 0.84
+const SKIRT = 1.2
+
+/** The tail: a short docked one, wool to its tip, how long and how thick, and how far it droops. */
+const TAIL = { long: 0.2, thick: 0.1, droop: 1.15 } as const
+
+/**
+ * The fleece: a woolsack laid along the sheep, the poles of a ball at her
+ * chest and her rump, full at the rump and narrower to the shoulder, the
+ * back broad and the wool hanging below the belly over the tops of her
+ * legs, pushed into locks so the facets read as wool; and the stub of her
+ * tail. Some 110 triangles; 54 at `detail` 1.
  */
 export function createFleeceGeometry (seed: number, detail: number): THREE.BufferGeometry {
-  const geometry = new THREE.SphereGeometry(0.5, 6 - detail, 4 - detail).rotateZ(Math.PI / 2)
-  const noise    = createNoise3D(seed)
-  const position = geometry.getAttribute('position')
+  const [ around, rings ] = FLEECE_CUT[detail] ?? FLEECE_CUT[0]
+  const geometry          = new THREE.SphereGeometry(0.5, around, rings).rotateZ(Math.PI / 2)
+  const noise             = createNoise3D(seed)
+  const position          = geometry.getAttribute('position')
 
   for (let index = 0; index < position.count; index += 1) {
     const x = position.getX(index)
     const y = position.getY(index)
     const z = position.getZ(index)
 
-    // Keyed on position, so the corners that faces share stay together. The
-    // rump is a little fuller than the shoulder, and the back flatter than the belly.
-    const lump = 1 + noise.sample(x * 3.1, y * 3.1, z * 3.1) * 0.1
-    const rump = 1 + Math.max(0, -x) * 0.16
+    // Keyed on position, so the corners that faces share stay together.
+    const lock = LOCKS.reduce((sum, [ deep, many ]) => sum + noise.sample(x * many, y * many, z * many) * deep, 1)
+    const rump = 1 + Math.max(0, -x) * 0.2
+    const neck = 1 - Math.max(0, x) * 0.22
+    const hang = y < 0 ? SKIRT : BACK
 
     position.setXYZ(
       index,
-      x * BODY.long * lump,
-      Math.min(y, 0.36) * BODY.deep * lump * rump + BODY.middle,
-      z * BODY.broad * lump * rump,
+      x * BODY.long * (1 + (lock - 1) * 0.5),
+      y * hang * BODY.deep * lock * rump + BODY.middle,
+      z * BODY.broad * lock * rump * neck,
     )
   }
 
-  geometry.computeVertexNormals()
+  const tail = new THREE.BoxGeometry(TAIL.long, TAIL.thick, TAIL.thick)
+    .translate(-TAIL.long / 2, 0, 0)
+    .rotateZ(TAIL.droop)
+    .translate(-BODY.long * 0.47, BODY.middle + BODY.deep * 0.1, 0)
+  const fleece = mergeGeometries([ geometry.toNonIndexed(), tail.toNonIndexed() ])
 
-  return geometry
+  fleece.deleteAttribute('uv')
+  fleece.computeVertexNormals()
+  geometry.dispose()
+  tail.dispose()
+
+  return fleece
 }
 
 /**
@@ -60,29 +89,40 @@ export function createFleeceGeometry (seed: number, detail: number): THREE.Buffe
  * dips it about the neck to graze.
  */
 export function createHeadGeometry (): THREE.BufferGeometry {
-  const head     = new THREE.BoxGeometry(HEAD_LONG, 0.21, 0.18, 2, 1, 1)
+  const head     = new THREE.SphereGeometry(0.5, 6, 5).rotateZ(Math.PI / 2)
   const position = head.getAttribute('position')
 
-  head.translate(HEAD_LONG / 2, 0, 0)
-
-  // Narrow and shallow at the nose, and the neck's end a little lower than
-  // its top, so it hangs from the fleece.
+  // From the neck at the origin to the nose along +x: a long face, deep at
+  // the poll and narrowing to the muzzle, the nose a little Roman, the
+  // neck's end lower than its top, so it hangs from the fleece.
   for (let index = 0; index < position.count; index += 1) {
-    const along = position.getX(index) / HEAD_LONG
-    const taper = 1 - along * 0.32
+    const along = position.getX(index) + 0.5
+    const taper = 1 - along * 0.45
+    const nose  = Math.max(0, along - 0.55) * 0.12
 
-    position.setY(index, position.getY(index) * taper - along * 0.02)
-    position.setZ(index, position.getZ(index) * taper)
+    position.setXYZ(
+      index,
+      along * HEAD_LONG,
+      position.getY(index) * 0.26 * taper - along * 0.04 + nose * Math.sign(position.getY(index) + 0.2) * 0.5,
+      position.getZ(index) * 0.2 * (1 - along * 0.35),
+    )
   }
 
+  // The ears stand out sideways from the poll, a little down, as a ewe's do.
   const ears = [ -1, 1 ].map(side => {
-    const ear = new THREE.BoxGeometry(0.05, 0.035, 0.15)
+    const ear = new THREE.BoxGeometry(0.06, 0.03, 0.17)
 
-    ear.rotateX(side * 0.35)
-    ear.translate(HEAD_LONG * 0.42, 0.07, side * 0.13)
+    ear.translate(0, 0, side * 0.085)
+    ear.rotateX(side * 0.3)
+    ear.translate(HEAD_LONG * 0.28, 0.07, side * 0.08)
 
     return ear.toNonIndexed()
   })
+
+  head.deleteAttribute('uv')
+
+  for (const ear of ears)
+    ear.deleteAttribute('uv')
 
   const merged = mergeGeometries([ head.toNonIndexed(), ...ears ])
 
@@ -106,4 +146,4 @@ export function createLegGeometry (): THREE.BufferGeometry {
 }
 
 // perf: cheap, once — three small geometries, shared by every sheep:
-// a fleece of 36 triangles (20 on a phone), a head of 44, a leg of 8.
+// a fleece of 112 triangles (54 on a phone), a head of 72, a leg of 8.

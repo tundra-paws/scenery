@@ -13,16 +13,14 @@ import { stone } from '../../shared/stonework.ts'
 import { hide, inItself, inWorld } from '../../shared/surface.ts'
 import { STEP } from '../../world.ts'
 import type { Feature, World } from '../../world.ts'
-import { LUMPS, createLumpGeometry, poseSeal, poseSwimmer } from './seal.ts'
+import { createSeals } from './seal.ts'
+import type { Seals } from './seal.ts'
 
 
 /** The mark: stones under its cap, and the radius of the lowest and the highest. A waymark in small. */
 const COURSES     = 4
 const BASE_RADIUS = 0.62
 const TOP_RADIUS  = 0.3
-
-/** How much darker than its body a seal's head and flippers are, as lightness. */
-const DARKER = 0.035
 
 /** Module-scope scratch, so a step allocates nothing. */
 const dummy      = new THREE.Object3D()
@@ -33,10 +31,10 @@ const size       = new THREE.Vector3()
 const haul: Haul = { lift: 0, turn: 0, tail: 0 }
 const swim: Swim = { x: 0, z: 0, up: 0, yaw: 0 }
 
-/** The reef and what is on it, as it is drawn: the stones, and the seals' lumps. */
+/** The reef and what is on it, as it is drawn: the stones, and the seals. */
 interface Drawn {
   stones: THREE.InstancedMesh
-  seals:  THREE.InstancedMesh
+  seals:  Seals
 }
 
 /**
@@ -55,15 +53,11 @@ function stretchOf ({ rocks }: Skerry): [number, number, number] {
   return sum.divideScalar(Math.max(1, big.length)).toArray()
 }
 
-/** A mesh lit like the boulders and shaded by the clouds: the living rock, textured where it lies (so it shares the boulders' program), or a seal's hide, which goes with the seal. */
-function lit (world: World, name: string, geometry: THREE.BufferGeometry, count: number, alive = false): THREE.InstancedMesh {
+/** A mesh lit like the boulders and shaded by the clouds: the living rock, textured where it lies (so it shares the boulders' program). */
+function lit (world: World, name: string, geometry: THREE.BufferGeometry, count: number): THREE.InstancedMesh {
   const material = createLitMaterial(world, { name })
 
-  material.finish(alive ? hide(inItself(world.quality.tier)) : stone(inWorld(world.quality.tier), { living: stretchOf(world.skerry) }))
-
-  // A seal is warm, and wet from the sea: the frost is the stone's.
-  if (alive)
-    material.rimes(null)
+  material.finish(stone(inWorld(world.quality.tier), { living: stretchOf(world.skerry) }))
 
   const mesh = new THREE.InstancedMesh(geometry, material, count)
 
@@ -72,6 +66,20 @@ function lit (world: World, name: string, geometry: THREE.BufferGeometry, count:
   mesh.receiveShadow = true
 
   return mesh
+}
+
+/**
+ * The seals' hide: lit as the rocks are, coloured by vertex, dappled. A seal
+ * is warm, and wet from the sea: the frost and the snow are the stone's.
+ */
+function createHideMaterial (world: World): THREE.Material {
+  const material = createLitMaterial(world, { name: 'seals', vertexColors: true })
+
+  material.finish(hide(inItself(world.quality.tier)))
+  material.snows(null)
+  material.rimes(null)
+
+  return material
 }
 
 /**
@@ -115,12 +123,11 @@ function pose ({ seals }: Drawn, { skerry, tide }: World, time: number): void {
   const elevation = elevationAt(time)
 
   skerry.seals.forEach((seal, index) => {
-    poseSeal(seals, index, seal, skerry.haul(seal, time, elevation, haul))
+    seals.lay(index, seal, skerry.haul(seal, time, elevation, haul))
   })
 
-  poseSwimmer(seals, skerry.seals.length * LUMPS, skerry.swim(time, elevation, swim), tide.at(time))
-
-  seals.instanceMatrix.needsUpdate = true
+  seals.swim(skerry.swim(time, elevation, swim), tide.at(time))
+  seals.commit()
 }
 
 /**
@@ -144,7 +151,12 @@ export function createSkerryFeature (world: World): Feature {
     build ({ scene, rng }) {
       const { skerry, quality } = world
       const stones              = lit(world, 'skerry', createReefStone(skerry.shape, quality.tier), skerry.rocks.length + COURSES + 1)
-      const seals               = lit(world, 'seals', createLumpGeometry(), skerry.seals.length * LUMPS + 1, true)
+      const coats               = skerry.seals.map(seal => pale.clone().lerp(dark, seal.coat))
+
+      // Wet, the one in the water is as dark as any of them.
+      coats.push(pale.clone().lerp(dark, 0.8))
+
+      const seals = createSeals(quality.tier, coats, createHideMaterial(world))
 
       skerry.rocks.forEach((rock, index) => {
         stones.setMatrixAt(index, rock.matrix)
@@ -156,27 +168,14 @@ export function createSkerryFeature (world: World): Feature {
 
       stones.count = skerry.rocks.length + stackMark(stones, skerry.rocks.length, skerry, rng.fork('skerry:mark'))
 
-      skerry.seals.forEach((seal, index) => {
-        for (let lump = 0; lump < LUMPS; lump += 1)
-          seals.setColorAt(index * LUMPS + lump, tint.copy(pale).lerp(dark, seal.coat)
-            .offsetHSL(0, 0, lump === 0 ? 0 : -DARKER))
-      })
-
-      // Wet, the one in the water is as dark as any of them.
-      seals.setColorAt(skerry.seals.length * LUMPS, tint.copy(pale).lerp(dark, 0.8))
-
-      // They move over a few units, and the head in the water further: never culled.
-      seals.frustumCulled = false
-
       if (quality.tier === 'mobile')
-        keepOutOfMirror(seals)
+        keepOutOfMirror(seals.mesh)
 
       drawn = { stones, seals }
       pose(drawn, world, 0)
 
       commitInstances(stones)
-      commitInstances(seals)
-      scene.add(stones, seals)
+      scene.add(stones, seals.mesh)
     },
 
     update (_state, frame) {
@@ -186,7 +185,10 @@ export function createSkerryFeature (world: World): Feature {
 
     dispose () {
       disposeInstances(drawn?.stones ?? null)
-      disposeInstances(drawn?.seals ?? null)
+      if (drawn?.seals.mesh.material instanceof THREE.Material)
+        drawn.seals.mesh.material.dispose()
+
+      drawn?.seals.dispose()
       drawn = null
     },
   }
@@ -194,6 +196,7 @@ export function createSkerryFeature (world: World): Feature {
 
 // perf: cheap — two draw calls, two shadow passes and two more in the sea's
 // reflection (one there on a phone). Eighteen rocks and a mark of five, each
-// the one slab: 156 triangles, 3.6k (64 on a phone, 1.5k); six seals of
-// three lumps at 80, 1.5k (four seals on a phone). A step is the sun's
-// height once and three small matrices a seal.
+// the one slab: 156 triangles, 3.6k (64 on a phone, 1.5k); six seals and
+// the swimmer, swept bodies of some 300 triangles, 2.1k (four on a phone,
+// 0.7k). A step is the sun's height once and every seal's vertices placed
+// (`seal.ts`).
