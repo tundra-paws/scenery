@@ -125,7 +125,7 @@ from the water, and never more than a scrap of it. A new colour needs a job none
   white on all that stands in it, to its size, where the ice lets them.
 - *Distance.* Far is seen through air, into the sky behind it. Far peaks: gullies, snow, ribs.
 - *The flock.* Sheep, never people: grazing; lying down at dusk. Seals on the reef.
-- *The starlings.* One cloud, never one bird: it folds, darker as they bunch.
+- *The starlings.* One cloud, never one bird: a sheet in folds, dark seen edge on.
   Into the walls at sunset, out at first light.
 - *The living rock*: stack, door, skerry, crags: level beds in blocks,
   stepping back in ledges, snow on each, scree under; icicles by the sea.

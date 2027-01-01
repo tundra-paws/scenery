@@ -17,7 +17,7 @@ photorealism, and detail on what is there before new things: materials first.
 
 Leftovers: the shafts' and the pillar's glare (`island`); surf at the far land's foot;
 clinker on the noost's boat and the wreck; the ice foot's face; the showers snowing;
-sheep, seals, starlings made real; waders that rise; eiders that dive; more tracks
+waders that rise; eiders that dive; more tracks
 (fold, spring, boat), a sledge down the peat road.
 
 ## Known problems
@@ -177,6 +177,9 @@ sheep, seals, starlings made real; waders that rise; eiders that dive; more trac
   The shafts ask its fields (`fieldToward`): change both.
 
 - **Typed in**: the geese (`SKEINS`), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
+- **The murmuration is a sheet** (`wheel`, `shared/starlings.ts`): folded, tipped, edged
+  by `EDGE`; tune it in `hero` at 1600 wide. 7200 birds on the CPU: next, the shader.
+- **The seals are one mesh** placed each step (`skerry/seal.ts`); hide in world space.
 - `main.ts` reaches into three's backend: look again on a bump.
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still
@@ -201,22 +204,19 @@ sheep, seals, starlings made real; waders that rise; eiders that dive; more trac
   (a test). Nothing under a roof keeps dry.
 - **The run-off faces `hero`** (`TOWARD` in `shared/runoff.ts`): rills on steep high
   faces looking at its camera, in the burn's material, out of the mirror.
-- **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): five from a stream of
-  their own, the first typed to stand left of the sun in `hero` at second ten (`OPENING`,
-  a test), and three more typed. Rain is opaque streaks, and falls through roofs.
-- **The squall is typed in to fit `hero`** (`SQUALL` in `clouds/squall.ts`): right of
-  the cairn at second ten, dark by `aHeft`. Not the weather's (`MOST_SHOWERS` is full):
-  off the island all day (a test); over it, dry, at second 886.
-- **The shafts are a far thing drawn near** (`shared/shafts.ts`): rays read round the sun
-  each frame from the clouds' shadow and the high cloud's fields; only the land's shadow
-  (`createCeiling`) is the world's. Sixteen shells, eight on a phone; not mirrored.
+- **The showers are clouds** (`clouds/showers.ts`, `rain.ts`): the first typed left of
+  the sun in `hero` (`OPENING`, a test), three more typed. Rain falls through roofs.
+- **The squall is typed in to fit `hero`** (`SQUALL`, `clouds/squall.ts`): right of the
+  cairn at second ten. Not the weather's: off the island all day (a test).
+- **The shafts are a far thing drawn near** (`shared/shafts.ts`): rays round the sun from
+  the clouds' shadow and the high cloud; the land's shadow is `createCeiling`'s.
 - **The stack is typed in to fit `hero`** (`shared/stack-site.ts`; a test). Its rock
   is blocks (`shared/stack-rock.ts`, cut by `shared/bedrock.ts`), coarser on a phone,
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
   (`stone`, `living`), the cap in the shelter roof's. Icicles are the
   frost's drips all down what stands, not hung from a ledge.
-- Triangles 91% and 88%; draws 139 of 160 and 99 of 100; programs 40 of 40 (burn
-  and rills are one), buffers 761 of 800: free a program before adding
+- Triangles 94% and 89%; draws 139 of 160 and 99 of 100; programs 40 of 40 (burn
+  and rills are one), buffers 751 of 800: free a program before adding
   a kind of material; a `uniformArray` is a program a material. A phone: no shadow from
   stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
   pennant, smoke or waymark in its mirror.
