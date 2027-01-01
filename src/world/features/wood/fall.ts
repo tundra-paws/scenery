@@ -68,7 +68,7 @@ export interface Fall {
   dispose (): void
 }
 
-/** One leaf: a diamond, both faces, so it shows whichever way it turns. Four triangles. */
+/** One leaf: a diamond, drawn from both sides, so it shows whichever way it turns. Two triangles. */
 function createLeafGeometry (): THREE.BufferGeometry {
   const tip  = [ 0.5, 0, 0 ]
   const stem = [ -0.5, 0, 0 ]
@@ -80,8 +80,6 @@ function createLeafGeometry (): THREE.BufferGeometry {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([
     ...stem, ...tip, ...left,
     ...stem, ...rite, ...tip,
-    ...stem, ...left, ...tip,
-    ...stem, ...tip, ...rite,
   ], 3))
   geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
@@ -119,7 +117,7 @@ export function createFall (world: World, rng: SeededRng): Fall {
   const trees          = [ ...wood.trees, ...wood.outliers ]
   const count          = COUNT[world.quality.tier]
   const leaves: Leaf[] = []
-  const material       = createLitMaterial(world, { name: 'leaves' })
+  const material       = createLitMaterial(world, { name: 'leaves', side: THREE.DoubleSide })
 
   material.sheds()
 
@@ -183,6 +181,6 @@ export function createFall (world: World, rng: SeededRng): Fall {
   }
 }
 
-// perf: cheap — one draw call and one program of its own, no shadow pass. Four triangles a leaf: 3k on desktop, 1k on a phone.
+// perf: cheap — one draw call and the starlings' program, no shadow pass. Two triangles a leaf: 1.4k on desktop, 0.5k on a phone.
 // A step sets each leaf's matrix (720 on desktop) and uploads them: a few
 // dozen kilobytes, nothing allocated.

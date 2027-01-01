@@ -11,7 +11,7 @@ import type { Infield } from './infield.ts'
  * birds in the same order and stops sooner. Enough that where the sheet
  * they fly in is seen edge on, or folds over itself, they cover the sky.
  */
-const COUNT: Record<QualityTier, number> = { mobile: 2600, desktop: 5200, highEnd: 6400 }
+const COUNT: Record<QualityTier, number> = { mobile: 3000, desktop: 7200, highEnd: 8400 }
 
 /**
  * Where the murmuration wheels, as [x, height over the water, z]: over the
@@ -19,7 +19,7 @@ const COUNT: Record<QualityTier, number> = { mobile: 2600, desktop: 5200, highEn
  * leaves low in the west. Typed in, like a postcard, and like one it was
  * chosen by looking.
  */
-const OVER = [ -11, 50, 62 ] as const
+const OVER = [ -11, 55, 62 ] as const
 
 /** How far its middle drifts from there on its round, along x, up and along z. */
 const DRIFT = [ 15, 4, 11 ] as const
@@ -42,7 +42,7 @@ const SWING = [ 0.7, 90 ] as const
  * skin of them, a few deep: it reads dark where the eye looks along it and
  * pale where it looks through it.
  */
-const SIZE   = [ 21, 13 ] as const
+const SIZE   = [ 27, 16 ] as const
 const BREATH = [ 0.22, 0.3 ] as const
 
 /** How thick the skin is, either side of the sheet, and how much thicker it bunches where the surge crowds it. */

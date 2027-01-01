@@ -14,8 +14,8 @@ import type { Feature, World } from '../../world.ts'
  * One wing, in the bird's own frame (forward along x, up along y, its left
  * along z): a long narrow triangle from the shoulder back to a pointed tip,
  * swept as a starling's is, and half as big again, so a bird far off still
- * covers a pixel. Faced both ways, since it is seen from under and
- * over, and drawn for the right wing too, mirrored.
+ * covers a pixel. One triangle, drawn from both sides (it is seen from
+ * under and over), and for the right wing too, mirrored.
  */
 const WING = [
   [ 0.14, 0, 0 ],
@@ -46,12 +46,12 @@ interface Cloud {
   wings:     THREE.InstancedMesh
 }
 
-/** The wing as a geometry: the triangle, once each way round. */
+/** The wing as a geometry: the one triangle. */
 function createWingGeometry (): THREE.BufferGeometry {
   const [ a, b, c ] = WING
   const geometry    = new THREE.BufferGeometry()
 
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute([ ...a, ...b, ...c, ...a, ...c, ...b ], 3))
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([ ...a, ...b, ...c ], 3))
   geometry.computeVertexNormals()
 
   return geometry
@@ -106,8 +106,8 @@ function pose ({ starlings, wings }: Cloud, time: number): void {
  * The starlings (`shared/starlings.ts`): one instanced mesh of wings, two to
  * a bird, beating and banking as each flies its part of the cloud.
  *
- * Lit like the sheep and the rocks, in the near black of a sheep's face, so
- * they share a program with them and cost the sea's reflection no new one:
+ * Lit as the falling leaves are, both sides of a thin thing, in the near
+ * black of a sheep's face, so they share a program with the leaves:
  * against the evening sky they are dark, and where the cloud bunches it is
  * darker still. Left out of the sea's reflection: specks, lost in its ripples.
  */
@@ -120,7 +120,7 @@ export function createStarlingsFeature (world: World): Feature {
     build ({ scene }) {
       const { ground, infield, quality } = world
       const starlings                    = createStarlings({ ground, infield }, world.seed, quality.tier)
-      const material                     = createLitMaterial(world, { name: 'starlings' })
+      const material                     = createLitMaterial(world, { name: 'starlings', side: THREE.DoubleSide })
 
       material.sheds()
 
@@ -159,6 +159,6 @@ export function createStarlingsFeature (world: World): Feature {
 }
 
 // perf: cheap on the GPU — one draw call, none in the sea's reflection,
-// none at all while every bird is in the walls or away: 2400 birds on
-// desktop and 1200 on a phone, at two triangles a wing, 9.6k. A step is the birds' flight (`shared/starlings.ts`) and
+// none at all while every bird is in the walls or away: 7200 birds on
+// desktop and 3000 on a phone, at a triangle a wing, 14.4k (6k). A step is the birds' flight (`shared/starlings.ts`) and
 // two matrices a bird; nothing while none is up.
