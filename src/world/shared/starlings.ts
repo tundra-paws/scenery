@@ -6,8 +6,12 @@ import { elevationAt, hourAt } from './daylight.ts'
 import type { Ground } from './ground.ts'
 import type { Infield } from './infield.ts'
 
-/** How many birds come in of an evening, by tier. Every tier draws the same birds in the same order and stops sooner. */
-const COUNT: Record<QualityTier, number> = { mobile: 1200, desktop: 2400, highEnd: 3200 }
+/**
+ * How many birds come in of an evening, by tier. Every tier draws the same
+ * birds in the same order and stops sooner. Enough that where the sheet
+ * they fly in is seen edge on, or folds over itself, they cover the sky.
+ */
+const COUNT: Record<QualityTier, number> = { mobile: 2600, desktop: 5200, highEnd: 6400 }
 
 /**
  * Where the murmuration wheels, as [x, height over the water, z]: over the
@@ -32,13 +36,42 @@ const SETOUT = 1.2
 const LIE   = -0.84
 const SWING = [ 0.7, 90 ] as const
 
-/** Half its length, height and breadth, and how far each of them breathes in and out. */
-const SIZE   = [ 19, 8, 10 ] as const
-const BREATH = [ 0.3, 0.45, 0.35 ] as const
+/**
+ * The sheet the birds fly in: half its length and its breadth, and how far
+ * each breathes in and out. A murmuration is not a ball of birds but a
+ * skin of them, a few deep: it reads dark where the eye looks along it and
+ * pale where it looks through it.
+ */
+const SIZE   = [ 21, 13 ] as const
+const BREATH = [ 0.22, 0.3 ] as const
 
-/** How far a fold runs up and down it, and the surge that bunches the birds along it into darker bands. */
+/** How thick the skin is, either side of the sheet, and how much thicker it bunches where the surge crowds it. */
+const SKIN  = 0.9
+const BUNCH = 1.6
+
+/**
+ * The sheet's edge, as harmonics of the bearing from its middle: how far
+ * each pushes it out or in, how many times it comes round, and how fast it
+ * turns. Sharp, as a flock's is: no bird strays past it.
+ */
+const EDGE = [[ 0.24, 2, 0.13, 0.5 ], [ 0.16, 3, -0.09, 2 ], [ 0.08, 5, 0.21, 4.1 ]] as const
+
+/**
+ * The folds the sheet is thrown in: how high the long swell along it lifts
+ * and drops it, and the cross fold over its breadth; and how high the roll
+ * at its ends curls it up over itself. Where the sheet turns from the eye,
+ * the birds in it crowd to a dark line.
+ */
+const SWELL = 7.5
 const FOLD  = 3.6
-const SURGE = 3.2
+const ROLL  = 5
+
+/** How far the sheet is tipped up about its length, in radians, how far it rocks from that, and how fast. */
+const TIP = [ 0.4, 0.3, 0.05 ] as const
+
+/** The surge that runs along it, bunching the birds into darker bands, and how far apart the bands are. */
+const SURGE = 3.4
+const BANDS = 0.21
 
 /** Seconds for a bird to go once round inside it, quickest and slowest. */
 const CIRCUIT = [ 13, 19 ] as const
@@ -197,7 +230,21 @@ function between (elevation: number, [ from, to ]: readonly [number, number]): n
   return Math.min(1, Math.max(0, (elevation - from) / (to - from)))
 }
 
-/** Where in the murmuration a bird is at `time`, into `out`: on its round, or as far over the roost as it has `settle`d. */
+/** How far out the sheet's edge is at `bearing` from its middle, at `time`: 1 on average. */
+function edgeAt (bearing: number, time: number): number {
+  return EDGE.reduce((edge, [ far, times, pace, phase ]) => edge + far * Math.sin(times * bearing + pace * time + phase), 1)
+}
+
+/**
+ * Where in the murmuration a bird is at `time`, into `out`: on its round,
+ * or as far over the roost as it has `settle`d.
+ *
+ * Each bird keeps its place in a sheet and goes round in it, the sheet's
+ * edge carried with it as it goes. The sheet itself is thrown in folds that
+ * travel along and across it, and rolls up at its ends; a surge runs down
+ * its length and crowds the birds into bands. Nothing is seen of it but
+ * the birds, and they are dark where it folds, bunches or lies edge on.
+ */
 function wheel (bird: Starling, time: number, settle: number, roost: Point, out: Point): Point {
   const lap   = TAU * time / LAP + SETOUT
   const midX  = OVER[0] + DRIFT[0] * Math.cos(lap)
@@ -206,22 +253,34 @@ function wheel (bird: Starling, time: number, settle: number, roost: Point, out:
   const along = LIE + SWING[0] * Math.sin(TAU * (time - 10) / SWING[1])
   const tight = 1 - 0.5 * settle
 
-  // Its own shape: an ellipsoid the birds go round inside, breathing.
   const long  = SIZE[0] * tight * (1 + BREATH[0] * Math.sin(time * 0.11 + 0.4))
-  const high  = SIZE[1] * tight * (1 + BREATH[1] * Math.sin(time * 0.083 + 2.1))
-  const broad = SIZE[2] * tight * (1 + BREATH[2] * Math.sin(time * 0.07 + 4.2))
+  const broad = SIZE[1] * tight * (1 + BREATH[1] * Math.sin(time * 0.07 + 4.2))
   const round = bird.start + bird.pace * time
+  const reach = bird.reach * edgeAt(round, time)
 
-  let x = Math.cos(round) * bird.reach * long
-  let z = Math.sin(round) * bird.reach * broad
-  // Thick where it bunches, thin where it streams out: the bulge travels along it.
-  const bulge = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(x * 0.16 + time * 0.17 + 0.8))
-  let y       = bird.rise * high * bulge * (1 - bird.reach * bird.reach * 0.5)
+  let x = Math.cos(round) * reach * long
+  let z = Math.sin(round) * reach * broad
 
-  // Bent by a fold that runs along it, snaking, and bunched by a surge.
-  y += FOLD * Math.sin(x * 0.13 + time * 0.31)
-  z += FOLD * 0.7 * Math.sin(x * 0.09 - time * 0.23 + 1.3)
-  x += SURGE * Math.sin(x * 0.21 - time * 0.9)
+  // The surge: it crowds the birds along the sheet, and where it crowds them the skin is thicker.
+  const crowd = Math.sin(x * BANDS - time * 0.9)
+
+  x += SURGE * crowd
+
+  // The sheet's folds, and its ends rolled up.
+  const end = Math.max(0, Math.abs(x) / (long + SURGE) - 0.45) / 0.55
+  let y     = SWELL * Math.sin(x * 0.15 + time * 0.27) * Math.cos(z * 0.1 - time * 0.19 + 0.7) * tight
+  y        += FOLD * Math.sin(x * 0.11 + z * 0.19 + time * 0.31)
+  y        += ROLL * end * end * tight
+  y        += bird.rise * SKIN * (1 + BUNCH * Math.max(0, -Math.cos(x * BANDS - time * 0.9)))
+
+  z -= ROLL * 0.6 * end * end * Math.sign(z)
+
+  // The sheet is tipped up about its length, rocking slowly: the eye looks through some of it and along the rest.
+  const tip    = TIP[0] + TIP[1] * Math.sin(time * TIP[2] + 1.9)
+  const tipped = z * Math.cos(tip) - y * Math.sin(tip)
+
+  y = y * Math.cos(tip) + z * Math.sin(tip)
+  z = tipped
 
   out.x = midX + (roost.x - midX) * settle + x * Math.cos(along) - z * Math.sin(along)
   out.y = midY + (roost.y + HIGH - midY) * settle + y
@@ -311,7 +370,7 @@ export function createStarlings (site: Site, seed: number, tier: QualityTier): S
     const draw = rng.fork(`bird:${index}`)
 
     return {
-      reach: draw.range(0.02, 1) ** 1.1,
+      reach: Math.sqrt(draw.range(0.0004, 1)) * (1 - 0.05 * draw.next()),
       rise:  (draw.range(-1, 1) + draw.range(-1, 1)) / 2,
       start: draw.range(0, TAU),
       pace:  TAU / draw.range(CIRCUIT[0], CIRCUIT[1]),
