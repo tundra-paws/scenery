@@ -25,8 +25,8 @@ const ROCK = new THREE.Color(PALETTE.rock).offsetHSL(0.015, 0.06, 0.02)
  * The crags where the same beds break out of the hill (`shared/crags.ts`)
  * are in the same mesh: all the island's living rock is one draw call.
  *
- * The rock is one instance of a mesh made as the boulders' is, drawn by
- * their stone shaded round where the weather has bent it (`CREASE`), with the weed the tide leaves on every stone,
+ * The rock is one instance of a mesh made as the boulders' is, so it is
+ * drawn by their program, with the weed the tide leaves on every stone,
  * and told it is the living rock (`stone`, `living`): beds in bands,
  * joints that stand, snow in its partings, icicles down its faces. The
  * turf is made as the shelter's roof is, and drawn by that one's.
@@ -41,7 +41,7 @@ export function createStackFeature (world: World): Feature {
     build ({ scene }) {
       const { stack, ground, quality } = world
       const level                      = ground.waterLevel
-      const stoneMaterial              = createLitMaterial(world, { name: 'stack', flatShading: false })
+      const stoneMaterial              = createLitMaterial(world, { name: 'stack' })
       const turfMaterial               = createLitMaterial(world, { name: 'stack-cap', vertexColors: true })
 
       stoneMaterial.finish(stone(inWorld(quality.tier), { living: [ 1, 1, 1 ]}))
@@ -87,6 +87,5 @@ export function createStackFeature (world: World): Feature {
 // perf: cheap — two draw calls, a shadow pass each (the rock's only on a
 // phone), and both again in the sea's mirror (the rock's only on a phone).
 // The rock is 6.1k triangles, 2.9k on a phone, and the crags with it some
-// 12.5k more, 4.8k on a phone (three passes each); the cap 78. The rock is
-// the boulders' stone shaded round (`flatShading: false`), so a program of
-// its own; the cap is drawn as the shelter's roof. Nothing a step.
+// 12.5k more, 4.8k on a phone (three passes each); the cap 78. No program of its own: the rock is drawn as the
+// boulders are, the cap as the shelter's roof. Nothing a step.

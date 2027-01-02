@@ -1,6 +1,6 @@
 # Roadmap
 
-The curator's rolling plan: each run removes what it did, adds what it learned, keeps it short.
+The curator's rolling plan: remove what is done, add what was learned.
 
 ## Next
 
@@ -12,10 +12,10 @@ photorealism, and detail on what is there before new things: materials first.
    shows in `strand`, `island`, `haar`, `skerry`, hardly in the thumbnail.
 2. **The light comes down**: pools of light on the sea; the haar and the smoke
    lit where one crosses.
-3. **Room**: triangles a pass in `hero`: land 31k, living rock 27k, wood 25k (three
+3. **Room**: triangles a pass in `hero`: land 31k, wood 25k, living rock 19k (three
    passes); boulders and grounded ice 22k, far land 16k, rain 10k, shore birds, pier gear 9k (two).
 
-Leftovers: the shafts' and the pillar's glare (`island`); surf at the far land's foot;
+Leftovers: the shafts' glare (`island`); round-shaded rock (a program); surf at the far land's foot;
 clinker on the noost's boat and the wreck; the ice foot's face; the showers snowing;
 waders that rise; eiders that dive; more tracks
 (fold, spring, boat), a sledge down the peat road.
@@ -38,7 +38,8 @@ waders that rise; eiders that dive; more tracks
   (`shared/tracks.ts`, typed in to fit `hero`) are narrow ways, a texel on a phone.
 
 - **Dust and frost are the hour's** (`shared/frost.ts`): dust under a 17 degree sun
-  (`dustFor`); frost on faces away from the sun, all from dusk; blind to shadow.
+  (`dustFor`), glints pinpoints, pillar short (`halo.ts`); frost on faces away
+  from the sun, all from dusk; blind to shadow.
 
 - **The snow is one line for the whole island** (`shared/snow.ts`): `SNOW_FOOT` on a
   whole fall; the sun thaws it (`SUN`, `MELTS`) up to `SNOW_LINE`. A shower lays it.
@@ -63,8 +64,6 @@ waders that rise; eiders that dive; more tracks
 - **The glaze is the frost's** (`FrostNodes.glaze`): all that is rimed, by height over
   high water (`GLAZE`); the stack and door typed (`HEAVED`). The land's is its ice
   foot (`FOOT`). Boats and pier gear kept clear (`rimes(…, false)`, one program).
-- **The bow is round the camera** (`features/bow`).
-
 - **The moss is typed in to fit `hero`** (`BANKS`, `ROAD`, `BY_KILN` in `shared/peats.ts`;
   a test). The cut is real (`openTheFloor`).
 
@@ -165,7 +164,8 @@ waders that rise; eiders that dive; more tracks
 
 - **The skerry is typed in to fit `hero`** (`REEF` in `shared/skerry.ts`): bottom right,
   in the one free patch of water (a test). Every rock is one slab of flags
-  (`createReefStone`). Not land. Scarfs stand where `roosts` finds room.
+  (`createReefStone`), worn (`WORN`, `BATTER`). Not land. Seven scarfs need its
+  level tops (`roosts`).
 - **The gannets are typed in to fit `hero`** (`WHEEL`, `SHOAL` in `shared/gannets.ts`):
   round over the berth; every dive slants into one shoal off the pier's head, none
   while she goes out (`QUIET`). The scarfs' string (`scarf-string.ts`) keeps
@@ -173,8 +173,8 @@ waders that rise; eiders that dive; more tracks
 
 - **Low growth is cards** (`shared/clump.ts`, `plume.ts`): a triangle a fan, drawn a
   pixel by `HABIT`; one program, no shadow. Beds break the land's snow (`UNLADEN`).
-- **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax, no shadow.
-  The shafts ask its fields (`fieldToward`): change both.
+- **The high cloud lies on the dome** (`shared/cirrus.ts`): no parallax or shadow.
+  The shafts ask its fields (`fieldToward`).
 
 - **Typed in**: the geese (`SKEINS`), the starlings (`OVER`, `LIE`, `ROOST_AT`; a test).
 - **The murmuration is a sheet** (`wheel`, `shared/starlings.ts`): folded, tipped, edged
@@ -184,8 +184,9 @@ waders that rise; eiders that dive; more tracks
 
 - **Every surface has a texture** (`shared/surface.ts`): noise a fragment, no image; still
   things `inWorld`, moving ones `inItself`. Each finish is a program: copy an old one.
-- **The crags are typed** (`SITES`, `shared/crags.ts`): in the stack's mesh, mirrored;
-  `standsAt` is what keeps off. The land's steep vertices are pushed too (`aLand.w`).
+- **The crags are typed** (`SITES`, `shared/crags.ts`): scarps (`SHAPE`), weathered
+  (`Quarry.weathered`); in the stack's mesh; `standsAt` keeps off. The land's steep
+  vertices are pushed too (`aLand.w`).
 - **The burn's course is the land's** (`shared/burn.ts`): it falls from `SPRING` (typed in to
   fit `hero`) and turns aside from the path and the landing's slip (`SHY`, `NEAR`). Its
   water lies on the land, which is not cut for it. The pool is a slow reach, not level.
@@ -213,10 +214,10 @@ waders that rise; eiders that dive; more tracks
 - **The stack is typed in to fit `hero`** (`shared/stack-site.ts`; a test). Its rock
   is blocks (`shared/stack-rock.ts`, cut by `shared/bedrock.ts`), coarser on a phone,
   ledges too; `radiusAt` is a block's flat face. In the boulders' program
-  (`stone`, `living`), the cap in the shelter roof's. Icicles are the
-  frost's drips all down what stands, not hung from a ledge.
-- Triangles 94% and 89%; draws 139 of 160 and 99 of 100; programs 40 of 40 (burn
-  and rills are one), buffers 751 of 800: free a program before adding
+  (`stone`, `living`), the cap in the shelter roof's. The door and stumps
+  weathered, the pillar true (birds, cap). Icicles: sparse drips (`LIVING.iced`).
+- Triangles 92% and 86%; draws 139 of 160 and 99 of 100; programs 40 of 40,
+  buffers 751 of 800: free a program before adding
   a kind of material; a `uniformArray` is a program a material. A phone: no shadow from
   stones, copes, gate, stooks, sheep's heads or the small boat; no stones, burn, boulder,
   pennant, smoke or waymark in its mirror.
