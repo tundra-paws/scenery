@@ -1,10 +1,19 @@
 // src/world/features/stack/rock.ts
 import * as THREE from 'three'
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { createSeededRng } from 'threejs-scenes/primitives'
 
 import { PALETTE } from '../../shared/palette.ts'
 import { PILLAR } from '../../shared/stack-site.ts'
 import type { Stack } from '../../shared/stack.ts'
+
+/**
+ * The angle under which two faces of the rock that meet are shaded as one
+ * surface: a block's face the weather has bent (`Quarry.weathered`), and the
+ * next block's on the same bed, round into each other; a bed's edge on its
+ * ledge, or a joint's corner, stays sharp.
+ */
+const CREASE = THREE.MathUtils.degToRad(38)
 
 /** Facets round the cap. */
 const ROUND = 13
@@ -72,8 +81,9 @@ class Facets {
  * All the island's living rock as one geometry, in the world's own frame:
  * the stack's pillar, door and stumps, as the layout cut them into their
  * blocks (`stack.rock`, `shared/bedrock.ts`), and the crags where the same
- * beds break out of the hill (`crags.rock`). Every face is its own facet: a
- * bed's edge stands dark, the ledge at its foot holds the snow.
+ * beds break out of the hill (`crags.rock`). A bed's edge stands dark and
+ * the ledge at its foot holds the snow, each its own facet; what the
+ * weather has only bent is shaded round (`CREASE`).
  */
 export function createRockGeometry (...bodies: readonly Float32Array[]): THREE.BufferGeometry {
   const geometry  = new THREE.BufferGeometry()
@@ -86,11 +96,14 @@ export function createRockGeometry (...bodies: readonly Float32Array[]): THREE.B
   }, 0)
 
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-  geometry.computeVertexNormals()
-  geometry.computeBoundingBox()
-  geometry.computeBoundingSphere()
 
-  return geometry
+  const creased = toCreasedNormals(geometry, CREASE)
+
+  geometry.dispose()
+  creased.computeBoundingBox()
+  creased.computeBoundingSphere()
+
+  return creased
 }
 
 /**

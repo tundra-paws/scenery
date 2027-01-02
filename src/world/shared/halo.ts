@@ -44,11 +44,11 @@ const ARC_GLOW = 0.5
  * of a height over which it loses two thirds of its light; and how bright
  * it is at the body, and how much of that the dust far off the body keeps.
  */
-const PILLAR_WIDE  = 1.1
-const PILLAR_FLARE = 1.6
-const PILLAR_UP    = 0.32
-const PILLAR_DOWN  = 0.09
-const PILLAR_GLOW  = 1.6
+const PILLAR_WIDE  = 0.7
+const PILLAR_FLARE = 1.2
+const PILLAR_UP    = 0.13
+const PILLAR_DOWN  = 0.06
+const PILLAR_GLOW  = 1.2
 
 /** The inner edge of everything the ice makes is red: the body's colour with its blue and half its green taken out. */
 const RED = vec3(1, 0.62, 0.34)

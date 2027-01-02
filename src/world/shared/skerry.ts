@@ -64,13 +64,16 @@ const TALL = SQUAT * 1.426
  * The reef's slab (`createReefStone`), in its own space, where a rock is
  * about one unit each way from its middle and is stretched some five
  * times upward. Its joints, how far apart along the reef and across it;
- * its flags, how many step down from its top and how thick each is
- * (fewer of both on a phone, and thicker); `whole`, how far from its middle its top flag is unbroken,
- * for a seal to lie on; how broad a step is on the side the beds dip to
- * and on the scarp, where they break off; `half`, the furthest any corner
- * of it lies from its middle, a boulder's reach; `out`, where the rock ends, and
- * how ragged that edge and the steps are; `dip`, how much the beds rise
- * across the reef; and how far a corner is knocked off the lattice.
+ * its flags, how many lie at its top and how thick each is, and how many
+ * thicker beds its footing is laid in under them (fewer of all on a phone);
+ * `whole`, how far from its middle its top flag is unbroken, for a seal to
+ * lie on; how it falls away from there to its edge, each bed broken back
+ * from the one under it, as the power of the way out it is: gently on the
+ * side the beds dip to, a rounded back, and short and steep on the scarp,
+ * where they break off; `half`, the furthest any corner of it lies from
+ * its middle, a boulder's reach; `out`, where the rock ends, and how ragged
+ * that edge and the steps are; `dip`, how much the beds rise across the
+ * reef; and how far a corner is knocked off the lattice.
  */
 const SLAB = {
   half:    1.3,
@@ -84,6 +87,24 @@ const SLAB = {
   dip:     0.03,
   knocked: { x: 0.05, y: 0.011, z: 0.05 },
 } as const
+
+/**
+ * How the sea has had the slab since the ice left it (`Quarry.weathered`),
+ * in its own space: its faces lean and bulge, its flags sag and swell, and
+ * no edge of it runs true. Every rock is stretched upward some five times,
+ * so the height's share is small. A block's reach is kept inside the slab's
+ * `half` by as much as the weather can move a corner.
+ */
+const WORN       = { far: 0.085, up: 0.012, often: 0.6 } as const
+const WORN_REACH = WORN.far * 1.2
+
+/**
+ * How the sea has worn the slab's sides: how much narrower its top is than
+ * its foot, drawn in the more the higher, as a share of its reach, so a
+ * rock is battered back from the water and not a box. Its top keeps level:
+ * the scarfs stand on it (`findRoosts`).
+ */
+const BATTER = 0.2
 
 /** Module-scope scratch, so a question allocates nothing. */
 const ray    = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0))
@@ -238,15 +259,22 @@ export function createReefStone (seed: number, tier: QualityTier = 'desktop'): T
     xs,
     ys,
     zs,
-    knocked: SLAB.knocked,
-    footed:  true,
-    seed:    rng.fork('reef:knocked').int(1, 1_000_000),
+    knocked:   SLAB.knocked,
+    weathered: WORN,
+    footed:    true,
+    seed:      rng.fork('reef:knocked').int(1, 1_000_000),
 
-    // The beds rise across the reef: nothing at the foot, all of it at the top.
-    place: (x, y, z) => [ x, y + SLAB.dip * z * (y + SQUAT) / TALL, z ],
+    // Worn back the higher it stands; and the beds rise across the reef:
+    // nothing at the foot, all of it at the top.
+    place: (x, y, z) => {
+      const up    = (y + SQUAT) / TALL
+      const drawn = 1 - BATTER * up * up
+
+      return [ x * drawn, y + SLAB.dip * z * up, z * drawn ]
+    },
     // A block is rock by its middle, and none reaches past a boulder's own
     // reach (`SLAB.half`): what keeps clear of the reef counts on that.
-    solid: (i, j, k) => Math.hypot(reach(xs, i), reach(zs, k)) <= SLAB.half && j <= left((xs[i]! + xs[i + 1]!) / 2, (zs[k]! + zs[k + 1]!) / 2),
+    solid: (i, j, k) => Math.hypot(reach(xs, i), reach(zs, k)) <= SLAB.half - WORN_REACH && j <= left((xs[i]! + xs[i + 1]!) / 2, (zs[k]! + zs[k + 1]!) / 2),
   })
 
   geometry.setAttribute('position', new THREE.BufferAttribute(cut.triangles, 3))

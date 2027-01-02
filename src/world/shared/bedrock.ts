@@ -8,6 +8,9 @@ const SLACK = { side: 0.3, up: 0.22 } as const
 /** How often the knocking changes from one corner to the next: along a bed slowly, so a joint wanders; from bed to bed a little, so it runs nearly true through them. */
 const WANDER = { side: 0.83, bed: 0.41, up: 0.57 } as const
 
+/** The weathering's second voice: how much more often than the first, and how much of its reach, so a bulge has knuckles on it. */
+const KNUCKLES = { often: 2.3, far: 0.18 } as const
+
 /** The six ways out of a block, each with the four corners of the face on that side, as offsets from the block's own first corner. */
 const FACES = [
   { out: [ -1, 0, 0 ], corners: [[ 0, 0, 0 ], [ 0, 0, 1 ], [ 0, 1, 1 ], [ 0, 1, 0 ]]},
@@ -54,6 +57,15 @@ export interface Quarry {
 
   /** Where a place in the lattice's frame is in the space the rock is drawn in: its site, its dip. Itself, unless said. */
   place?: (x: number, y: number, z: number) => Point
+
+  /**
+   * How the weather has had the rock since it was cut: every corner, once
+   * placed, moved by a noise in the space it is drawn in, `far` on the level
+   * and `up` the height, changing every `often` units. The same for every
+   * block that meets there, so the rock stays closed; slow, so a face
+   * leans and bulges, a bed sags and swells, and no line of it is ruled.
+   */
+  readonly weathered?: { readonly far: number, readonly up: number, readonly often: number }
 }
 
 /** The rock as cut. */
@@ -113,6 +125,7 @@ export function cutRock (quarry: Quarry): Cut {
   const place                   = quarry.place ?? ((x, y, z) => [ x, y, z ] as const)
   const slack                   = { x: gaps(xs), y: gaps(ys), z: gaps(zs) }
   const blocks                  = new Uint8Array(nx * ny * nz)
+  const weather                 = createNoise3D(quarry.seed + 7919)
 
   for (let i = 0; i < nx; i += 1)
     for (let j = 0; j < ny; j += 1)
@@ -128,14 +141,39 @@ export function cutRock (quarry: Quarry): Cut {
     return i >= 0 && i < nx && j >= 0 && j < ny && k >= 0 && k < nz && blocks[(i * ny + j) * nz + k] === 1
   }
 
-  const corner = (i: number, j: number, at: number): Point => {
-    const k = quarry.closed && at === nz ? 0 : at
+  // Moved as the weather has moved it: two voices of a noise each way, in the space the rock is drawn in.
+  const weathered = (point: Point): Point => {
+    if (!quarry.weathered)
+      return point
 
-    return place(
+    const { far, up, often } = quarry.weathered
+    const [ x, y, z ]        = [ point[0] / often, point[1] / often, point[2] / often ]
+    const voice              = (axis: number): number =>
+      weather.sample(x + axis * 31.7, y, z) + KNUCKLES.far * weather.sample(x * KNUCKLES.often, y * KNUCKLES.often + axis * 13.1, z * KNUCKLES.often)
+
+    return [ point[0] + far * voice(0), point[1] + up * voice(1), point[2] + far * voice(2) ]
+  }
+
+  // Every corner is asked for by each face that meets there: it is worked out once.
+  const corners = new Map<number, Point>()
+
+  const corner = (i: number, j: number, at: number): Point => {
+    const k   = quarry.closed && at === nz ? 0 : at
+    const key = (i * (ny + 1) + j) * (nz + 1) + k
+    const had = corners.get(key)
+
+    if (had)
+      return had
+
+    const point = weathered(place(
       xs[i]! + Math.min(knocked.x, slack.x[i]! * SLACK.side) * noise.sample(i * WANDER.side + 11, j * WANDER.bed, k * WANDER.side),
       ys[j]! + Math.min(knocked.y, slack.y[j]! * SLACK.up) * noise.sample(i * WANDER.up + 3, j * 5.3, k * WANDER.up + 29),
       zs[at]! + Math.min(knocked.z, slack.z[k]! * SLACK.side) * noise.sample(i * WANDER.side, j * WANDER.bed + 17, k * WANDER.side + 5),
-    )
+    ))
+
+    corners.set(key, point)
+
+    return point
   }
 
   const triangles = [] as number[]

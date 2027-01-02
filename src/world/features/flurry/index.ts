@@ -47,7 +47,7 @@ const PALE = 0.12
  * to), and how much the way the eye looks at it moves it; and how much of
  * it is left away from the light, which it gives back best straight on.
  */
-const GLINT       = 0.11
+const GLINT       = 0.04
 const SHARP       = 7
 const TURN_BY_EYE = vec3(3.1, 5.3, 2.7)
 const AWAY_LIGHT  = 0.3
@@ -56,7 +56,7 @@ const AWAY_LIGHT  = 0.3
 const NEAR_GLINT = [ 2.5, 7 ] as const
 
 /** How much brighter than the body's own colour a crystal is as it catches it: a spark, not a flake. */
-const SPARK = 1.4
+const SPARK = 2.2
 
 /** How much ice must be in the air before a crystal is drawn at all. */
 const DUST_SEEN = 0.02

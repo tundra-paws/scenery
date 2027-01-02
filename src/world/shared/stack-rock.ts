@@ -34,6 +34,13 @@ export const BLOCKS = {
  * how far apart one is from the next, and how far a block's corner is
  * knocked off the lattice.
  */
+/**
+ * How the weather has had the door and the stumps (`Quarry.weathered`). The
+ * pillar is left true: its birds stand on its ledges as they were cut, and
+ * its cap of turf on its top.
+ */
+const WEATHERED = { far: 0.5, up: 0.2, often: 5 } as const
+
 export const JOINTS = { apart: { mobile: [ 1.4, 2.7 ], desktop: [ 0.95, 2.1 ], highEnd: [ 0.95, 2.1 ]}, knocked: { x: 0.2, y: 0.05, z: 0.2 }} as const
 
 /**
@@ -204,11 +211,12 @@ export function cutRest ({ flags, apart, stumps, ground, bedAt, doorTopAt }: Res
 
   return cutRock({
     xs,
-    ys:      flags.ys,
+    ys:        flags.ys,
     zs,
-    knocked: JOINTS.knocked,
-    footed:  true,
-    seed:    rng.fork('stack:knocked:door').int(1, 1_000_000),
+    knocked:   JOINTS.knocked,
+    weathered: WEATHERED,
+    footed:    true,
+    seed:      rng.fork('stack:knocked:door').int(1, 1_000_000),
     place,
 
     solid (i, j, k) {

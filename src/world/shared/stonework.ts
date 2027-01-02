@@ -56,7 +56,7 @@ const LIVING = {
   parting: { pitch: [ 0.05, 3.1, 0.05 ], dark: 0.36, deep: 0.03 },
   snowed:  0.85,
   stands:  0.11,
-  iced:    [ 0.2, 0.4 ],
+  iced:    [ 0.62, 0.9 ],
   level:   [ 0.25, 0.7 ],
 } as const
 

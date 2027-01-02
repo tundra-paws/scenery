@@ -19,7 +19,7 @@ export const SITES = [
   { x: 20.5, z: 74, long: 16, tall: 6 },
   { x: 6, z: 73, long: 17, tall: 7 },
   { x: 8.5, z: 64.5, long: 11, tall: 6 },
-  { x: -12, z: 80, long: 24, tall: 7.5 },
+  { x: -12, z: 80, long: 24, tall: 6.6 },
   { x: -28, z: 76, long: 19, tall: 6 },
   { x: 23.5, z: 53.5, long: 11, tall: 5 },
   { x: 40, z: 56.5, long: 13, tall: 5 },
@@ -48,21 +48,32 @@ export const SITES = [
  * the face line or back from it, which is what makes a ledge of one and an
  * overhang of the next.
  */
-const BEDS = { from: -6, to: 48, thick: { mobile: [ 0.7, 1.5 ], desktop: [ 0.38, 1.05 ], highEnd: [ 0.38, 1.05 ]}, jut: [ -0.7, 0.55 ]} as const
+const BEDS = { from: -6, to: 48, thick: { mobile: [ 0.7, 1.5 ], desktop: [ 0.38, 1.05 ], highEnd: [ 0.38, 1.05 ]}, jut: [ -0.95, 0.7 ]} as const
 
 /** The joints, two sets square to each other, one along the crag: how far apart, and how far a corner is knocked off them. */
 const JOINTS = { apart: { mobile: [ 1.7, 3.2 ], desktop: [ 1.05, 2.2 ], highEnd: [ 1.05, 2.2 ]}, knocked: { x: 0.22, y: 0.06, z: 0.22 }} as const
 
 /**
- * The crag's shape over the ground: how far up the slope behind the face it
- * runs before it sinks back under the turf (`deep`, as a part of its face's
- * height, and at least `least`), and how fast; how far its face line
- * wanders out and back along it, and how often; how much its height falls
- * and rises along it, buttress and gully, and how often; how ragged its
- * ends are; and its batter, how far back the face steps for each unit it
- * rises, so the beds come down it in ledges and no face is a wall.
+ * The crag's shape over the ground. Its face rises steep from its foot, on
+ * a batter (how far back the face steps for each unit it rises, so the
+ * beds come down it in narrow ledges and no face is a wall), to its brow;
+ * behind the brow the rock rounds over and goes back under the turf within
+ * `back` of its face's height, the way a scarp does, not a wall round a
+ * plateau. Its face line wanders out and back along it, `wander` far and
+ * every `every`; its height falls and rises along it, buttress and gully,
+ * by `buttress` and `often`, and here and there a gully is cut down most of
+ * its height (`gully`, where the noise is past `cut`, as often as
+ * `gullies`); its ends are ragged (`ends`). `least` is the least it runs
+ * back from the face anywhere, for what keeps off it.
  */
-const SHAPE = { deep: 2.6, least: 6, sinks: 1.6, wander: 1.8, every: 0.13, buttress: 0.45, often: 0.3, ends: 2.6, batter: 0.42 } as const
+const SHAPE = { back: 0.95, least: 4.5, wander: 2.6, every: 0.19, buttress: 0.6, often: 0.34, gully: 0.75, cut: [ 0.35, 0.75 ], gullies: 0.21, ends: 3.2, batter: 0.22 } as const
+
+/**
+ * How the weather has had the crags since the ice left them (`Quarry.weathered`):
+ * every corner moved this far on the level and up, over this many units,
+ * so a face leans and bulges and a bed sags, and a brow is rounded.
+ */
+const WEATHERED = { far: 1.1, up: 0.4, often: 7.5 } as const
 
 /**
  * Each bed's face line wanders along the crag on its own, as far as this
@@ -70,7 +81,7 @@ const SHAPE = { deep: 2.6, least: 6, sinks: 1.6, wander: 1.8, every: 0.13, buttr
  * (within `brow` of its top) has fallen, as often as `fallen` of them.
  */
 const BED_WANDER = { far: 0.6, often: 0.27 } as const
-const FALLEN     = { brow: 0.9, share: 0.22 } as const
+const FALLEN     = { brow: 1.1, share: 0.2 } as const
 
 /** How far under the ground every column is footed, so no block is seen to float on the slope's low side; and the least a crag stands over it anywhere it is rock. */
 const FOOT  = 0.7
@@ -154,18 +165,25 @@ export function createCrags (ground: Ground, seed: number, tier: QualityTier, ro
   const crags: Crag[] = SITES.map((site, index) => {
     const up = upAt(ground, site.x, site.z)
 
-    return { ...site, up, along: [ up[1], -up[0] ], deep: Math.max(SHAPE.least, site.tall * SHAPE.deep), seed: index * 7.31 }
+    return { ...site, up, along: [ up[1], -up[0] ], deep: Math.max(SHAPE.least, site.tall * (SHAPE.batter + SHAPE.back)), seed: index * 7.31 }
   })
 
   // How high one crag stands over the ground at a place in its frame, its face line moved down the slope by `jut`.
   const standing = (crag: Crag, u: number, w: number, jut: number): number => {
-    const half  = crag.long / 2
-    const ends  = 1 - (Math.abs(u) / (half + SHAPE.ends * noise.sample(u * 0.4, crag.seed, 3))) ** 2.4
-    const t     = w + jut - SHAPE.wander * noise.sample(u * SHAPE.every, crag.seed, 0)
-    const tall  = crag.tall * (1 - SHAPE.buttress / 2 + SHAPE.buttress / 2 * noise.sample(u * SHAPE.often, crag.seed, 7))
-    const sinks = t <= 0 || t >= crag.deep ? 0 : 1 - (t / crag.deep) ** SHAPE.sinks
+    const half = crag.long / 2
+    const ends = 1 - (Math.abs(u) / (half + SHAPE.ends * noise.sample(u * 0.4, crag.seed, 3))) ** 2.4
 
-    return ends <= 0 ? 0 : Math.min(t / SHAPE.batter, tall * Math.sqrt(ends)) * sinks
+    if (ends <= 0)
+      return 0
+
+    const t     = w + jut - SHAPE.wander * noise.sample(u * SHAPE.every, crag.seed, 0)
+    const gully = SHAPE.gully * smoothstep(SHAPE.cut[0], SHAPE.cut[1], noise.sample(u * SHAPE.gullies, crag.seed, 19))
+    const tall  = crag.tall * (1 - SHAPE.buttress / 2 + SHAPE.buttress / 2 * noise.sample(u * SHAPE.often, crag.seed, 7)) * (1 - gully) * Math.sqrt(ends)
+    const brow  = tall * SHAPE.batter
+    const over  = (t - brow) / (crag.tall * SHAPE.back)
+
+    // Up the face on its batter; over the brow, rounding back under the turf.
+    return t <= 0 || over >= 1 ? 0 : over <= 0 ? Math.min(t / SHAPE.batter, tall) : tall * (1 - over * over)
   }
 
   // How far a bed stands out past the face line at a place along a crag: its own jut, wandering.
@@ -218,8 +236,9 @@ export function createCrags (ground: Ground, seed: number, tier: QualityTier, ro
       xs,
       ys,
       zs,
-      knocked: JOINTS.knocked,
-      seed:    rng.fork(`crags:knocked:${crags.indexOf(crag)}`).int(1, 1_000_000),
+      knocked:   JOINTS.knocked,
+      weathered: WEATHERED,
+      seed:      rng.fork(`crags:knocked:${crags.indexOf(crag)}`).int(1, 1_000_000),
       place,
 
       solid (i, j, k) {
