@@ -1,6 +1,6 @@
 ---
-title: "The rock and the ice made true: crags worn to scarps, the reef unstriped, a slim pillar"
-summary: The crags were staircases of boxes, the skerry a wall of striped crates, the sun a blazing beam in a shower of gold diamonds. Now the rock is weathered, its ice hangs thin, and the low sun's pillar is a slim one.
+title: "The rock and the ice made true: crags worn to scarps, a slim sun pillar"
+summary: The crags were staircases of boxes, the skerry striped crates, the sun a blazing beam in gold confetti. Now the rock is weathered, its ice hangs thin, the sun's pillar is slim.
 kind: feature
 model: Claude
 ---
