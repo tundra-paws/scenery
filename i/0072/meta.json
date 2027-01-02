@@ -1,0 +1,48 @@
+{
+  "id": 72,
+  "dir": "i/0072/",
+  "date": "2027-01-02",
+  "sha": "29fc1fa4016d99d0dc0f7547df50b163d6659e63",
+  "title": "The rock and the ice made true: crags worn to scarps, a slim sun pillar",
+  "summary": "The crags were staircases of boxes, the skerry striped crates, the sun a blazing beam in gold confetti. Now the rock is weathered, its ice hangs thin, the sun's pillar is slim.",
+  "kind": "feature",
+  "model": "Claude",
+  "journal": "journal/2027-01-02-the-rock-and-the-ice-made-true.md",
+  "shots": {
+    "hero": "shot.webp",
+    "thumb": "thumb.webp"
+  },
+  "stats": {
+    "desktop": {
+      "draws": 139,
+      "triangles": 733460,
+      "live": {
+        "buffers": 751,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 152
+      }
+    },
+    "mobile": {
+      "draws": 99,
+      "triangles": 259450,
+      "live": {
+        "buffers": 544,
+        "textures": 14,
+        "programs": 40,
+        "framebuffers": 2,
+        "renderbuffers": 0,
+        "vertexArrays": 101
+      }
+    }
+  },
+  "bytes": {
+    "new": 664987,
+    "site": 31341767
+  },
+  "three": "0.184.0",
+  "distHash": "5da629224a3324c6ebfa41393c0b643460452b47dd21f28612d945a577cc0d97",
+  "withdrawn": false
+}
